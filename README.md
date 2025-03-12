@@ -1,11 +1,12 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/xOL66OOK)
+
 # Projeto Integrador V – Desenvolvimento Avançado de Aplicações
 
 ## Departamento de Engenharias e Ciência da Computação - URI Erechim
 
 **Código:** 30-898  
 **Carga Horária:** 60h  
-**Créditos:** 03  
+**Créditos:** 03
 
 ---
 
@@ -27,9 +28,9 @@ Ao final do projeto, espera-se que os alunos desenvolvam competências como:
 1. **Formação de Equipes:** Trabalhem em equipes para estimular a colaboração e a troca de ideias.
 2. **Identificação de Problema:** Identifiquem uma necessidade real que possa ser solucionada com um sistema informatizado.
 3. **Proposta de Projeto:** Desenvolvam uma proposta de sistema que inclua:
-    - Definição do problema;
-    - Objetivos do sistema;
-    - Tecnologias a serem utilizadas.
+   - Definição do problema;
+   - Objetivos do sistema;
+   - Tecnologias a serem utilizadas.
 4. **Elicitação de Requisitos:** Coletem e documentem os requisitos funcionais e não funcionais.
 5. **Análise e Modelagem:** Realizem a modelagem do sistema utilizando diagramas adequados.
 6. **Prototipação:** Desenvolvam um protótipo funcional do sistema proposto.
@@ -46,20 +47,25 @@ Crie um arquivo `IDEIA_DO_PROJETO.md` com as seguintes informações:
 # Nome do Projeto
 
 ## Integrantes da Equipe
+
 - Nome 1
 - Nome 2
 - Nome 3
 
 ## Descrição do Problema
+
 (Explique brevemente o problema identificado)
 
 ## Objetivo do Sistema
+
 (Defina o que o sistema pretende alcançar)
 
 ## Tecnologias Pretendidas
+
 (Listar as tecnologias e ferramentas que pretendem utilizar)
 
 ## Funcionalidades Principais
+
 - [ ] Funcionalidade 1 - Obrigatória
 - [ ] Funcionalidade 2 - Obrigatória
 - [ ] Funcionalidade 3 - Obrigatória
@@ -67,6 +73,7 @@ Crie um arquivo `IDEIA_DO_PROJETO.md` com as seguintes informações:
 - [ ] Funcionalidade 5 - Opcional
 
 ## Requisitos Funcionais e Não Funcionais
+
 - Funcionais:
   - RF01: ...
   - RF02: ...
@@ -75,6 +82,7 @@ Crie um arquivo `IDEIA_DO_PROJETO.md` com as seguintes informações:
   - RNF02: ...
 
 ## Prototipação Inicial
+
 (Se possível, insira um esboço ou link para o protótipo)
 ```
 
@@ -91,20 +99,23 @@ Crie um arquivo `IDEIA_DO_PROJETO.md` com as seguintes informações:
 ## 📚 **Bibliografia**
 
 ### Bibliografia Básica
-- **GRANNELL, Craig**. *O guia essencial de Web design com CSS e HTML*. Rio de Janeiro: Ciência Moderna, 2009.
-- **MANZANO, José Augusto N. G; TOLEDO, Suely Alves de**. *Guia de orientação e desenvolvimento de sites: HTML, XHTML, CSS e JavaScript - JScript*. 2. ed., rev. e atual. São Paulo: Érica, 2012.
-- **COMER, Douglas E.** *Redes De Computadores E Internet*. 4a Edição 2007, Ed. Bookman Companhia.
-- **KUROSE, James F.; ROSS, Keith W.** *Redes de computadores e internet: uma abordagem top-down*. 6. ed. São Paulo: Pearson Addison Wesley, 2013.
+
+- **GRANNELL, Craig**. _O guia essencial de Web design com CSS e HTML_. Rio de Janeiro: Ciência Moderna, 2009.
+- **MANZANO, José Augusto N. G; TOLEDO, Suely Alves de**. _Guia de orientação e desenvolvimento de sites: HTML, XHTML, CSS e JavaScript - JScript_. 2. ed., rev. e atual. São Paulo: Érica, 2012.
+- **COMER, Douglas E.** _Redes De Computadores E Internet_. 4a Edição 2007, Ed. Bookman Companhia.
+- **KUROSE, James F.; ROSS, Keith W.** _Redes de computadores e internet: uma abordagem top-down_. 6. ed. São Paulo: Pearson Addison Wesley, 2013.
 
 ### Bibliografia Complementar
-- **CARISSIMI, Alexandre Da Silva; GRANVILLE, Lisandro Zambenedetti; ROCHOL, Juergen.** *Redes de Computadores* (2009) Ed. Bookman Companhia VitalBook file.
-- **DANTAS, MARIO.** *Redes De Comunicação E Computadores*. Ed. Visual Books. 614 p. 2009.
-- **BABIN, Lee.** *Ajax com PHP: do iniciante ao profissional*. Rio de Janeiro: Alta Books, 2007.
-- **NIEDERAUER, Juliano.** *Desenvolvendo Websites com PHP: aprenda a criar Websites dinâmicos e interativos com PHP e bancos de dados*. 2. ed., rev. e atual. São Paulo: Novatec, 2011.
-- **NIELSEN, Jakob; LORANGER, Hoa.** *Usabilidade na web*. Rio de Janeiro: Elsevier, 2007.
-- **SILVA, Maurício Samy.** *HTML 5: a linguagem de marcação que revolucionou a web*. São Paulo: Novatec, 2012.
+
+- **CARISSIMI, Alexandre Da Silva; GRANVILLE, Lisandro Zambenedetti; ROCHOL, Juergen.** _Redes de Computadores_ (2009) Ed. Bookman Companhia VitalBook file.
+- **DANTAS, MARIO.** _Redes De Comunicação E Computadores_. Ed. Visual Books. 614 p. 2009.
+- **BABIN, Lee.** _Ajax com PHP: do iniciante ao profissional_. Rio de Janeiro: Alta Books, 2007.
+- **NIEDERAUER, Juliano.** _Desenvolvendo Websites com PHP: aprenda a criar Websites dinâmicos e interativos com PHP e bancos de dados_. 2. ed., rev. e atual. São Paulo: Novatec, 2011.
+- **NIELSEN, Jakob; LORANGER, Hoa.** _Usabilidade na web_. Rio de Janeiro: Elsevier, 2007.
+- **SILVA, Maurício Samy.** _HTML 5: a linguagem de marcação que revolucionou a web_. São Paulo: Novatec, 2012.
 
 ---
 
 ## 🤝 **Boa sorte no desenvolvimento do projeto!**
-*Sejam criativos e apliquem seus conhecimentos para resolver problemas do mundo real!*
+
+_Sejam criativos e apliquem seus conhecimentos para resolver problemas do mundo real!_
