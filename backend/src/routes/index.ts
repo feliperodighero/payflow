@@ -1,9 +1,12 @@
-import { Router, Request, Response } from "express";
+import { Router } from "express";
+import clientRoutes from "./client.routes";
 
 const router = Router();
 
-router.get("/", (req: Request, res: Response) => {
-    res.send("API Rodando!");
+router.get("/", (req, res) => {
+    res.json({ message: "API Rodando!" });
 });
+
+router.use("/clients", clientRoutes);
 
 export default router;

@@ -10,5 +10,7 @@ export const AppDataSource = new DataSource({
     database: process.env.DB_NAME || "dev",
     entities: ["src/entities/*.ts"],
     migrations: ["src/migrations/*.ts"],
-    synchronize: true, // NÃO USE EM PRODUÇÃO!
+    synchronize: process.env.NODE_ENV !== "production", // não usar em produção
+    logging: process.env.NODE_ENV !== "production",
+
 });
