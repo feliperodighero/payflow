@@ -1,44 +1,67 @@
-import { Request, Response } from "express";
-import { ClientService } from "../services/ClientService";
+import { Request, Response } from 'express';
+import ClientService from '../services/ClientService';
+import { z } from 'zod';
 
-const clientService = new ClientService();
+const clientSchema = z.object({
+    name: z.string().min(3),
+    email: z.string().email(),
+    phone: z.string().optional(),
+    document: z.string().min(11).max(14),
+    country: z.string().length(2),
+});
 
-export class ClientController {
+class ClientController {
     async create(req: Request, res: Response) {
         try {
-            const client = await clientService.create(req.body);
+            const validatedData = clientSchema.parse(req.body);
+            const client = await ClientService.create(validatedData);
             return res.status(201).json(client);
         } catch (error) {
-            return res.status(400).json({ error: (error as any).message });
+            if (error instanceof z.ZodError) {
+                if (error instanceof z.ZodError) {
+                    return res.status(400).json({ error: error.errors });
+                }
+                return res.status(500).json({ error: 'Internal Server Error' });
+            }
+            return res.status(500).json({ error: 'Internal Server Error' });
         }
     }
 
-    async list(req: Request, res: Response) {
-        const clients = await clientService.list();
+    async getAll(req: Request, res: Response) {
+        const clients = await ClientService.getAll();
         return res.json(clients);
     }
 
     async getById(req: Request, res: Response) {
-        const client = await clientService.getById(req.params.id);
-        if (!client) return res.status(404).json({ error: "Cliente não encontrado" });
+        const { id } = req.params;
+        const client = await ClientService.getById(id);
+        if (!client) return res.status(404).json({ error: 'Client not found' });
         return res.json(client);
     }
 
     async update(req: Request, res: Response) {
+        const { id } = req.params;
         try {
-            const client = await clientService.update(req.params.id, req.body);
-            return res.json(client);
+            const validatedData = clientSchema.partial().parse(req.body);
+            const updatedClient = await ClientService.update(id, validatedData);
+            if (!updatedClient) return res.status(404).json({ error: 'Client not found' });
+            return res.json(updatedClient);
         } catch (error) {
-            return res.status(400).json({ error: (error as any).message });
+            if (error instanceof z.ZodError) {
+                return res.status(400).json({ error: error.errors });
+            }
+            return res.status(500).json({ error: 'Internal Server Error' });
         }
     }
 
     async delete(req: Request, res: Response) {
-        try {
-            await clientService.delete(req.params.id);
-            return res.status(204).send();
-        } catch (error) {
-            return res.status(400).json({ error: (error as any).message });
-        }
+        const { id } = req.params;
+        const deletedClient = await ClientService.getById(id);
+        if (!deletedClient) return res.status(404).json({ error: 'Client not found' });
+
+        await ClientService.delete(id);
+        return res.status(204).send();
     }
 }
+
+export default new ClientController();

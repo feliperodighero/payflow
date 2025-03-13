@@ -1,25 +1,26 @@
-import { PrismaClient } from "@prisma/client";
+import { Client } from '../models/Client';
+import ClientRepository from '../repositories/ClientRepository';
 
-const prisma = new PrismaClient();
-
-export class ClientService {
-    async create(data: { name: string; email: string; document: string; phone?: string; country?: string }) {
-        return await prisma.client.create({ data });
+class ClientService {
+    async create(client: Client): Promise<Client> {
+        return ClientRepository.create(client);
     }
 
-    async list() {
-        return await prisma.client.findMany();
+    async getAll(): Promise<Client[]> {
+        return ClientRepository.findAll();
     }
 
-    async getById(id: string) {
-        return await prisma.client.findUnique({ where: { id } });
+    async getById(id: string): Promise<Client | null> {
+        return ClientRepository.findById(id);
     }
 
-    async update(id: string, data: Partial<{ name: string; email: string; document: string; phone?: string; country?: string }>) {
-        return await prisma.client.update({ where: { id }, data });
+    async update(id: string, data: Partial<Client>): Promise<Client | null> {
+        return ClientRepository.update(id, data);
     }
 
-    async delete(id: string) {
-        return await prisma.client.delete({ where: { id } });
+    async delete(id: string): Promise<boolean> {
+        return ClientRepository.delete(id);
     }
 }
+
+export default new ClientService();
