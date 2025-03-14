@@ -17,6 +17,10 @@ class ClientRepository {
         return db(this.table).where({ id }).first();
     }
 
+    async findByDocument(document: string): Promise<Client | null> {
+        return db(this.table).where({ document }).first();
+    }
+
     async update(id: string, data: Partial<Client>): Promise<Client | null> {
         const [updatedClient] = await db(this.table).where({ id }).update(data).returning('*');
         return updatedClient;

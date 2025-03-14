@@ -14,14 +14,15 @@ class ClientController {
     async create(req: Request, res: Response) {
         try {
             const validatedData = clientSchema.parse(req.body);
+
+            const existentClient = await ClientService.getByDocument(validatedData.document);
+            if (existentClient) return res.status(400).json({ error: 'Client already exists' });
+
             const client = await ClientService.create(validatedData);
             return res.status(201).json(client);
         } catch (error) {
             if (error instanceof z.ZodError) {
-                if (error instanceof z.ZodError) {
-                    return res.status(400).json({ error: error.errors });
-                }
-                return res.status(500).json({ error: 'Internal Server Error' });
+                return res.status(400).json({ error: error.errors });
             }
             return res.status(500).json({ error: 'Internal Server Error' });
         }
@@ -43,6 +44,12 @@ class ClientController {
         const { id } = req.params;
         try {
             const validatedData = clientSchema.partial().parse(req.body);
+
+            if (validatedData['document']) {
+                const existentClient = await ClientService.getByDocument(validatedData.document);
+                if (existentClient) return res.status(400).json({ error: 'Document already registered' });
+            }
+
             const updatedClient = await ClientService.update(id, validatedData);
             if (!updatedClient) return res.status(404).json({ error: 'Client not found' });
             return res.json(updatedClient);

@@ -14,6 +14,10 @@ class ClientService {
         return ClientRepository.findById(id);
     }
 
+    async getByDocument(document: string): Promise<Client | null> {
+        return ClientRepository.findByDocument(document);
+    }
+
     async update(id: string, data: Partial<Client>): Promise<Client | null> {
         return ClientRepository.update(id, data);
     }
