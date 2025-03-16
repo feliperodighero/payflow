@@ -34,7 +34,7 @@ export class ClientsController {
 
     // Atualizar um cliente
     @Put(':id')
-    async update(@Param('id') id: string, @Body() client: Client): Promise<Client> {
+    async update(@Param('id') id: string, @Body() client: ClientInterface): Promise<Client> {
         return this.service.update(id, client);
     }
 

@@ -41,7 +41,7 @@ export class ClientsService {
     }
 
     // Atualizar um cliente
-    async update(id: string, data: Client): Promise<Client> {
+    async update(id: string, data: ClientInterface): Promise<Client> {
         const client = await this.findOne(id); // Verifica se o cliente existe
         Object.assign(client, data); // Atualiza as propriedades
         return this.clientRepository.save(client);

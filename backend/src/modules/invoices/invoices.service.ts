@@ -1,29 +1,83 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Invoice } from '../../entities/invoice.entity';
 
+export interface InvoiceInterface {
+    amount: number;
+    dueDate: Date;
+    status: string;
+    paymentMethod: string;
+    gatewayReference: string;
+    client: { [id: string]: any };
+    customer: { [id: string]: any };
+    subscription?: { [id: string]: any };
+}
+
 @Injectable()
 export class InvoicesService {
-    constructor(@InjectRepository(Invoice) private repo: Repository<Invoice>) { }
+    constructor(
+        @InjectRepository(Invoice)
+        private readonly invoiceRepository: Repository<Invoice>,
+    ) { }
 
-    findAll() {
-        return this.repo.find();
+    // Criar um fatura
+    async create(data: InvoiceInterface): Promise<Invoice> {
+        const invoice = this.invoiceRepository.create(data);
+        return this.invoiceRepository.save(invoice);
     }
 
-    findOne(id: string) {
-        return this.repo.findOne({ where: { id } });
+    // Buscar todos os faturas
+    async findAll(): Promise<Invoice[]> {
+        return this.invoiceRepository.find({
+            relations: ['client', 'customer', 'subscription'],
+            select: {
+                client: {
+                    id: true
+                },
+                customer: {
+                    id: true
+                },
+                subscription: {
+                    id: true
+                }
+            }
+        });
     }
 
-    create(data: Partial<Invoice>) {
-        return this.repo.save(data);
+    // Buscar um fatura por id
+    async findOne(id: string): Promise<Invoice> {
+        const invoice = await this.invoiceRepository.findOne({
+            where: { id },
+            relations: ['client', 'customer', 'subscription'],
+            select: {
+                client: {
+                    id: true
+                },
+                customer: {
+                    id: true
+                },
+                subscription: {
+                    id: true
+                }
+            }
+        });
+        if (!invoice) {
+            throw new NotFoundException(`Invoice with id ${id} not found`);
+        }
+        return invoice;
     }
 
-    update(id: string, data: Partial<Invoice>) {
-        return this.repo.update(id, data);
+    // Atualizar um fatura
+    async update(id: string, data: Invoice): Promise<Invoice> {
+        const invoice = await this.findOne(id);
+        Object.assign(invoice, data);
+        return this.invoiceRepository.save(invoice);
     }
 
-    delete(id: string) {
-        return this.repo.delete(id);
+    // Deletar um fatura
+    async remove(id: string): Promise<void> {
+        const invoice = await this.findOne(id);
+        await this.invoiceRepository.remove(invoice);
     }
 }

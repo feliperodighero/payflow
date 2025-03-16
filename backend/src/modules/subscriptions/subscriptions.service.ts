@@ -1,29 +1,75 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Subscription } from '../../entities/subscription.entity';
 
+export interface SubscriptionInterface {
+    startDate: Date;
+    expiresAt: Date;
+    status: string;
+    client: { [id: string]: any };
+    customer: { [id: string]: any };
+    product: { [id: string]: any };
+}
+
 @Injectable()
 export class SubscriptionsService {
-    constructor(@InjectRepository(Subscription) private repo: Repository<Subscription>) { }
+    constructor(
+        @InjectRepository(Subscription)
+        private readonly subscriptionRepository: Repository<Subscription>,
+    ) { }
 
-    findAll() {
-        return this.repo.find();
+    // Criar um produto
+    async create(data: SubscriptionInterface): Promise<Subscription> {
+        const subscription = this.subscriptionRepository.create(data);
+        return this.subscriptionRepository.save(subscription);
     }
 
-    findOne(id: string) {
-        return this.repo.findOne({ where: { id } });
+    // Buscar todos os produtos
+    async findAll(): Promise<Subscription[]> {
+        return this.subscriptionRepository.find({
+            relations: ['client'],
+            select: {
+                client: {
+                    id: true
+                }
+            }
+        });
     }
 
-    create(data: Partial<Subscription>) {
-        return this.repo.save(data);
+    // Buscar um produto por id
+    async findOne(id: string): Promise<Subscription> {
+        const subscription = await this.subscriptionRepository.findOne({
+            where: { id },
+            relations: ['client', 'customer', 'product'],
+            select: {
+                client: {
+                    id: true
+                },
+                customer: {
+                    id: true
+                },
+                product: {
+                    id: true
+                }
+            }
+        });
+        if (!subscription) {
+            throw new NotFoundException(`Subscription with id ${id} not found`);
+        }
+        return subscription;
     }
 
-    update(id: string, data: Partial<Subscription>) {
-        return this.repo.update(id, data);
+    // Atualizar um produto
+    async update(id: string, data: Subscription): Promise<Subscription> {
+        const subscription = await this.findOne(id);
+        Object.assign(subscription, data);
+        return this.subscriptionRepository.save(subscription);
     }
 
-    delete(id: string) {
-        return this.repo.delete(id);
+    // Deletar um produto
+    async remove(id: string): Promise<void> {
+        const subscription = await this.findOne(id);
+        await this.subscriptionRepository.remove(subscription);
     }
 }

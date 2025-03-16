@@ -7,7 +7,7 @@ export interface CustomerInterface {
     email: string;
     document: string;
     phone?: string;
-    client: { [key: string]: any };
+    client: { [id: string]: any };
 }
 
 @Controller('customers')

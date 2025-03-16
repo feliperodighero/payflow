@@ -8,7 +8,7 @@ export interface CustomerInterface {
     email: string;
     document: string;
     phone?: string;
-    client: { [key: string]: any };
+    client: { [id: string]: any };
 }
 
 @Injectable()
@@ -26,12 +26,27 @@ export class CustomersService {
 
     // Buscar todos os clientes
     async findAll(): Promise<Customer[]> {
-        return this.customerRepository.find();
+        return this.customerRepository.find({
+            relations: ['client'],
+            select: {
+                client: {
+                    id: true
+                }
+            }
+        });
     }
 
     // Buscar um cliente por id
     async findOne(id: string): Promise<Customer> {
-        const customer = await this.customerRepository.findOne({ where: { id } });
+        const customer = await this.customerRepository.findOne({
+            where: { id },
+            relations: ['client'],
+            select: {
+                client: {
+                    id: true
+                }
+            }
+        });
         if (!customer) {
             throw new NotFoundException(`Customer with id ${id} not found`);
         }
@@ -40,14 +55,14 @@ export class CustomersService {
 
     // Atualizar um cliente
     async update(id: string, data: Customer): Promise<Customer> {
-        const customer = await this.findOne(id); // Verifica se o cliente existe
-        Object.assign(customer, data); // Atualiza as propriedades
+        const customer = await this.findOne(id);
+        Object.assign(customer, data);
         return this.customerRepository.save(customer);
     }
 
     // Deletar um cliente
     async remove(id: string): Promise<void> {
-        const customer = await this.findOne(id); // Verifica se o cliente existe
+        const customer = await this.findOne(id);
         await this.customerRepository.remove(customer);
     }
 }
