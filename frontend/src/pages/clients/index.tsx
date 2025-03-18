@@ -13,19 +13,31 @@ import {
 } from "../../components/ui/table";
 import { MoreVertical } from "lucide-react";
 import { cn } from "../../lib/utils";
+import ClientSidebar from "../../components/clients/ClientSidebar";
+import { Client } from "../../types";
 
 export function ClientsPage() {
 	const navigate = useNavigate();
-	const { clients, loading, error } = useClients();
+	const { clients, loading, error, getClient } = useClients();
 	const [searchTerm, setSearchTerm] = useState("");
 	const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+	const [selectedClient, setSelectedClient] = useState<Client | null>(null);
 
-	const handleSelectClient = (id: string) => {
-		navigate(`/clients/${id}`);
+	const handleSelectClient = async (id: string) => {
+		try {
+			const clientData = await getClient(id);
+			setSelectedClient(clientData);
+		} catch (error) {
+			console.error("Erro ao carregar cliente:", error);
+		}
 	};
 
 	const handleCreateClient = () => {
 		navigate("/clients/new");
+	};
+
+	const handleCloseSidebar = () => {
+		setSelectedClient(null);
 	};
 
 	const filteredClients = clients.filter(
@@ -169,6 +181,11 @@ export function ClientsPage() {
 					</Table>
 				</div>
 			</div>
+
+			{/* Barra lateral do cliente */}
+			{selectedClient && (
+				<ClientSidebar client={selectedClient} onClose={handleCloseSidebar} />
+			)}
 		</div>
 	);
 }
