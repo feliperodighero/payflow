@@ -1,9 +1,6 @@
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-// Context
-import { ClientProvider } from "./contexts/ClientContext";
-
 // Layouts
 import { Sidebar } from "./components/layout/Sidebar";
 
@@ -11,6 +8,12 @@ import { Sidebar } from "./components/layout/Sidebar";
 import { ClientsPage } from "./pages/clients";
 import { NewClientPage } from "./pages/clients/new";
 import { ClientDetailPage } from "./pages/clients/[id]";
+import NotFoundPage from "./pages/NotFound";
+
+// Error handling
+import ErrorBoundary from "./components/ErrorBoundary";
+
+// Context agora é incluído através do AppProviders em main.tsx
 
 function App() {
 	// Itens do menu lateral
@@ -35,7 +38,7 @@ function App() {
 
 	return (
 		<BrowserRouter>
-			<ClientProvider>
+			<ErrorBoundary>
 				<div className="flex h-screen">
 					{/* Sidebar */}
 					<Sidebar items={sidebarItems} />
@@ -47,10 +50,13 @@ function App() {
 							<Route path="/clients" element={<ClientsPage />} />
 							<Route path="/clients/new" element={<NewClientPage />} />
 							<Route path="/clients/:id" element={<ClientDetailPage />} />
+
+							{/* Rota 404 - deve ser a última */}
+							<Route path="*" element={<NotFoundPage />} />
 						</Routes>
 					</main>
 				</div>
-			</ClientProvider>
+			</ErrorBoundary>
 		</BrowserRouter>
 	);
 }

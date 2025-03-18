@@ -55,7 +55,11 @@ export const InvoiceProvider: React.FC<{ children: ReactNode }> = ({
 
 	const getInvoice = useCallback(async (id: string) => {
 		try {
-			return await invoiceService.getById(id);
+			const invoice = await invoiceService.getById(id);
+			if (!invoice) {
+				throw new Error(`Fatura com ID ${id} não encontrada`);
+			}
+			return invoice;
 		} catch (err) {
 			const errorMessage =
 				err instanceof Error ? err.message : `Erro ao buscar fatura ${id}`;
@@ -65,12 +69,25 @@ export const InvoiceProvider: React.FC<{ children: ReactNode }> = ({
 
 	const getClientInvoices = useCallback(async (clientId: string) => {
 		try {
-			return await invoiceService.getByClientId(clientId);
+			// Tente buscar as faturas do cliente
+			const invoices = await invoiceService.getByClientId(clientId);
+			return invoices;
 		} catch (err) {
 			const errorMessage =
 				err instanceof Error
 					? err.message
 					: `Erro ao buscar faturas do cliente ${clientId}`;
+
+			// Se o erro for de cliente não encontrado, propagamos o erro para ser tratado pelo ErrorBoundary
+			if (
+				err instanceof Error &&
+				(err.message.includes("Cliente não encontrado") ||
+					err.message.includes("Cliente com ID"))
+			) {
+				throw new Error(`Cliente com ID ${clientId} não encontrado`);
+			}
+
+			// Para outros erros
 			throw new Error(errorMessage);
 		}
 	}, []);
