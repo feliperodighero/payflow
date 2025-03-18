@@ -1,0 +1,18 @@
+{
+	"name": "payflow",
+	"version": "1.0.0",
+	"description": "Aplicação PayFlow com frontend e backend",
+	"scripts": {
+		"docker:dev": "docker-compose up -d",
+		"docker:prod": "docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d",
+		"docker:down": "docker-compose down",
+		"docker:logs": "docker-compose logs -f",
+		"docker:build": "docker-compose build",
+		"docker:build:prod": "docker-compose -f docker-compose.yml -f docker-compose.prod.yml build",
+		"docker:ps": "docker-compose ps",
+		"docker:restart": "docker-compose restart",
+		"docker:clean": "docker-compose down -v --rmi all"
+	},
+	"author": "",
+	"license": "ISC"
+}

@@ -10,4 +10,15 @@ export default defineConfig({
 			"@": path.resolve(__dirname, "./src"),
 		},
 	},
+	server: {
+		host: true, // Isso permite acessar de fora do contêiner
+		port: 5173,
+		// Configura o proxy para o backend
+		proxy: {
+			"/api": {
+				target: "http://backend:3000",
+				changeOrigin: true,
+			},
+		},
+	},
 });
