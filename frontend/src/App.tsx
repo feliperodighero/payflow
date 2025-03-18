@@ -1,35 +1,59 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import "./App.css";
+
+// Context
+import { ClientProvider } from "./contexts/ClientContext";
+
+// Layouts
+import { Sidebar } from "./components/layout/Sidebar";
+
+// Pages
+import { ClientsPage } from "./pages/clients";
+import { NewClientPage } from "./pages/clients/new";
+import { ClientDetailPage } from "./pages/clients/[id]";
 
 function App() {
-  const [count, setCount] = useState(0)
+	// Itens do menu lateral
+	const sidebarItems = [
+		{
+			name: "Dashboard",
+			path: "/dashboard",
+		},
+		{
+			name: "Clientes",
+			path: "/clients",
+		},
+		{
+			name: "Pagamentos",
+			path: "/payments",
+		},
+		{
+			name: "Relatórios",
+			path: "/reports",
+		},
+	];
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+	return (
+		<BrowserRouter>
+			<ClientProvider>
+				<div className="flex h-screen bg-gray-100">
+					{/* Sidebar */}
+					<Sidebar items={sidebarItems} />
+
+					{/* Conteúdo principal */}
+					<div className="flex-1 flex flex-col overflow-hidden">
+						<Routes>
+							<Route path="/" element={<Navigate to="/clients" replace />} />
+							<Route path="/clients" element={<ClientsPage />} />
+							<Route path="/clients/new" element={<NewClientPage />} />
+							<Route path="/clients/:id" element={<ClientDetailPage />} />
+						</Routes>
+					</div>
+				</div>
+			</ClientProvider>
+		</BrowserRouter>
+	);
 }
 
-export default App
+export default App;
