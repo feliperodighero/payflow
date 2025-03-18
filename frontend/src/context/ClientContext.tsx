@@ -1,13 +1,13 @@
 import React, {
 	createContext,
 	useContext,
-	useState,
-	useEffect,
-	useCallback,
 	ReactNode,
+	useCallback,
 } from "react";
 import { Client } from "../types";
-import clientService from "../services/clientService";
+import { useQuery } from "@tanstack/react-query";
+import { queryClient } from "../services/queryClient";
+import { clientService } from "../services/clientService";
 
 interface ClientContextData {
 	clients: Client[];
@@ -15,120 +15,55 @@ interface ClientContextData {
 	error: string | null;
 	fetchClients: () => Promise<Client[]>;
 	getClient: (id: string) => Promise<Client>;
-	createClient: (
-		client: Omit<Client, "id" | "createdAt" | "updatedAt">
-	) => Promise<Client>;
+	createClient: (client: Omit<Client, "id" | "createdAt">) => Promise<Client>;
 	updateClient: (id: string, client: Partial<Client>) => Promise<Client>;
 	deleteClient: (id: string) => Promise<void>;
 }
 
 const ClientContext = createContext<ClientContextData>({} as ClientContextData);
 
-export const ClientProvider: React.FC<{ children: ReactNode }> = ({
-	children,
-}) => {
-	const [clients, setClients] = useState<Client[]>([]);
-	const [loading, setLoading] = useState<boolean>(true);
-	const [error, setError] = useState<string | null>(null);
+interface ClientProviderProps {
+	children: ReactNode;
+}
 
-	const fetchClients = useCallback(async () => {
-		try {
-			setLoading(true);
-			setError(null);
-			const data = await clientService.getAll();
-			setClients(data);
-			return data;
-		} catch (err) {
-			const errorMessage =
-				err instanceof Error ? err.message : "Erro ao buscar clientes";
-			setError(errorMessage);
-			throw err;
-		} finally {
-			setLoading(false);
-		}
+export function ClientProvider({ children }: ClientProviderProps) {
+	// Query para listar clientes
+	const clientsQuery = useQuery({
+		queryKey: ["clients"],
+		queryFn: () => clientService.getAll(),
+		staleTime: 5 * 60 * 1000, // 5 minutos
+	});
+
+	// Função para obter um cliente específico
+	const getClient = useCallback((id: string) => {
+		return queryClient.fetchQuery({
+			queryKey: ["client", id],
+			queryFn: () => clientService.getById(id),
+			staleTime: 5 * 60 * 1000,
+		});
 	}, []);
-
-	const getClient = useCallback(async (id: string) => {
-		try {
-			const client = await clientService.getById(id);
-			return client;
-		} catch (err) {
-			const errorMessage =
-				err instanceof Error ? err.message : `Erro ao buscar cliente ${id}`;
-			throw new Error(errorMessage);
-		}
-	}, []);
-
-	const createClient = useCallback(
-		async (client: Omit<Client, "id" | "createdAt" | "updatedAt">) => {
-			try {
-				const newClient = await clientService.create(client);
-				setClients((prevClients) => [...prevClients, newClient]);
-				return newClient;
-			} catch (err) {
-				const errorMessage =
-					err instanceof Error ? err.message : "Erro ao criar cliente";
-				throw new Error(errorMessage);
-			}
-		},
-		[]
-	);
-
-	const updateClient = useCallback(
-		async (id: string, client: Partial<Client>) => {
-			try {
-				const updatedClient = await clientService.update(id, client);
-				setClients((prevClients) =>
-					prevClients.map((c) => (c.id === id ? updatedClient : c))
-				);
-				return updatedClient;
-			} catch (err) {
-				const errorMessage =
-					err instanceof Error
-						? err.message
-						: `Erro ao atualizar cliente ${id}`;
-				throw new Error(errorMessage);
-			}
-		},
-		[]
-	);
-
-	const deleteClient = useCallback(async (id: string) => {
-		try {
-			await clientService.delete(id);
-			setClients((prevClients) =>
-				prevClients.filter((client) => client.id !== id)
-			);
-		} catch (err) {
-			const errorMessage =
-				err instanceof Error ? err.message : `Erro ao excluir cliente ${id}`;
-			throw new Error(errorMessage);
-		}
-	}, []);
-
-	useEffect(() => {
-		fetchClients();
-	}, [fetchClients]);
 
 	return (
 		<ClientContext.Provider
 			value={{
-				clients,
-				loading,
-				error,
-				fetchClients,
+				clients: clientsQuery.data || [],
+				loading: clientsQuery.isLoading,
+				error: clientsQuery.error
+					? (clientsQuery.error as Error).message
+					: null,
+				fetchClients: async () => clientService.getAll(),
 				getClient,
-				createClient,
-				updateClient,
-				deleteClient,
+				createClient: async (client) => clientService.create(client),
+				updateClient: async (id, client) => clientService.update(id, client),
+				deleteClient: async (id) => clientService.delete(id),
 			}}
 		>
 			{children}
 		</ClientContext.Provider>
 	);
-};
+}
 
-export const useClientContext = () => {
+export function useClientContext(): ClientContextData {
 	const context = useContext(ClientContext);
 
 	if (!context) {
@@ -138,6 +73,6 @@ export const useClientContext = () => {
 	}
 
 	return context;
-};
+}
 
 export default ClientContext;

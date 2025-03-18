@@ -15,7 +15,7 @@ const api = axios.create({
 });
 
 // Mock para desenvolvimento
-const useMockAPI = true;
+const useMockAPI = false;
 
 // Função para criar resposta mockada no formato AxiosResponse
 const createMockResponse = <T>(data: T): AxiosResponse<T> => {
