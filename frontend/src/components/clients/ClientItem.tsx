@@ -9,12 +9,14 @@ interface ClientItemProps {
 export function ClientItem({ client, onClick }: ClientItemProps) {
 	return (
 		<div
-			className="p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition"
+			className="p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition group"
 			onClick={onClick}
 		>
 			<div className="flex items-center justify-between">
 				<div>
-					<h3 className="font-medium">{client.name}</h3>
+					<h3 className="font-medium group-hover:text-blue-600">
+						{client.name}
+					</h3>
 					<p className="text-sm text-gray-500">{client.email}</p>
 					<p className="text-sm text-gray-500">{client.phone}</p>
 				</div>

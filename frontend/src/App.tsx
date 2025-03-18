@@ -1,6 +1,5 @@
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import "./App.css";
 
 // Context
 import { ClientProvider } from "./contexts/ClientContext";
@@ -37,19 +36,19 @@ function App() {
 	return (
 		<BrowserRouter>
 			<ClientProvider>
-				<div className="flex h-screen bg-gray-100">
+				<div className="flex h-screen">
 					{/* Sidebar */}
 					<Sidebar items={sidebarItems} />
 
 					{/* Conteúdo principal */}
-					<div className="flex-1 flex flex-col overflow-hidden">
+					<main className="flex-1 overflow-auto">
 						<Routes>
 							<Route path="/" element={<Navigate to="/clients" replace />} />
 							<Route path="/clients" element={<ClientsPage />} />
 							<Route path="/clients/new" element={<NewClientPage />} />
 							<Route path="/clients/:id" element={<ClientDetailPage />} />
 						</Routes>
-					</div>
+					</main>
 				</div>
 			</ClientProvider>
 		</BrowserRouter>

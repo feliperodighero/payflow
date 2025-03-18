@@ -3,10 +3,12 @@ export interface Client {
 	name: string;
 	email: string;
 	phone: string;
+	document: string;
+	country: string;
+	status: string;
 	createdAt: string;
 	updatedAt?: string;
 	notes?: string;
-	status?: "active" | "inactive";
 }
 
 export interface User {
