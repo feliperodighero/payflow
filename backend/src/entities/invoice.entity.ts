@@ -1,40 +1,50 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne } from 'typeorm';
-import { Client } from './client.entity';
-import { Customer } from './customer.entity';
-import { Subscription } from './subscription.entity';
+import {
+    Entity,
+    PrimaryGeneratedColumn,
+    Column,
+    CreateDateColumn,
+    UpdateDateColumn,
+    ManyToOne,
+} from "typeorm";
+import { Client } from "./client.entity";
+import { Customer } from "./customer.entity";
+import { Subscription } from "./subscription.entity";
 
-@Entity()
+@Entity("invoices")
 export class Invoice {
-    @PrimaryGeneratedColumn('uuid')
+    @PrimaryGeneratedColumn("uuid")
     id: string;
 
-    @ManyToOne(() => Client, (client) => client.invoices)
-    client: Client;
-
-    @ManyToOne(() => Customer, (customer) => customer.id)
-    customer: Customer;
-
-    @ManyToOne(() => Subscription, (subscription) => subscription.id, { nullable: true })
-    subscription: Subscription | null;
-
-    @Column('decimal')
+    @Column("decimal", { precision: 10, scale: 2 })
     amount: number;
 
-    @Column('date')
+    @Column()
     dueDate: Date;
 
     @Column()
-    status: string;
+    status: string; // 'pending', 'paid', 'overdue', 'canceled'
 
     @Column()
-    paymentMethod: string;
+    paymentMethod: string; // 'boleto', 'pix', 'cartão'
 
     @Column({ nullable: true })
-    gatewayReference: string;
+    gatewayReference?: string;
 
     @CreateDateColumn()
     createdAt: Date;
 
     @UpdateDateColumn()
     updatedAt: Date;
+
+    // Relacionamento com Client (N Invoices → 1 Client)
+    @ManyToOne(() => Client, (client) => client.invoices, { onDelete: "CASCADE" })
+    client: Client;
+
+    // Relacionamento com Customer (N Invoices → 1 Customer)
+    @ManyToOne(() => Customer, (customer) => customer.invoices, { onDelete: "CASCADE" })
+    customer: Customer;
+
+    // Relacionamento com Subscription (opcional) (N Invoices → 1 Subscription)
+    @ManyToOne(() => Subscription, (subscription) => subscription.invoices, { onDelete: "SET NULL", nullable: true })
+    subscription?: Subscription;
 }
