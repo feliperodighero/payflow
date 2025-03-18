@@ -34,7 +34,7 @@ export function Sidebar({ items }: SidebarProps) {
 	return (
 		<div className="h-screen w-[200px] flex flex-col bg-white border-r border-[--borda]">
 			<div className="p-6 pb-8">
-				<h1 className="heading-2 text-[--n-active]">PayFlow</h1>
+				<img src={"logo-payflow.svg"} alt="PayFlow" />
 			</div>
 
 			<nav className="flex-1 px-4">
