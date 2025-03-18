@@ -1,0 +1,73 @@
+import { Invoice } from "../types";
+
+// Dados mockados para faturas
+export const mockInvoices: Invoice[] = [
+	{
+		id: "inv-001",
+		clientId: "1",
+		value: 99.0,
+		status: "paid",
+		dueDate: "2023-12-30T16:04:00Z",
+		createdAt: "2023-12-26T14:02:00Z",
+		paidAt: "2023-12-28T09:30:00Z",
+	},
+	{
+		id: "inv-002",
+		clientId: "1",
+		value: 99.0,
+		status: "pending",
+		dueDate: "2024-01-30T16:04:00Z",
+		createdAt: "2024-01-26T14:02:00Z",
+	},
+	{
+		id: "inv-003",
+		clientId: "1",
+		value: 99.0,
+		status: "canceled",
+		dueDate: "2023-11-30T16:04:00Z",
+		createdAt: "2023-11-26T14:02:00Z",
+	},
+	{
+		id: "inv-004",
+		clientId: "1",
+		value: 99.0,
+		status: "expired",
+		dueDate: "2023-10-30T16:04:00Z",
+		createdAt: "2023-10-26T14:02:00Z",
+	},
+	{
+		id: "inv-005",
+		clientId: "2",
+		value: 149.9,
+		status: "paid",
+		dueDate: "2023-12-15T16:04:00Z",
+		createdAt: "2023-12-01T14:02:00Z",
+		paidAt: "2023-12-10T11:45:00Z",
+	},
+	{
+		id: "inv-006",
+		clientId: "3",
+		value: 79.9,
+		status: "pending",
+		dueDate: "2024-01-15T16:04:00Z",
+		createdAt: "2024-01-01T14:02:00Z",
+	},
+	{
+		id: "inv-007",
+		clientId: "4",
+		value: 199.0,
+		status: "paid",
+		dueDate: "2023-12-20T16:04:00Z",
+		createdAt: "2023-12-05T14:02:00Z",
+		paidAt: "2023-12-18T08:22:00Z",
+	},
+	{
+		id: "inv-008",
+		clientId: "5",
+		value: 59.0,
+		status: "paid",
+		dueDate: "2023-12-10T16:04:00Z",
+		createdAt: "2023-11-30T14:02:00Z",
+		paidAt: "2023-12-05T10:30:00Z",
+	},
+];
