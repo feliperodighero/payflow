@@ -1,8 +1,11 @@
-import React, { useState } from "react";
-import { Client } from "../../types";
+import React, { useState, useEffect } from "react";
+import { Client, Invoice, Subscription, PaymentMethod } from "../../types";
 import { Button } from "../ui/button";
-import { X, Trash } from "lucide-react";
+import { X, Trash, Plus } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
+import useInvoices from "../../hooks/useInvoices";
+import useSubscriptions from "../../hooks/useSubscriptions";
+import usePaymentMethods from "../../hooks/usePaymentMethods";
 
 interface ClientSidebarProps {
 	client: Client | null;
@@ -11,8 +14,89 @@ interface ClientSidebarProps {
 
 export function ClientSidebar({ client, onClose }: ClientSidebarProps) {
 	const [activeTab, setActiveTab] = useState("details");
+	const { getClientInvoices } = useInvoices();
+	const { getClientSubscriptions } = useSubscriptions();
+	const { getClientPaymentMethods } = usePaymentMethods();
+
+	const [clientInvoices, setClientInvoices] = useState<Invoice[]>([]);
+	const [clientSubscriptions, setClientSubscriptions] = useState<
+		Subscription[]
+	>([]);
+	const [clientPaymentMethods, setClientPaymentMethods] = useState<
+		PaymentMethod[]
+	>([]);
+
+	useEffect(() => {
+		if (client) {
+			setClientInvoices(getClientInvoices(client.id));
+			setClientSubscriptions(getClientSubscriptions(client.id));
+			setClientPaymentMethods(getClientPaymentMethods(client.id));
+		}
+	}, [
+		client,
+		getClientInvoices,
+		getClientSubscriptions,
+		getClientPaymentMethods,
+	]);
 
 	if (!client) return null;
+
+	// Mapeia status para cores
+	const getStatusBadgeClass = (status: string) => {
+		switch (status) {
+			case "paid":
+				return "bg-green-100 text-green-800";
+			case "pending":
+				return "bg-yellow-100 text-yellow-800";
+			case "canceled":
+				return "bg-red-100 text-red-800";
+			case "expired":
+				return "bg-red-100 text-red-800";
+			case "active":
+				return "bg-green-100 text-green-800";
+			case "inactive":
+				return "bg-gray-100 text-gray-800";
+			case "paused":
+				return "bg-blue-100 text-blue-800";
+			default:
+				return "bg-gray-100 text-gray-800";
+		}
+	};
+
+	// Traduz status
+	const translateStatus = (status: string) => {
+		switch (status) {
+			case "paid":
+				return "Pago";
+			case "pending":
+				return "Pendente";
+			case "canceled":
+				return "Cancelado";
+			case "expired":
+				return "Expirado";
+			case "active":
+				return "Ativo";
+			case "inactive":
+				return "Inativo";
+			case "paused":
+				return "Pausado";
+			default:
+				return status;
+		}
+	};
+
+	// Formata valor para BRL
+	const formatCurrency = (value: number) => {
+		return new Intl.NumberFormat("pt-BR", {
+			style: "currency",
+			currency: "BRL",
+		}).format(value);
+	};
+
+	// Formata data
+	const formatDate = (dateString: string) => {
+		return new Date(dateString).toLocaleDateString("pt-BR");
+	};
 
 	return (
 		<div className="fixed inset-y-0 right-0 w-96 bg-white border-l border-[--borda] shadow-lg overflow-y-auto z-50">
@@ -176,95 +260,151 @@ export function ClientSidebar({ client, onClose }: ClientSidebarProps) {
 					<h3 className="font-medium mb-4">Faturas</h3>
 
 					<div className="space-y-3">
-						{/* Fatura 1 */}
-						<div className="p-3 border border-[--borda] rounded-md">
-							<div className="flex justify-between items-center">
-								<div>
-									<h4 className="font-medium">R$ 99,00</h4>
-									<p className="text-xs text-[--texto-inactive]">
-										ID: 19JDNBE-IKLQ
-									</p>
-								</div>
-								<div className="text-right">
-									<span className="inline-block px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">
-										Pago
-									</span>
-									<p className="text-xs text-[--texto-inactive] mt-1">
-										30/12/2010
-									</p>
-								</div>
+						{clientInvoices.length === 0 ? (
+							<div className="text-center py-8 text-[--texto-inactive]">
+								<p>Nenhuma fatura encontrada para este cliente.</p>
 							</div>
-						</div>
-
-						{/* Fatura 2 */}
-						<div className="p-3 border border-[--borda] rounded-md">
-							<div className="flex justify-between items-center">
-								<div>
-									<h4 className="font-medium">R$ 99,00</h4>
-									<p className="text-xs text-[--texto-inactive]">
-										ID: 19JDNBE-IKLQ
-									</p>
+						) : (
+							clientInvoices.map((invoice) => (
+								<div
+									key={invoice.id}
+									className="p-3 border border-[--borda] rounded-md"
+								>
+									<div className="flex justify-between items-center">
+										<div>
+											<h4 className="font-medium">
+												{formatCurrency(invoice.value)}
+											</h4>
+											<p className="text-xs text-[--texto-inactive]">
+												ID: {invoice.id}
+											</p>
+										</div>
+										<div className="text-right">
+											<span
+												className={`inline-block px-2 py-1 ${getStatusBadgeClass(
+													invoice.status
+												)} text-xs rounded-full`}
+											>
+												{translateStatus(invoice.status)}
+											</span>
+											<p className="text-xs text-[--texto-inactive] mt-1">
+												{formatDate(invoice.dueDate)}
+											</p>
+										</div>
+									</div>
 								</div>
-								<div className="text-right">
-									<span className="inline-block px-2 py-1 bg-yellow-100 text-yellow-800 text-xs rounded-full">
-										Pendente
-									</span>
-									<p className="text-xs text-[--texto-inactive] mt-1">
-										30/12/2010
-									</p>
-								</div>
-							</div>
-						</div>
-
-						{/* Fatura 3 */}
-						<div className="p-3 border border-[--borda] rounded-md">
-							<div className="flex justify-between items-center">
-								<div>
-									<h4 className="font-medium">R$ 99,00</h4>
-									<p className="text-xs text-[--texto-inactive]">
-										ID: 19JDNBE-IKLQ
-									</p>
-								</div>
-								<div className="text-right">
-									<span className="inline-block px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">
-										Cancelado
-									</span>
-									<p className="text-xs text-[--texto-inactive] mt-1">
-										30/12/2010
-									</p>
-								</div>
-							</div>
-						</div>
+							))
+						)}
 					</div>
 				</TabsContent>
 
 				<TabsContent value="payments" className="p-6 space-y-4 mt-0">
 					<h3 className="font-medium mb-4">Métodos de Pagamento</h3>
 
-					<div className="text-center py-8 text-[--texto-inactive]">
-						<p>Nenhum método de pagamento cadastrado.</p>
-						<Button className="mt-4" variant="outline" size="sm">
-							Adicionar método
-						</Button>
-					</div>
+					{clientPaymentMethods.length === 0 ? (
+						<div className="text-center py-8 text-[--texto-inactive]">
+							<p>Nenhum método de pagamento cadastrado.</p>
+							<Button className="mt-4" variant="outline" size="sm">
+								<Plus className="h-3 w-3 mr-2" />
+								Adicionar método
+							</Button>
+						</div>
+					) : (
+						<div className="space-y-3">
+							{clientPaymentMethods.map((method) => (
+								<div
+									key={method.id}
+									className="p-3 border border-[--borda] rounded-md"
+								>
+									<div className="flex justify-between items-center">
+										<div>
+											{method.type === "credit_card" ? (
+												<>
+													<h4 className="font-medium">{method.brand}</h4>
+													<p className="text-xs text-[--texto-inactive]">
+														•••• {method.lastFour}
+													</p>
+													<p className="text-xs text-[--texto-inactive] mt-1">
+														Expira em: {method.expiryDate}
+													</p>
+												</>
+											) : (
+												<h4 className="font-medium">
+													{method.type === "pix"
+														? "PIX"
+														: method.type === "boleto"
+														? "Boleto"
+														: method.type === "bank_account"
+														? "Conta Bancária"
+														: method.type}
+												</h4>
+											)}
+										</div>
+										<div className="text-right">
+											{method.isDefault && (
+												<span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
+													Padrão
+												</span>
+											)}
+										</div>
+									</div>
+								</div>
+							))}
+
+							<div className="text-center mt-4">
+								<Button variant="outline" size="sm">
+									<Plus className="h-3 w-3 mr-2" />
+									Adicionar método
+								</Button>
+							</div>
+						</div>
+					)}
 				</TabsContent>
 
 				<TabsContent value="subscriptions" className="p-6 space-y-4 mt-0">
 					<h3 className="font-medium mb-4">Assinaturas</h3>
 
-					{/* Assinatura ativa */}
-					<div className="p-3 border border-[--borda] rounded-md">
-						<div className="flex justify-between items-center mb-2">
-							<h4 className="font-medium">Corporativo</h4>
-							<span className="inline-block px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">
-								Ativo
-							</span>
+					{clientSubscriptions.length === 0 ? (
+						<div className="text-center py-8 text-[--texto-inactive]">
+							<p>Nenhuma assinatura ativa para este cliente.</p>
 						</div>
-						<p className="text-sm text-[--texto-inactive]">R$ 99/mês</p>
-						<p className="text-xs text-[--texto-inactive] mt-1">
-							ID: 19JDNBE-IKLQ
-						</p>
-					</div>
+					) : (
+						<div className="space-y-3">
+							{clientSubscriptions.map((subscription) => (
+								<div
+									key={subscription.id}
+									className="p-3 border border-[--borda] rounded-md"
+								>
+									<div className="flex justify-between items-center mb-2">
+										<h4 className="font-medium">{subscription.name}</h4>
+										<span
+											className={`inline-block px-2 py-1 ${getStatusBadgeClass(
+												subscription.status
+											)} text-xs rounded-full`}
+										>
+											{translateStatus(subscription.status)}
+										</span>
+									</div>
+									<p className="text-sm text-[--texto-inactive]">
+										{formatCurrency(subscription.price)}/
+										{subscription.frequency === "monthly"
+											? "mês"
+											: subscription.frequency === "yearly"
+											? "ano"
+											: subscription.frequency === "quarterly"
+											? "trimestre"
+											: subscription.frequency}
+									</p>
+									<p className="text-xs text-[--texto-inactive] mt-1">
+										ID: {subscription.id}
+									</p>
+									<p className="text-xs text-[--texto-inactive]">
+										Próxima cobrança: {formatDate(subscription.nextBillingDate)}
+									</p>
+								</div>
+							))}
+						</div>
+					)}
 				</TabsContent>
 			</Tabs>
 
