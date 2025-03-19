@@ -8,6 +8,7 @@ import { Sidebar } from "./components/layout/Sidebar";
 import { ClientsPage } from "./pages/clients";
 import { NewClientPage } from "./pages/clients/new";
 import { ClientDetailPage } from "./pages/clients/[id]";
+import { CustomersPage } from "./pages/customers";
 import NotFoundPage from "./pages/NotFound";
 
 // Error handling
@@ -24,7 +25,7 @@ function App() {
 		},
 		{
 			name: "Clientes",
-			path: "/clients",
+			path: "/customers",
 		},
 		{
 			name: "Pagamentos",
@@ -46,10 +47,12 @@ function App() {
 					{/* Conteúdo principal */}
 					<main className="flex-1 overflow-auto">
 						<Routes>
-							<Route path="/" element={<Navigate to="/clients" replace />} />
+							<Route path="/" element={<Navigate to="/customers" replace />} />
 							<Route path="/clients" element={<ClientsPage />} />
 							<Route path="/clients/new" element={<NewClientPage />} />
 							<Route path="/clients/:id" element={<ClientDetailPage />} />
+
+							<Route path="/customers" element={<CustomersPage />} />
 
 							{/* Rota 404 - deve ser a última */}
 							<Route path="*" element={<NotFoundPage />} />

@@ -1,8 +1,13 @@
-import { useInvoiceContext } from "../context/InvoiceContext";
+import { Invoice } from "../types";
 
-export function useInvoices() {
-	const context = useInvoiceContext();
-	return context;
+export default function useInvoices() {
+	// Mock function that returns empty array
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	const getClientInvoices = (clientId: string): Invoice[] => {
+		return [];
+	};
+
+	return {
+		getClientInvoices,
+	};
 }
-
-export default useInvoices;

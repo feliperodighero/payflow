@@ -11,6 +11,21 @@ export interface Client {
 	notes?: string;
 }
 
+export interface Customer {
+	id: string;
+	name: string;
+	email: string;
+	phone: string;
+	document: string;
+	docType: string;
+	country: string;
+	createdAt: string;
+	updatedAt: string;
+	organization: {
+		id: string;
+	};
+}
+
 export interface Invoice {
 	id: string;
 	clientId: string;

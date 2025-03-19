@@ -1,0 +1,86 @@
+import React, {
+	createContext,
+	useContext,
+	ReactNode,
+	useCallback,
+} from "react";
+import { Customer } from "../types";
+import { useQuery } from "@tanstack/react-query";
+import { queryClient } from "../services/queryClient";
+import { customerService } from "../services/customerService";
+
+interface CustomerContextData {
+	customers: Customer[];
+	loading: boolean;
+	error: string | null;
+	fetchCustomers: () => Promise<Customer[]>;
+	getCustomer: (id: string) => Promise<Customer>;
+	createCustomer: (
+		customer: Omit<Customer, "id" | "createdAt" | "updatedAt" | "organization">
+	) => Promise<Customer>;
+	updateCustomer: (
+		id: string,
+		customer: Partial<Customer>
+	) => Promise<Customer>;
+	deleteCustomer: (id: string) => Promise<void>;
+}
+
+const CustomerContext = createContext<CustomerContextData>(
+	{} as CustomerContextData
+);
+
+interface CustomerProviderProps {
+	children: ReactNode;
+}
+
+export function CustomerProvider({ children }: CustomerProviderProps) {
+	// Query para listar clientes
+	const customersQuery = useQuery({
+		queryKey: ["customers"],
+		queryFn: () => customerService.getAll(),
+		staleTime: 5 * 60 * 1000, // 5 minutos
+	});
+
+	// Função para obter um cliente específico
+	const getCustomer = useCallback((id: string) => {
+		return queryClient.fetchQuery({
+			queryKey: ["customer", id],
+			queryFn: () => customerService.getById(id),
+			staleTime: 5 * 60 * 1000,
+		});
+	}, []);
+
+	return (
+		<CustomerContext.Provider
+			value={{
+				customers: customersQuery.data || [],
+				loading: customersQuery.isLoading,
+				error: customersQuery.error
+					? (customersQuery.error as Error).message
+					: null,
+				fetchCustomers: async () => customerService.getAll(),
+				getCustomer,
+				createCustomer: async (customer) => customerService.create(customer),
+				updateCustomer: async (id, customer) =>
+					customerService.update(id, customer),
+				deleteCustomer: async (id) => customerService.delete(id),
+			}}
+		>
+			{children}
+		</CustomerContext.Provider>
+	);
+}
+
+export function useCustomerContext(): CustomerContextData {
+	const context = useContext(CustomerContext);
+
+	if (!context) {
+		throw new Error(
+			"useCustomerContext deve ser usado dentro de um CustomerProvider"
+		);
+	}
+
+	return context;
+}
+
+export default CustomerContext;
