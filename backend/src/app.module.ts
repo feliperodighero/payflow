@@ -21,6 +21,9 @@ import { AppController } from './app.controller';
 // Services
 import { AppService } from './app.service';
 
+// Seed
+import { SeedService } from "./database/seed/seed.service";
+
 @Module({
   imports: [
     ConfigModule.forRoot(),
@@ -42,6 +45,6 @@ import { AppService } from './app.service';
     InvoicesModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, SeedService],
 })
 export class AppModule {}
