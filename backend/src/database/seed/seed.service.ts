@@ -16,7 +16,7 @@ export class SeedService {
 
     const clients = Array.from({ length: 5 }).map(() => {
       return clientRepository.create({
-        name: faker.person.fullName(),
+        name: faker.company.name(),
         email: faker.internet.email(),
         phone: faker.phone.number(),
         docType: faker.helpers.arrayElement(["cnpj", "ein", "vat"]),
