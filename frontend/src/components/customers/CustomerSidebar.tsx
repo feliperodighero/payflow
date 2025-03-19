@@ -146,67 +146,83 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 					{/* Informações básicas */}
 					<div>
 						<div className="mb-4">
-							<h3 className="text-sm font-medium text-[--texto-inactive]">
+							<h3 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
 								Nome
 							</h3>
-							<p className="mt-1">{customer.name}</p>
+							<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
+								{customer.name}
+							</p>
 						</div>
 
 						<div className="mb-4">
-							<h3 className="text-sm font-medium text-[--texto-inactive]">
+							<h3 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
 								Email
 							</h3>
-							<p className="mt-1">{customer.email}</p>
+							<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
+								{customer.email}
+							</p>
 						</div>
 
 						<div className="mb-4">
-							<h3 className="text-sm font-medium text-[--texto-inactive]">
+							<h3 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
 								Telefone
 							</h3>
-							<p className="mt-1">{customer.phone}</p>
+							<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
+								{customer.phone}
+							</p>
 						</div>
 					</div>
 
 					{/* Informações de faturamento */}
 					<div className="pt-4">
-						<h3 className="font-medium mb-4">Informações de faturamento</h3>
+						<h3 className="font-bold text-16 leading-[19px] mb-4 text-[--texto]">
+							Informações de faturamento
+						</h3>
 
 						<div className="space-y-4">
 							<div>
-								<h4 className="text-sm font-medium text-[--texto-inactive]">
+								<h4 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
 									País
 								</h4>
-								<p className="mt-1">{customer.country || "Não informado"}</p>
+								<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
+									{customer.country || "Não informado"}
+								</p>
 							</div>
 
 							<div>
-								<h4 className="text-sm font-medium text-[--texto-inactive]">
+								<h4 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
 									CEP
 								</h4>
-								<p className="mt-1">Não informado</p>
+								<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
+									Não informado
+								</p>
 							</div>
 						</div>
 					</div>
 
 					{/* Informações fiscais */}
 					<div className="pt-4">
-						<h3 className="font-medium mb-4">Informações fiscais</h3>
+						<h3 className="font-bold text-16 leading-[19px] mb-4 text-[--texto]">
+							Informações fiscais
+						</h3>
 
 						<div className="space-y-4">
 							<div className="flex items-start gap-3">
 								<div className="flex-1">
-									<h4 className="text-sm font-medium text-[--texto-inactive]">
+									<h4 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
 										Tipo de Documento
 									</h4>
-									<p className="mt-1">
+									<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
 										{customer.docType?.toUpperCase() || "Não informado"}
 									</p>
 								</div>
 								<div className="flex-1">
-									<h4 className="text-sm font-medium text-[--texto-inactive]">
+									<h4 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
 										Número do Documento
 									</h4>
-									<p className="mt-1">{customer.document || "Não informado"}</p>
+									<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
+										{customer.document || "Não informado"}
+									</p>
 								</div>
 							</div>
 						</div>
@@ -214,14 +230,16 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 
 					{/* Informações da organização */}
 					<div className="pt-4">
-						<h3 className="font-medium mb-4">Organização</h3>
+						<h3 className="font-bold text-16 leading-[19px] mb-4 text-[--texto]">
+							Organização
+						</h3>
 
 						<div className="space-y-4">
 							<div>
-								<h4 className="text-sm font-medium text-[--texto-inactive]">
+								<h4 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
 									ID da Organização
 								</h4>
-								<p className="mt-1">
+								<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
 									{customer.organization?.id || "Não informado"}
 								</p>
 							</div>
@@ -230,12 +248,16 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 				</TabsContent>
 
 				<TabsContent value="invoices" className="p-6 space-y-4 mt-0">
-					<h3 className="font-medium mb-4">Faturas</h3>
+					<h3 className="font-bold text-16 leading-[19px] mb-4 text-[--texto]">
+						Faturas
+					</h3>
 
 					<div className="space-y-3">
 						{customerInvoices.length === 0 ? (
 							<div className="text-center py-8 text-[--texto-inactive]">
-								<p>Nenhuma fatura encontrada para este cliente.</p>
+								<p className="font-normal text-16 leading-[19px]">
+									Nenhuma fatura encontrada para este cliente.
+								</p>
 							</div>
 						) : (
 							customerInvoices.map((invoice) => (
@@ -245,7 +267,7 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 								>
 									<div className="flex justify-between items-center">
 										<div>
-											<h4 className="font-medium">
+											<h4 className="font-bold text-16 leading-[19px] text-[--texto]">
 												{formatCurrency(invoice.value)}
 											</h4>
 											<p className="text-xs text-[--texto-inactive]">
@@ -272,11 +294,15 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 				</TabsContent>
 
 				<TabsContent value="payments" className="p-6 space-y-4 mt-0">
-					<h3 className="font-medium mb-4">Métodos de Pagamento</h3>
+					<h3 className="font-bold text-16 leading-[19px] mb-4 text-[--texto]">
+						Métodos de Pagamento
+					</h3>
 
 					{customerPaymentMethods.length === 0 ? (
 						<div className="text-center py-8 text-[--texto-inactive]">
-							<p>Nenhum método de pagamento cadastrado.</p>
+							<p className="font-normal text-16 leading-[19px]">
+								Nenhum método de pagamento cadastrado.
+							</p>
 							<Button className="mt-4" variant="outline" size="sm">
 								<Plus className="h-3 w-3 mr-2" />
 								Adicionar método
@@ -293,16 +319,18 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 										<div>
 											{method.type === "credit_card" ? (
 												<>
-													<h4 className="font-medium">{method.brand}</h4>
-													<p className="text-xs text-[--texto-inactive]">
+													<h4 className="font-bold text-16 leading-[19px] text-[--texto]">
+														{method.brand}
+													</h4>
+													<p className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
 														•••• {method.lastFour}
 													</p>
-													<p className="text-xs text-[--texto-inactive] mt-1">
+													<p className="font-normal text-14 leading-[17px] text-[--texto-inactive] mt-1">
 														Expira em: {method.expiryDate}
 													</p>
 												</>
 											) : (
-												<h4 className="font-medium">
+												<h4 className="font-bold text-16 leading-[19px] text-[--texto]">
 													{method.type === "pix"
 														? "PIX"
 														: method.type === "boleto"
@@ -335,11 +363,15 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 				</TabsContent>
 
 				<TabsContent value="subscriptions" className="p-6 space-y-4 mt-0">
-					<h3 className="font-medium mb-4">Assinaturas</h3>
+					<h3 className="font-bold text-16 leading-[19px] mb-4 text-[--texto]">
+						Assinaturas
+					</h3>
 
 					{customerSubscriptions.length === 0 ? (
 						<div className="text-center py-8 text-[--texto-inactive]">
-							<p>Nenhuma assinatura ativa para este cliente.</p>
+							<p className="font-normal text-16 leading-[19px]">
+								Nenhuma assinatura ativa para este cliente.
+							</p>
 						</div>
 					) : (
 						<div className="space-y-3">
@@ -349,7 +381,9 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 									className="p-3 border border-[--borda] rounded-md"
 								>
 									<div className="flex justify-between items-center mb-2">
-										<h4 className="font-medium">{subscription.name}</h4>
+										<h4 className="font-bold text-16 leading-[19px] text-[--texto]">
+											{subscription.name}
+										</h4>
 										<span
 											className={`inline-block px-2 py-1 ${getStatusBadgeClass(
 												subscription.status
@@ -358,7 +392,7 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 											{translateStatus(subscription.status)}
 										</span>
 									</div>
-									<p className="text-sm text-[--texto-inactive]">
+									<p className="font-normal text-16 leading-[19px] text-[--texto-inactive]">
 										{formatCurrency(subscription.price)}/
 										{subscription.frequency === "monthly"
 											? "mês"
@@ -368,10 +402,10 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 											? "trimestre"
 											: subscription.frequency}
 									</p>
-									<p className="text-xs text-[--texto-inactive] mt-1">
+									<p className="font-normal text-14 leading-[17px] text-[--texto-inactive] mt-1">
 										ID: {subscription.id}
 									</p>
-									<p className="text-xs text-[--texto-inactive]">
+									<p className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
 										Próxima cobrança: {formatDate(subscription.nextBillingDate)}
 									</p>
 								</div>
