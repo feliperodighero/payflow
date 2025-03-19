@@ -10,9 +10,6 @@ import { SubscriptionsModule } from './modules/subscriptions/subscriptions.modul
 import { InvoicesModule } from './modules/invoices/invoices.module';
 import { ScheduleModule } from '@nestjs/schedule';
 
-// Common
-import { CronCommand } from './common/commands/subscription-cron.command';
-
 // Entities
 import { Organization } from './database/entities/organization.entity';
 import { Invoice } from './database/entities/invoice.entity';
@@ -53,6 +50,6 @@ import { SeedService } from './database/seed/seed.service';
     InvoicesModule,
   ],
   controllers: [AppController],
-  providers: [AppService, SeedService, CronCommand],
+  providers: [AppService, SeedService],
 })
-export class AppModule {}
+export class AppModule { }

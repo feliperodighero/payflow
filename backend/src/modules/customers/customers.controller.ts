@@ -1,46 +1,36 @@
-import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
-import { Customer } from '../../database/entities/customer.entity';
+import { Controller, Get, Post, Put, Delete, Param, Body, Res, HttpStatus } from '@nestjs/common';
+import { Response } from 'express';
 import { CustomersService } from './customers.service';
-
-export interface CustomerInterface {
-    name: string;
-    email: string;
-    document: string;
-    phone?: string;
-    organization: { [id: string]: any };
-}
+import { CreateCustomerDto, UpdateCustomerDto } from './customer.dto';
+import { Customer } from '../../database/entities/customer.entity';
 
 @Controller('customers')
 export class CustomersController {
-    constructor(public service: CustomersService) { }
+    constructor(private readonly service: CustomersService) { }
 
-    // Criar um organizatione
     @Post()
-    async create(@Body() customer: CustomerInterface): Promise<Customer> {
-        return this.service.create(customer);
+    async create(@Body() dto: CreateCustomerDto): Promise<Customer> {
+        return this.service.create(dto);
     }
 
-    // Buscar todos os organizationes
     @Get()
     async findAll(): Promise<Customer[]> {
         return this.service.findAll();
     }
 
-    // Buscar um organizatione por id
     @Get(':id')
     async findOne(@Param('id') id: string): Promise<Customer> {
         return this.service.findOne(id);
     }
 
-    // Atualizar um organizatione
     @Put(':id')
-    async update(@Param('id') id: string, @Body() customer: Customer): Promise<Customer> {
-        return this.service.update(id, customer);
+    async update(@Param('id') id: string, @Body() dto: UpdateCustomerDto): Promise<Customer> {
+        return this.service.update(id, dto);
     }
 
-    // Deletar um organizatione
     @Delete(':id')
-    async remove(@Param('id') id: string): Promise<void> {
-        return this.service.remove(id);
+    async remove(@Param('id') id: string, @Res() res: Response): Promise<Response> {
+        await this.service.remove(id);
+        return res.status(204).send();
     }
 }

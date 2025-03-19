@@ -2,17 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Invoice } from '../../database/entities/invoice.entity';
-
-export interface InvoiceInterface {
-    amount: number;
-    dueDate: Date;
-    status: string;
-    paymentMethod: string;
-    gatewayReference: string;
-    organization: { [id: string]: any };
-    customer: { [id: string]: any };
-    subscription?: { [id: string]: any };
-}
+import { CreateInvoiceDto, UpdateInvoiceDto } from './invoices.dto';
 
 @Injectable()
 export class InvoicesService {
@@ -22,7 +12,7 @@ export class InvoicesService {
     ) { }
 
     // Criar um fatura
-    async create(data: InvoiceInterface): Promise<Invoice> {
+    async create(data: CreateInvoiceDto): Promise<Invoice> {
         const invoice = this.invoiceRepository.create(data);
         return this.invoiceRepository.save(invoice);
     }
@@ -69,7 +59,7 @@ export class InvoicesService {
     }
 
     // Atualizar um fatura
-    async update(id: string, data: Invoice): Promise<Invoice> {
+    async update(id: string, data: UpdateInvoiceDto): Promise<Invoice> {
         const invoice = await this.findOne(id);
         Object.assign(invoice, data);
         return this.invoiceRepository.save(invoice);

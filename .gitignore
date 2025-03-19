@@ -4,3 +4,4 @@ backend/.env
 
 .env
 *.sql
+*package-lock.json

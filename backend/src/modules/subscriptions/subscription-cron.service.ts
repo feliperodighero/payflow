@@ -3,17 +3,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { SubscriptionsService } from './subscriptions.service';
 import { InvoicesService } from '../invoices/invoices.service';
 import { NotificationsService } from '../notifications/notifications.service';
-
-export interface InvoiceInterface {
-    amount: number;
-    dueDate: Date;
-    status: string;
-    paymentMethod: string;
-    gatewayReference: string;
-    organization: { [id: string]: any };
-    customer: { [id: string]: any };
-    subscription?: { [id: string]: any };
-}
+import { CreateInvoiceDto } from '../invoices/invoices.dto';
 
 @Injectable()
 export class SubscriptionCronService {
@@ -46,12 +36,12 @@ export class SubscriptionCronService {
                     amount: subscription.product.price,
                     dueDate: invoiceDueDate,
                     status: 'pending',
-                    paymentMethod: 'credit_card',
+                    paymentMethod: 'card',
                     gatewayReference: '123456',
-                    organization: subscription.organization,
-                    customer: subscription.customer,
-                    subscription: subscription,
-                } as InvoiceInterface
+                    organizationId: subscription.organization.id,
+                    customerId: subscription.customer.id,
+                    subscriptionId: subscription.id,
+                } as CreateInvoiceDto
             );
 
             this.logger.log(`Invoice criada para subscription ${subscription.id}: ${invoice.id}`);

@@ -24,7 +24,7 @@ export class Notification {
     type: string;
 
     @Column('date', { nullable: true })
-    sendAt: Date | null;
+    scheduleAt: Date | null;
 
     @Column('date', { nullable: true })
     sentAt: Date | null;

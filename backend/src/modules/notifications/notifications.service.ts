@@ -24,7 +24,7 @@ export class NotificationsService {
         const notification = this.notificationRepository.create({
             message: data.message,
             type: data.type,
-            sendAt: data.scheduleAt,
+            scheduleAt: data.scheduleAt,
             organization: data.organization,
             customer: data.customer,
             subscription: data.subscription,

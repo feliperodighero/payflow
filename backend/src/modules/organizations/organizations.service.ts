@@ -2,14 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Organization } from '../../database/entities/organization.entity';
+import { CreateOrganizationDto, UpdateOrganizationDto } from './organization.dto';
 
-export interface OrganizationInterface {
-    name: string;
-    email: string;
-    document: string;
-    phone?: string;
-    country: string;
-}
 
 @Injectable()
 export class OrganizationsService {
@@ -19,7 +13,7 @@ export class OrganizationsService {
     ) { }
 
     // Criar um organizatione
-    async create(data: OrganizationInterface): Promise<Organization> {
+    async create(data: CreateOrganizationDto): Promise<Organization> {
         const organization = this.organizationRepository.create(data);
         organization.status = 'active';
 
@@ -41,7 +35,7 @@ export class OrganizationsService {
     }
 
     // Atualizar um organizatione
-    async update(id: string, data: OrganizationInterface): Promise<Organization> {
+    async update(id: string, data: UpdateOrganizationDto): Promise<Organization> {
         const organization = await this.findOne(id); // Verifica se o organizatione existe
         Object.assign(organization, data); // Atualiza as propriedades
         return this.organizationRepository.save(organization);

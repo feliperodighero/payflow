@@ -2,14 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Customer } from '../../database/entities/customer.entity';
-
-export interface CustomerInterface {
-    name: string;
-    email: string;
-    document: string;
-    phone?: string;
-    organization: { [id: string]: any };
-}
+import { CreateCustomerDto, UpdateCustomerDto } from './customer.dto';
 
 @Injectable()
 export class CustomersService {
@@ -19,7 +12,7 @@ export class CustomersService {
     ) { }
 
     // Criar um organizatione
-    async create(data: CustomerInterface): Promise<Customer> {
+    async create(data: CreateCustomerDto): Promise<Customer> {
         const customer = this.customerRepository.create(data);
         return this.customerRepository.save(customer);
     }
@@ -54,7 +47,7 @@ export class CustomersService {
     }
 
     // Atualizar um organizatione
-    async update(id: string, data: Customer): Promise<Customer> {
+    async update(id: string, data: UpdateCustomerDto): Promise<Customer> {
         const customer = await this.findOne(id);
         Object.assign(customer, data);
         return this.customerRepository.save(customer);

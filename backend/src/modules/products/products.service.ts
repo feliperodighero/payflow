@@ -2,14 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Product } from '../../database/entities/product.entity';
-
-export interface ProductInterface {
-    name: string;
-    description: string;
-    price: number;
-    billingCycle: string;
-    organization: { [id: string]: any };
-}
+import { CreateProductDto } from './products.dto';
 
 @Injectable()
 export class ProductsService {
@@ -19,7 +12,7 @@ export class ProductsService {
     ) { }
 
     // Criar um produto
-    async create(data: ProductInterface): Promise<Product> {
+    async create(data: CreateProductDto): Promise<Product> {
         const product = this.productRepository.create(data);
         return this.productRepository.save(product);
     }
@@ -54,7 +47,7 @@ export class ProductsService {
     }
 
     // Atualizar um produto
-    async update(id: string, data: Product): Promise<Product> {
+    async update(id: string, data: CreateProductDto): Promise<Product> {
         const product = await this.findOne(id);
         Object.assign(product, data);
         return this.productRepository.save(product);

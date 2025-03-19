@@ -2,15 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Subscription } from '../../database/entities/subscription.entity';
-
-export interface SubscriptionInterface {
-    startDate: Date;
-    expiresAt: Date;
-    status: string;
-    organization: { [id: string]: any };
-    customer: { [id: string]: any };
-    product: { [id: string]: any };
-}
+import { CreateSubscriptionDto, UpdateSubscriptionDto } from './subscription.dto';
 
 @Injectable()
 export class SubscriptionsService {
@@ -20,7 +12,7 @@ export class SubscriptionsService {
     ) { }
 
     // Criar um produto
-    async create(data: SubscriptionInterface): Promise<Subscription> {
+    async create(data: CreateSubscriptionDto): Promise<Subscription> {
         const subscription = this.subscriptionRepository.create(data);
         return this.subscriptionRepository.save(subscription);
     }
@@ -65,7 +57,7 @@ export class SubscriptionsService {
     }
 
     // Atualizar um produto
-    async update(id: string, data: Subscription): Promise<Subscription> {
+    async update(id: string, data: UpdateSubscriptionDto): Promise<Subscription> {
         const subscription = await this.findOne(id);
         Object.assign(subscription, data);
         return this.subscriptionRepository.save(subscription);

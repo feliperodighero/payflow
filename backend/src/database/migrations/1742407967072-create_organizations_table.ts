@@ -1,10 +1,10 @@
 import { MigrationInterface, QueryRunner, Table, TableForeignKey } from "typeorm";
 
-export class CreateProductsTable1710452000000 implements MigrationInterface {
+export class CreateOrganizationsTable1742407967072 implements MigrationInterface {
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.createTable(
             new Table({
-                name: "products",
+                name: "organizations",
                 columns: [
                     {
                         name: "id",
@@ -14,49 +14,45 @@ export class CreateProductsTable1710452000000 implements MigrationInterface {
                         default: "uuid_generate_v4()",
                     },
                     {
-                        name: "organizationId",
-                        type: "uuid",
-                        isNullable: false,
-                    },
-                    {
                         name: "name",
                         type: "varchar",
                         isNullable: false,
                     },
                     {
-                        name: "description",
-                        type: "text",
+                        name: "email",
+                        type: "varchar",
+                        isUnique: true,
+                        isNullable: false,
+                    },
+                    {
+                        name: "phone",
+                        type: "varchar",
                         isNullable: true,
                     },
                     {
-                        name: "price",
-                        type: "decimal",
-                        precision: 10,
-                        scale: 2,
+                        name: "docType",
+                        type: "varchar",
+                        isNullable: false,
+                        comment: "cnpj, ein, vat",
+                    },
+                    {
+                        name: "document",
+                        type: "varchar",
+                        isUnique: true,
                         isNullable: false,
                     },
                     {
-                        name: "gateway",
+                        name: "country",
                         type: "varchar",
+                        length: "2",
                         isNullable: false,
                     },
                     {
-                        name: "currency",
+                        name: "status",
                         type: "varchar",
                         isNullable: false,
-                        comment: "BRL, USD, EUR",
-                    },
-                    {
-                        name: "paymentMethod",
-                        type: "varchar",
-                        isNullable: false,
-                        comment: "cartao, boleto, pix",
-                    },
-                    {
-                        name: "billingCycle",
-                        type: "varchar",
-                        isNullable: false,
-                        comment: "monthly, yearly, one-time",
+                        default: "'active'",
+                        comment: "active, inactive, suspended",
                     },
                     {
                         name: "createdAt",
@@ -72,20 +68,9 @@ export class CreateProductsTable1710452000000 implements MigrationInterface {
                 ],
             })
         );
-
-        // Criando a chave estrangeira para Organization
-        await queryRunner.createForeignKey(
-            "products",
-            new TableForeignKey({
-                columnNames: ["organizationId"],
-                referencedColumnNames: ["id"],
-                referencedTableName: "organizations",
-                onDelete: "CASCADE",
-            })
-        );
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.dropTable("products");
+        await queryRunner.dropTable("organizations");
     }
 }

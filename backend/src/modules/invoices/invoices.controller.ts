@@ -1,17 +1,7 @@
 import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
 import { Invoice } from '../../database/entities/invoice.entity';
 import { InvoicesService } from './invoices.service';
-
-export interface InvoiceInterface {
-    amount: number;
-    dueDate: Date;
-    status: string;
-    paymentMethod: string;
-    gatewayReference: string;
-    organization: { [id: string]: any };
-    customer: { [id: string]: any };
-    subscription?: { [id: string]: any };
-}
+import { CreateInvoiceDto, UpdateInvoiceDto } from './invoices.dto';
 
 @Controller('invoices')
 export class InvoicesController {
@@ -19,7 +9,7 @@ export class InvoicesController {
 
     // Criar um fatura
     @Post()
-    async create(@Body() invoice: InvoiceInterface): Promise<Invoice> {
+    async create(@Body() invoice: CreateInvoiceDto): Promise<Invoice> {
         return this.service.create(invoice);
     }
 
@@ -37,7 +27,7 @@ export class InvoicesController {
 
     // Atualizar um fatura
     @Put(':id')
-    async update(@Param('id') id: string, @Body() invoice: Invoice): Promise<Invoice> {
+    async update(@Param('id') id: string, @Body() invoice: UpdateInvoiceDto): Promise<Invoice> {
         return this.service.update(id, invoice);
     }
 
