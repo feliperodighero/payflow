@@ -1,5 +1,5 @@
 import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
-import { Invoice } from '../../entities/invoice.entity';
+import { Invoice } from '../../database/entities/invoice.entity';
 import { InvoicesService } from './invoices.service';
 
 export interface InvoiceInterface {
@@ -8,7 +8,7 @@ export interface InvoiceInterface {
     status: string;
     paymentMethod: string;
     gatewayReference: string;
-    client: { [id: string]: any };
+    organization: { [id: string]: any };
     customer: { [id: string]: any };
     subscription?: { [id: string]: any };
 }

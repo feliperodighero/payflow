@@ -14,7 +14,7 @@ export class CreateProductsTable1710452000000 implements MigrationInterface {
                         default: "uuid_generate_v4()",
                     },
                     {
-                        name: "clientId",
+                        name: "organizationId",
                         type: "uuid",
                         isNullable: false,
                     },
@@ -73,13 +73,13 @@ export class CreateProductsTable1710452000000 implements MigrationInterface {
             })
         );
 
-        // Criando a chave estrangeira para Client
+        // Criando a chave estrangeira para Organization
         await queryRunner.createForeignKey(
             "products",
             new TableForeignKey({
-                columnNames: ["clientId"],
+                columnNames: ["organizationId"],
                 referencedColumnNames: ["id"],
-                referencedTableName: "clients",
+                referencedTableName: "organizations",
                 onDelete: "CASCADE",
             })
         );

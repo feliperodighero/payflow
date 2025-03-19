@@ -1,14 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Customer } from '../../entities/customer.entity';
+import { Customer } from '../../database/entities/customer.entity';
 
 export interface CustomerInterface {
     name: string;
     email: string;
     document: string;
     phone?: string;
-    client: { [id: string]: any };
+    organization: { [id: string]: any };
 }
 
 @Injectable()
@@ -18,31 +18,31 @@ export class CustomersService {
         private readonly customerRepository: Repository<Customer>,
     ) { }
 
-    // Criar um cliente
+    // Criar um organizatione
     async create(data: CustomerInterface): Promise<Customer> {
         const customer = this.customerRepository.create(data);
         return this.customerRepository.save(customer);
     }
 
-    // Buscar todos os clientes
+    // Buscar todos os organizationes
     async findAll(): Promise<Customer[]> {
         return this.customerRepository.find({
-            relations: ['client'],
+            relations: ['organization'],
             select: {
-                client: {
+                organization: {
                     id: true
                 }
             }
         });
     }
 
-    // Buscar um cliente por id
+    // Buscar um organizatione por id
     async findOne(id: string): Promise<Customer> {
         const customer = await this.customerRepository.findOne({
             where: { id },
-            relations: ['client'],
+            relations: ['organization'],
             select: {
-                client: {
+                organization: {
                     id: true
                 }
             }
@@ -53,14 +53,14 @@ export class CustomersService {
         return customer;
     }
 
-    // Atualizar um cliente
+    // Atualizar um organizatione
     async update(id: string, data: Customer): Promise<Customer> {
         const customer = await this.findOne(id);
         Object.assign(customer, data);
         return this.customerRepository.save(customer);
     }
 
-    // Deletar um cliente
+    // Deletar um organizatione
     async remove(id: string): Promise<void> {
         const customer = await this.findOne(id);
         await this.customerRepository.remove(customer);

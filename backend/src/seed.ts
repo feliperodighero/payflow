@@ -6,11 +6,11 @@ async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);
   const seedService = app.get(SeedService);
 
-    await seedService.seedClients();
-    await seedService.seedCustomers();
-    await seedService.seedProducts();
-    await seedService.seedSubscriptions();
-    await seedService.seedInvoices();
+  await seedService.seedOrganizations();
+  await seedService.seedCustomers();
+  await seedService.seedProducts();
+  await seedService.seedSubscriptions();
+  await seedService.seedInvoices();
 
   await app.close();
 }

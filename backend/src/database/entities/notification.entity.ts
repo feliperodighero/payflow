@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne } from 'typeorm';
-import { Client } from './client.entity';
+import { Organization } from './organization.entity';
 import { Customer } from './customer.entity';
 import { Subscription } from './subscription.entity';
 
@@ -8,8 +8,8 @@ export class Notification {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @ManyToOne(() => Client, (client) => client.invoices)
-    client: Client;
+    @ManyToOne(() => Organization, (organization) => organization.invoices)
+    organization: Organization;
 
     @ManyToOne(() => Customer, (customer) => customer.id)
     customer: Customer;

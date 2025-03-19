@@ -6,7 +6,7 @@ services:
     restart: always
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASS:-123123123}
+      POSTGRES_PASSWORD: ${DB_PASS:-"123123123"}
       POSTGRES_DB: ${DB_NAME:-dev}
     ports:
       - "${DB_PORT:-5432}:5432"
@@ -40,7 +40,7 @@ services:
       - DB_HOST=postgres
       - DB_PORT=5432
       - DB_USER=${DB_USER:-postgres}
-      - DB_PASS=${DB_PASS:-123123123}
+      - DB_PASS=${DB_PASS:-"123123123"}
       - DB_NAME=${DB_NAME:-dev}
       - PORT=3000
     command: npm run start:dev

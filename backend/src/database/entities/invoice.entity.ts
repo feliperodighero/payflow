@@ -6,7 +6,7 @@ import {
     UpdateDateColumn,
     ManyToOne,
 } from "typeorm";
-import { Client } from "./client.entity";
+import { Organization } from "./organization.entity";
 import { Customer } from "./customer.entity";
 import { Subscription } from "./subscription.entity";
 
@@ -36,9 +36,9 @@ export class Invoice {
     @UpdateDateColumn()
     updatedAt: Date;
 
-    // Relacionamento com Client (N Invoices → 1 Client)
-    @ManyToOne(() => Client, (client) => client.invoices, { onDelete: "CASCADE" })
-    client: Client;
+    // Relacionamento com Organization (N Invoices → 1 Organization)
+    @ManyToOne(() => Organization, (organization) => organization.invoices, { onDelete: "CASCADE" })
+    organization: Organization;
 
     // Relacionamento com Customer (N Invoices → 1 Customer)
     @ManyToOne(() => Customer, (customer) => customer.invoices, { onDelete: "CASCADE" })

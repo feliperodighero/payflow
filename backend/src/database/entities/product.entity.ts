@@ -7,7 +7,7 @@ import {
     ManyToOne,
     OneToMany,
 } from "typeorm";
-import { Client } from "./client.entity";
+import { Organization } from "./organization.entity";
 
 @Entity("products")
 export class Product {
@@ -41,11 +41,11 @@ export class Product {
     @UpdateDateColumn()
     updatedAt: Date;
 
-    // Relacionamento com Client (N Products → 1 Client)
-    @ManyToOne(() => Client, (client) => client.products, { onDelete: "CASCADE" })
-    client: Client;
+    // Relacionamento com Organization (N Products → 1 Organization)
+    @ManyToOne(() => Organization, (organization) => organization.products, { onDelete: "CASCADE" })
+    organization: Organization;
 
-    // Relacionamento com Client (1 Products → N Subscriptions)
-    @OneToMany(() => Client, (client) => client.products, { onDelete: "CASCADE" })
-    subscription: Client;
+    // Relacionamento com Organization (1 Products → N Subscriptions)
+    @OneToMany(() => Organization, (organization) => organization.products, { onDelete: "CASCADE" })
+    subscription: Organization;
 }

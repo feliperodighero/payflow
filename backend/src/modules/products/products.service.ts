@@ -1,14 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Product } from '../../entities/product.entity';
+import { Product } from '../../database/entities/product.entity';
 
 export interface ProductInterface {
     name: string;
     description: string;
     price: number;
     billingCycle: string;
-    client: { [id: string]: any };
+    organization: { [id: string]: any };
 }
 
 @Injectable()
@@ -27,9 +27,9 @@ export class ProductsService {
     // Buscar todos os produtos
     async findAll(): Promise<Product[]> {
         return this.productRepository.find({
-            relations: ['client'],
+            relations: ['organization'],
             select: {
-                client: {
+                organization: {
                     id: true
                 }
             }
@@ -40,9 +40,9 @@ export class ProductsService {
     async findOne(id: string): Promise<Product> {
         const product = await this.productRepository.findOne({
             where: { id },
-            relations: ['client'],
+            relations: ['organization'],
             select: {
-                client: {
+                organization: {
                     id: true
                 }
             }

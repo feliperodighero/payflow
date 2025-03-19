@@ -1,5 +1,5 @@
 import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
-import { Product } from '../../entities/product.entity';
+import { Product } from '../../database/entities/product.entity';
 import { ProductsService } from './products.service';
 
 export interface ProductInterface {
@@ -7,7 +7,7 @@ export interface ProductInterface {
     description: string;
     price: number;
     billingCycle: string;
-    client: { [id: string]: any };
+    organization: { [id: string]: any };
 }
 
 @Controller('products')

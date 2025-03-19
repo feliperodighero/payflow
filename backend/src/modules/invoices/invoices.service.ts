@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Invoice } from '../../entities/invoice.entity';
+import { Invoice } from '../../database/entities/invoice.entity';
 
 export interface InvoiceInterface {
     amount: number;
@@ -9,7 +9,7 @@ export interface InvoiceInterface {
     status: string;
     paymentMethod: string;
     gatewayReference: string;
-    client: { [id: string]: any };
+    organization: { [id: string]: any };
     customer: { [id: string]: any };
     subscription?: { [id: string]: any };
 }
@@ -30,9 +30,9 @@ export class InvoicesService {
     // Buscar todos os faturas
     async findAll(): Promise<Invoice[]> {
         return this.invoiceRepository.find({
-            relations: ['client', 'customer', 'subscription'],
+            relations: ['organization', 'customer', 'subscription'],
             select: {
-                client: {
+                organization: {
                     id: true
                 },
                 customer: {
@@ -49,9 +49,9 @@ export class InvoicesService {
     async findOne(id: string): Promise<Invoice> {
         const invoice = await this.invoiceRepository.findOne({
             where: { id },
-            relations: ['client', 'customer', 'subscription'],
+            relations: ['organization', 'customer', 'subscription'],
             select: {
-                client: {
+                organization: {
                     id: true
                 },
                 customer: {

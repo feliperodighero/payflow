@@ -1,10 +1,10 @@
 import { MigrationInterface, QueryRunner, Table, TableForeignKey } from "typeorm";
 
-export class CreateClientsTable1710450000001 implements MigrationInterface {
+export class CreateCustomersTable1710451000000 implements MigrationInterface {
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.createTable(
             new Table({
-                name: "clients",
+                name: "customers",
                 columns: [
                     {
                         name: "id",
@@ -12,6 +12,16 @@ export class CreateClientsTable1710450000001 implements MigrationInterface {
                         isPrimary: true,
                         generationStrategy: "uuid",
                         default: "uuid_generate_v4()",
+                    },
+                    {
+                        name: "organizationId",
+                        type: "uuid",
+                        isNullable: false,
+                    },
+                    {
+                        name: "subscriptionId",
+                        type: "uuid",
+                        isNullable: true,
                     },
                     {
                         name: "name",
@@ -30,29 +40,22 @@ export class CreateClientsTable1710450000001 implements MigrationInterface {
                         isNullable: true,
                     },
                     {
-                        name: "docType",
-                        type: "varchar",
-                        isNullable: false,
-                        comment: "cnpj, ein, vat",
-                    },
-                    {
-                        name: "document",
-                        type: "varchar",
-                        isUnique: true,
-                        isNullable: false,
-                    },
-                    {
                         name: "country",
                         type: "varchar",
                         length: "2",
                         isNullable: false,
                     },
                     {
-                        name: "status",
+                        name: "docType",
                         type: "varchar",
                         isNullable: false,
-                        default: "'active'",
-                        comment: "active, inactive, suspended",
+                        comment: "cnpj, cpf, passport",
+                    },
+                    {
+                        name: "document",
+                        type: "varchar",
+                        isUnique: true,
+                        isNullable: false,
                     },
                     {
                         name: "createdAt",
@@ -68,9 +71,20 @@ export class CreateClientsTable1710450000001 implements MigrationInterface {
                 ],
             })
         );
+
+        // Criando a chave estrangeira para Organization
+        await queryRunner.createForeignKey(
+            "customers",
+            new TableForeignKey({
+                columnNames: ["organizationId"],
+                referencedColumnNames: ["id"],
+                referencedTableName: "organizations",
+                onDelete: "CASCADE",
+            })
+        );
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.dropTable("clients");
+        await queryRunner.dropTable("customers");
     }
 }

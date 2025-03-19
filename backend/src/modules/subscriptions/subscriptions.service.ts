@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Subscription } from '../../entities/subscription.entity';
+import { Subscription } from '../../database/entities/subscription.entity';
 
 export interface SubscriptionInterface {
     startDate: Date;
     expiresAt: Date;
     status: string;
-    client: { [id: string]: any };
+    organization: { [id: string]: any };
     customer: { [id: string]: any };
     product: { [id: string]: any };
 }
@@ -28,9 +28,9 @@ export class SubscriptionsService {
     // Buscar todos os produtos
     async findAll(): Promise<Subscription[]> {
         return this.subscriptionRepository.find({
-            relations: ['client'],
+            relations: ['organization'],
             select: {
-                client: {
+                organization: {
                     id: true
                 }
             }
@@ -41,23 +41,27 @@ export class SubscriptionsService {
     async findOne(id: string): Promise<Subscription> {
         const subscription = await this.subscriptionRepository.findOne({
             where: { id },
-            relations: ['client', 'customer', 'product'],
+            relations: ['organization', 'customer', 'product'],
             select: {
-                client: {
-                    id: true
-                },
-                customer: {
-                    id: true
-                },
-                product: {
-                    id: true
-                }
+                organization: { id: true }, customer: { id: true }, product: { id: true }
             }
         });
         if (!subscription) {
             throw new NotFoundException(`Subscription with id ${id} not found`);
         }
         return subscription;
+    }
+
+    async findExpiringSubscriptions(targetDate: Date): Promise<Subscription[]> {
+        return this.subscriptionRepository.find({
+            where: {
+                expiresAt: targetDate,
+            },
+            relations: ['organization', 'customer', 'product'],
+            select: {
+                organization: { id: true }, customer: { id: true }, product: { id: true }
+            }
+        });
     }
 
     // Atualizar um produto

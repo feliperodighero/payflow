@@ -1,5 +1,5 @@
 import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
-import { Customer } from '../../entities/customer.entity';
+import { Customer } from '../../database/entities/customer.entity';
 import { CustomersService } from './customers.service';
 
 export interface CustomerInterface {
@@ -7,38 +7,38 @@ export interface CustomerInterface {
     email: string;
     document: string;
     phone?: string;
-    client: { [id: string]: any };
+    organization: { [id: string]: any };
 }
 
 @Controller('customers')
 export class CustomersController {
     constructor(public service: CustomersService) { }
 
-    // Criar um cliente
+    // Criar um organizatione
     @Post()
     async create(@Body() customer: CustomerInterface): Promise<Customer> {
         return this.service.create(customer);
     }
 
-    // Buscar todos os clientes
+    // Buscar todos os organizationes
     @Get()
     async findAll(): Promise<Customer[]> {
         return this.service.findAll();
     }
 
-    // Buscar um cliente por id
+    // Buscar um organizatione por id
     @Get(':id')
     async findOne(@Param('id') id: string): Promise<Customer> {
         return this.service.findOne(id);
     }
 
-    // Atualizar um cliente
+    // Atualizar um organizatione
     @Put(':id')
     async update(@Param('id') id: string, @Body() customer: Customer): Promise<Customer> {
         return this.service.update(id, customer);
     }
 
-    // Deletar um cliente
+    // Deletar um organizatione
     @Delete(':id')
     async remove(@Param('id') id: string): Promise<void> {
         return this.service.remove(id);

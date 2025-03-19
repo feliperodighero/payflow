@@ -1,12 +1,12 @@
 import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
-import { Subscription } from '../../entities/subscription.entity';
+import { Subscription } from '../../database/entities/subscription.entity';
 import { SubscriptionsService } from './subscriptions.service';
 
 export interface SubscriptionInterface {
     startDate: Date;
     expiresAt: Date;
     status: string;
-    client: { [id: string]: any };
+    organization: { [id: string]: any };
     customer: { [id: string]: any };
     product: { [id: string]: any };
 }

@@ -1,67 +1,67 @@
 import { Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
 import { faker } from "@faker-js/faker";
-import { Client } from "../../entities/client.entity";
-import { Customer } from "../../entities/customer.entity";
-import { Product } from "../../entities/product.entity";
-import { Subscription } from "../../entities/subscription.entity";
-import { Invoice } from "../../entities/invoice.entity";
+import { Organization } from "../entities/organization.entity";
+import { Customer } from "../entities/customer.entity";
+import { Product } from "../entities/product.entity";
+import { Subscription } from "../entities/subscription.entity";
+import { Invoice } from "../entities/invoice.entity";
 
 @Injectable()
 export class SeedService {
-  constructor(private readonly dataSource: DataSource) {}
+    constructor(private readonly dataSource: DataSource) { }
 
-  async seedClients() {
-    const clientRepository = this.dataSource.getRepository(Client);
+    async seedOrganizations() {
+        const organizationRepository = this.dataSource.getRepository(Organization);
 
-    const clients = Array.from({ length: 5 }).map(() => {
-      return clientRepository.create({
-        name: faker.company.name(),
-        email: faker.internet.email(),
-        phone: faker.phone.number(),
-        docType: faker.helpers.arrayElement(["cnpj", "ein", "vat"]),
-        document: faker.string.uuid(),
-        country: faker.location.countryCode(),
-        status: faker.helpers.arrayElement(["active", "inactive", "suspended"]),
-      });
-    });
-
-    await clientRepository.save(clients);
-    console.log("📌 Seed de Clients inserida com sucesso!");
-  }
-
-  async seedCustomers() {
-    const customerRepository = this.dataSource.getRepository(Customer);
-    const clientRepository = this.dataSource.getRepository(Client);
-
-    const clients = await clientRepository.find();
-
-    const customers = Array.from({ length: 5 }).map(() => {
-        const randomClient = faker.helpers.arrayElement(clients);
-
-        return customerRepository.create({
-            name: faker.person.fullName(),
-            email: faker.internet.email(),
-            phone: faker.phone.number(),
-            docType: faker.helpers.arrayElement(["cnpj", "ein", "vat"]),
-            document: faker.string.uuid(),
-            country: faker.location.countryCode(),
-            client: randomClient,
+        const organizations = Array.from({ length: 5 }).map(() => {
+            return organizationRepository.create({
+                name: faker.company.name(),
+                email: faker.internet.email(),
+                phone: faker.phone.number(),
+                docType: faker.helpers.arrayElement(["cnpj", "ein", "vat"]),
+                document: faker.string.uuid(),
+                country: faker.location.countryCode(),
+                status: faker.helpers.arrayElement(["active", "inactive", "suspended"]),
+            });
         });
-    });
 
-    await customerRepository.save(customers);
-    console.log("📌 Seed de Customers inserida com sucesso!");
-}
+        await organizationRepository.save(organizations);
+        console.log("📌 Seed de Organizations inserida com sucesso!");
+    }
+
+    async seedCustomers() {
+        const customerRepository = this.dataSource.getRepository(Customer);
+        const organizationRepository = this.dataSource.getRepository(Organization);
+
+        const organizations = await organizationRepository.find();
+
+        const customers = Array.from({ length: 5 }).map(() => {
+            const randomOrganization = faker.helpers.arrayElement(organizations);
+
+            return customerRepository.create({
+                name: faker.person.fullName(),
+                email: faker.internet.email(),
+                phone: faker.phone.number(),
+                docType: faker.helpers.arrayElement(["cnpj", "ein", "vat"]),
+                document: faker.string.uuid(),
+                country: faker.location.countryCode(),
+                organization: randomOrganization,
+            });
+        });
+
+        await customerRepository.save(customers);
+        console.log("📌 Seed de Customers inserida com sucesso!");
+    }
 
     async seedProducts() {
         const productRepository = this.dataSource.getRepository(Product);
-        const clientRepository = this.dataSource.getRepository(Client);
+        const organizationRepository = this.dataSource.getRepository(Organization);
 
-        const clients = await clientRepository.find();
+        const organizations = await organizationRepository.find();
 
         const products = Array.from({ length: 5 }).map(() => {
-            const randomClient = faker.helpers.arrayElement(clients);
+            const randomOrganization = faker.helpers.arrayElement(organizations);
 
             return productRepository.create({
                 name: faker.commerce.productName(),
@@ -73,7 +73,7 @@ export class SeedService {
                 billingCycle: faker.helpers.arrayElement(["mensal", "anual", "semestral"]),
                 createdAt: faker.date.past(),
                 updatedAt: faker.date.recent(),
-                client: randomClient,
+                organization: randomOrganization,
             });
         });
 
@@ -83,16 +83,16 @@ export class SeedService {
 
     async seedSubscriptions() {
         const subscriptionRepository = this.dataSource.getRepository(Subscription);
-        const clientRepository = this.dataSource.getRepository(Client);
+        const organizationRepository = this.dataSource.getRepository(Organization);
         const customerRepository = this.dataSource.getRepository(Customer);
         const productRepository = this.dataSource.getRepository(Product);
 
-        const clients = await clientRepository.find();
+        const organizations = await organizationRepository.find();
         const customers = await customerRepository.find();
         const products = await productRepository.find();
 
         const subscriptions = Array.from({ length: 5 }).map(() => {
-            const client = faker.helpers.arrayElement(clients);
+            const organization = faker.helpers.arrayElement(organizations);
             const customer = faker.helpers.arrayElement(customers);
             const product = faker.helpers.arrayElement(products);
 
@@ -101,7 +101,7 @@ export class SeedService {
                 expiresAt: faker.date.future(),
                 paymentMethod: faker.helpers.arrayElement(["cartao", "boleto", "pix"]),
                 status: faker.helpers.arrayElement(["active", "canceled", "overdue"]),
-                client: client,
+                organization: organization,
                 customer: customer,
                 product: product
             });
@@ -114,16 +114,16 @@ export class SeedService {
     async seedInvoices() {
         const invoiceRepository = this.dataSource.getRepository(Invoice);
         const subscriptionRepository = this.dataSource.getRepository(Subscription);
-        const clientRepository = this.dataSource.getRepository(Client);
+        const organizationRepository = this.dataSource.getRepository(Organization);
         const costumerRepository = this.dataSource.getRepository(Customer);
 
 
         const subscriptions = await subscriptionRepository.find();
-        const clients = await clientRepository.find();
+        const organizations = await organizationRepository.find();
         const costumers = await costumerRepository.find();
 
         const invoices = Array.from({ length: 5 }).map(() => {
-            const randomClient = faker.helpers.arrayElement(clients);
+            const randomOrganization = faker.helpers.arrayElement(organizations);
             const randomCostumer = faker.helpers.arrayElement(costumers);
 
             const subscription = faker.helpers.arrayElement(subscriptions);
@@ -134,7 +134,7 @@ export class SeedService {
                 status: faker.helpers.arrayElement(["pending", "paid", "overdue", "canceled"]),
                 paymentMethod: faker.helpers.arrayElement(["cartao", "boleto", "pix"]),
                 subscription: subscription,
-                client: randomClient,
+                organization: randomOrganization,
                 customer: randomCostumer,
                 gatewayReference: faker.string.uuid()
             });

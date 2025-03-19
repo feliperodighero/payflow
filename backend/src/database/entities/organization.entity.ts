@@ -11,8 +11,8 @@ import { Product } from "./product.entity";
 import { Subscription } from "./subscription.entity";
 import { Invoice } from "./invoice.entity";
 
-@Entity("clients")
-export class Client {
+@Entity("organizations")
+export class Organization {
     @PrimaryGeneratedColumn("uuid")
     id: string;
 
@@ -43,19 +43,19 @@ export class Client {
     @UpdateDateColumn()
     updatedAt: Date;
 
-    // Relacionamento com Customers (1 Cliente → N Customers)
-    @OneToMany(() => Customer, (customer) => customer.client)
+    // Relacionamento com Customers (1 Organizatione → N Customers)
+    @OneToMany(() => Customer, (customer) => customer.organization)
     customers: Customer[];
 
-    // Relacionamento com Products (1 Cliente → N Products)
-    @OneToMany(() => Product, (product) => product.client)
+    // Relacionamento com Products (1 Organizatione → N Products)
+    @OneToMany(() => Product, (product) => product.organization)
     products: Product[];
 
-    // Relacionamento com Subscriptions (1 Cliente → N Subscriptions)
-    @OneToMany(() => Subscription, (subscription) => subscription.client)
+    // Relacionamento com Subscriptions (1 Organizatione → N Subscriptions)
+    @OneToMany(() => Subscription, (subscription) => subscription.organization)
     subscriptions: Subscription[];
 
-    // Relacionamento com Invoices (1 Client → N Invoices)
-    @OneToMany(() => Invoice, (invoice) => invoice.client)
+    // Relacionamento com Invoices (1 Organization → N Invoices)
+    @OneToMany(() => Invoice, (invoice) => invoice.organization)
     invoices: Invoice[];
 }

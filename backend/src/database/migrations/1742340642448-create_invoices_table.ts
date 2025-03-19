@@ -1,10 +1,10 @@
 import { MigrationInterface, QueryRunner, Table, TableForeignKey } from "typeorm";
 
-export class CreateSubscriptionsTable1710453000000 implements MigrationInterface {
+export class CreateInvoicesTable1710456000000 implements MigrationInterface {
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.createTable(
             new Table({
-                name: "subscriptions",
+                name: "invoices",
                 columns: [
                     {
                         name: "id",
@@ -14,7 +14,7 @@ export class CreateSubscriptionsTable1710453000000 implements MigrationInterface
                         default: "uuid_generate_v4()",
                     },
                     {
-                        name: "clientId",
+                        name: "organizationId",
                         type: "uuid",
                         isNullable: false,
                     },
@@ -24,31 +24,38 @@ export class CreateSubscriptionsTable1710453000000 implements MigrationInterface
                         isNullable: false,
                     },
                     {
-                        name: "productId",
+                        name: "subscriptionId",
                         type: "uuid",
+                        isNullable: true,
+                    },
+                    {
+                        name: "amount",
+                        type: "decimal",
+                        precision: 10,
+                        scale: 2,
                         isNullable: false,
                     },
                     {
-                        name: "startDate",
+                        name: "dueDate",
                         type: "date",
                         isNullable: false,
-                    },
-                    {
-                        name: "expiresAt",
-                        type: "date",
-                        isNullable: false,
-                    },
-                    {
-                        name: "paymentMethod",
-                        type: "varchar",
-                        isNullable: false,
-                        comment: "cartao, boleto, pix",
                     },
                     {
                         name: "status",
                         type: "varchar",
                         isNullable: false,
-                        comment: "active, canceled, overdue",
+                        comment: "pending, paid, overdue, canceled",
+                    },
+                    {
+                        name: "paymentMethod",
+                        type: "varchar",
+                        isNullable: false,
+                        comment: "boleto, pix, cartão",
+                    },
+                    {
+                        name: "gatewayReference",
+                        type: "varchar",
+                        isNullable: true,
                     },
                     {
                         name: "createdAt",
@@ -67,17 +74,17 @@ export class CreateSubscriptionsTable1710453000000 implements MigrationInterface
 
         // Criando chaves estrangeiras
         await queryRunner.createForeignKey(
-            "subscriptions",
+            "invoices",
             new TableForeignKey({
-                columnNames: ["clientId"],
+                columnNames: ["organizationId"],
                 referencedColumnNames: ["id"],
-                referencedTableName: "clients",
+                referencedTableName: "organizations",
                 onDelete: "CASCADE",
             })
         );
 
         await queryRunner.createForeignKey(
-            "subscriptions",
+            "invoices",
             new TableForeignKey({
                 columnNames: ["customerId"],
                 referencedColumnNames: ["id"],
@@ -87,28 +94,17 @@ export class CreateSubscriptionsTable1710453000000 implements MigrationInterface
         );
 
         await queryRunner.createForeignKey(
-            "subscriptions",
-            new TableForeignKey({
-                columnNames: ["productId"],
-                referencedColumnNames: ["id"],
-                referencedTableName: "products",
-                onDelete: "CASCADE",
-            })
-        );
-
-        // Criando a chave estrangeira para Subscription
-        await queryRunner.createForeignKey(
-            "customers",
+            "invoices",
             new TableForeignKey({
                 columnNames: ["subscriptionId"],
                 referencedColumnNames: ["id"],
                 referencedTableName: "subscriptions",
-                onDelete: "CASCADE",
+                onDelete: "SET NULL",
             })
         );
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.dropTable("subscriptions");
+        await queryRunner.dropTable("invoices");
     }
 }
