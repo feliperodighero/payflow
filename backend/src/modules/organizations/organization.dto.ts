@@ -19,6 +19,7 @@ export class CreateOrganizationDto {
     @IsString()
     country: string;
 
+    @IsOptional()
     @IsIn(['active', 'inactive', 'suspended'])
     status: string;
 }

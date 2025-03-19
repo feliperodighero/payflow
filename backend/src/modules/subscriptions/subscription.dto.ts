@@ -1,15 +1,15 @@
-import { IsUUID, IsDate, IsString, IsIn } from 'class-validator';
+import { IsUUID, IsDate, IsString, IsIn, IsObject, IsOptional } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateSubscriptionDto {
-    @IsUUID()
-    organizationId: string;
+    @IsObject()
+    organization: Record<string, any>;
 
-    @IsUUID()
-    customerId: string;
+    @IsObject()
+    customer: Record<string, any>;
 
-    @IsUUID()
-    productId: string;
+    @IsObject()
+    product: Record<string, any>;
 
     @Type(() => Date)
     @IsDate()
@@ -22,8 +22,9 @@ export class CreateSubscriptionDto {
     @IsIn(['cartao', 'boleto', 'pix'])
     paymentMethod: string;
 
+    @IsOptional()
     @IsIn(['active', 'canceled', 'overdue'])
-    status: string;
+    status: string = 'active';
 }
 
 export class UpdateSubscriptionDto extends CreateSubscriptionDto { }

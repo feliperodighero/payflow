@@ -1,8 +1,8 @@
-import { IsString, IsEmail, IsUUID } from 'class-validator';
+import { IsString, IsEmail, IsUUID, IsOptional, IsObject } from 'class-validator';
 
 export class CreateCustomerDto {
-    @IsUUID()
-    organizationId: string;
+    @IsObject()
+    organization: Record<string, any>;
 
     @IsString()
     name: string;
@@ -10,6 +10,7 @@ export class CreateCustomerDto {
     @IsEmail()
     email: string;
 
+    @IsOptional()
     @IsString()
     phone: string;
 

@@ -1,9 +1,9 @@
-import { IsString, IsUUID, IsDecimal, IsIn } from 'class-validator';
+import { IsString, IsUUID, IsPositive, IsIn, IsObject, IsNumber } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateProductDto {
-    @IsUUID()
-    organizationId: string;
+    @IsObject()
+    organization: Record<string, any>;
 
     @IsString()
     name: string;
@@ -11,8 +11,8 @@ export class CreateProductDto {
     @IsString()
     description: string;
 
-    @Type(() => Number)
-    @IsDecimal()
+    @IsNumber({ maxDecimalPlaces: 2 }, { message: 'price must be a decimal number with up to 2 decimal places' })
+    @IsPositive()
     price: number;
 
     @IsString()

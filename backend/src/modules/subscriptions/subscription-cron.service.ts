@@ -38,9 +38,9 @@ export class SubscriptionCronService {
                     status: 'pending',
                     paymentMethod: 'card',
                     gatewayReference: '123456',
-                    organizationId: subscription.organization.id,
-                    customerId: subscription.customer.id,
-                    subscriptionId: subscription.id,
+                    organization: subscription.organization,
+                    customer: subscription.customer,
+                    subscription: subscription,
                 } as CreateInvoiceDto
             );
 

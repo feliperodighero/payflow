@@ -14,16 +14,44 @@ export class SubscriptionsService {
     // Criar um produto
     async create(data: CreateSubscriptionDto): Promise<Subscription> {
         const subscription = this.subscriptionRepository.create(data);
-        return this.subscriptionRepository.save(subscription);
+        const savedSubscription = await this.subscriptionRepository.save(subscription);
+
+        const completeSubscription = await this.subscriptionRepository.findOne({
+            where: { id: savedSubscription.id },
+            relations: ['organization', 'customer', 'product'],
+            select: {
+                id: true,
+                startDate: true,
+                expiresAt: true,
+                status: true,
+                organization: { id: true },
+                customer: { id: true, name: true },
+                product: { id: true, name: true },
+            },
+        });
+
+        if (!completeSubscription) {
+            throw new Error('Subscription not found after creation');
+        }
+
+        return completeSubscription;
     }
 
     // Buscar todos os produtos
     async findAll(): Promise<Subscription[]> {
         return this.subscriptionRepository.find({
-            relations: ['organization'],
+            relations: ['organization', 'customer', 'product'],
             select: {
                 organization: {
                     id: true
+                },
+                customer: {
+                    id: true,
+                    name: true,
+                },
+                product: {
+                    id: true,
+                    name: true,
                 }
             }
         });
@@ -35,7 +63,17 @@ export class SubscriptionsService {
             where: { id },
             relations: ['organization', 'customer', 'product'],
             select: {
-                organization: { id: true }, customer: { id: true }, product: { id: true }
+                organization: {
+                    id: true
+                },
+                customer: {
+                    id: true,
+                    name: true,
+                },
+                product: {
+                    id: true,
+                    name: true,
+                }
             }
         });
         if (!subscription) {

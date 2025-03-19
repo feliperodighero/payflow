@@ -1,19 +1,19 @@
-import { IsUUID, IsDate, IsString, IsOptional, IsDecimal, IsIn } from 'class-validator';
+import { IsUUID, IsDate, IsString, IsOptional, IsNumber, IsPositive, IsIn, IsObject } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateInvoiceDto {
-    @IsUUID()
-    organizationId: string;
+    @IsObject()
+    organization: Record<string, any>;
 
-    @IsUUID()
-    customerId: string;
+    @IsObject()
+    customer: Record<string, any>;
 
-    @IsUUID()
+    @IsObject()
     @IsOptional()
-    subscriptionId?: string;
+    subscription: Record<string, any>;
 
-    @Type(() => Number)
-    @IsDecimal()
+    @IsNumber({ maxDecimalPlaces: 2 }, { message: 'amount must be a decimal number with up to 2 decimal places' })
+    @IsPositive()
     amount: number;
 
     @Type(() => Date)
