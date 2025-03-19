@@ -14,8 +14,6 @@ import NotFoundPage from "./pages/NotFound";
 // Error handling
 import ErrorBoundary from "./components/ErrorBoundary";
 
-// Context agora é incluído através do AppProviders em main.tsx
-
 function App() {
 	// Itens do menu lateral
 	const sidebarItems = [

@@ -6,6 +6,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import useInvoices from "../../hooks/useInvoices";
 import useSubscriptions from "../../hooks/useSubscriptions";
 import usePaymentMethods from "../../hooks/usePaymentMethods";
+import { FormField } from "../ui/form-field";
+import { InfoCard, StatusBadge, EmptyState } from "../ui/info-card";
+import { SectionTitle } from "../ui/section-title";
+import { formatCurrency, formatDate } from "../../lib/formatters";
 
 interface CustomerSidebarProps {
 	customer: Customer | null;
@@ -42,63 +46,6 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 	]);
 
 	if (!customer) return null;
-
-	// Mapeia status para cores
-	const getStatusBadgeClass = (status: string) => {
-		switch (status) {
-			case "paid":
-				return "bg-green-100 text-green-800";
-			case "pending":
-				return "bg-yellow-100 text-yellow-800";
-			case "canceled":
-				return "bg-red-100 text-red-800";
-			case "expired":
-				return "bg-red-100 text-red-800";
-			case "active":
-				return "bg-green-100 text-green-800";
-			case "inactive":
-				return "bg-gray-100 text-gray-800";
-			case "paused":
-				return "bg-blue-100 text-blue-800";
-			default:
-				return "bg-gray-100 text-gray-800";
-		}
-	};
-
-	// Traduz status
-	const translateStatus = (status: string) => {
-		switch (status) {
-			case "paid":
-				return "Pago";
-			case "pending":
-				return "Pendente";
-			case "canceled":
-				return "Cancelado";
-			case "expired":
-				return "Expirado";
-			case "active":
-				return "Ativo";
-			case "inactive":
-				return "Inativo";
-			case "paused":
-				return "Pausado";
-			default:
-				return status;
-		}
-	};
-
-	// Formata valor para BRL
-	const formatCurrency = (value: number) => {
-		return new Intl.NumberFormat("pt-BR", {
-			style: "currency",
-			currency: "BRL",
-		}).format(value);
-	};
-
-	// Formata data
-	const formatDate = (dateString: string) => {
-		return new Date(dateString).toLocaleDateString("pt-BR");
-	};
 
 	return (
 		<div className="fixed inset-y-0 right-0 w-96 bg-white shadow-lg overflow-y-auto z-50">
@@ -146,108 +93,75 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 					{/* Informações básicas */}
 					<div>
 						<div className="mb-4">
-							<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
-								<h3 className="small-text text-[--texto-inactive]">Nome</h3>
-								<input
-									type="text"
-									className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
-									value={customer.name}
-									readOnly
-								/>
-							</div>
+							<FormField
+								label="Nome"
+								type="text"
+								value={customer.name}
+								readOnly
+							/>
 						</div>
 
 						<div className="mb-4">
-							<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
-								<h3 className="small-text text-[--texto-inactive]">Email</h3>
-								<input
-									type="email"
-									className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
-									value={customer.email}
-									readOnly
-								/>
-							</div>
+							<FormField
+								label="Email"
+								type="email"
+								value={customer.email}
+								readOnly
+							/>
 						</div>
 
 						<div className="mb-4">
-							<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
-								<h3 className="small-text text-[--texto-inactive]">Telefone</h3>
-								<input
-									type="tel"
-									className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
-									value={customer.phone}
-									readOnly
-								/>
-							</div>
+							<FormField
+								label="Telefone"
+								type="tel"
+								value={customer.phone}
+								readOnly
+							/>
 						</div>
 					</div>
 
 					{/* Informações de faturamento */}
 					<div className="pt-4">
-						<h3 className="font-bold text-16 leading-[19px] mb-4 text-[--texto]">
-							Informações de faturamento
-						</h3>
+						<SectionTitle>Informações de faturamento</SectionTitle>
 
 						<div className="space-y-4">
-							<div>
-								<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
-									<h4 className="small-text text-[--texto-inactive]">País</h4>
-									<input
-										type="text"
-										className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
-										value={customer.country || "Não informado"}
-										readOnly
-									/>
-								</div>
-							</div>
+							<FormField
+								label="País"
+								type="text"
+								value={customer.country || "Não informado"}
+								readOnly
+							/>
 
-							<div>
-								<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
-									<h4 className="small-text text-[--texto-inactive]">CEP</h4>
-									<input
-										type="text"
-										className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
-										value="Não informado"
-										readOnly
-									/>
-								</div>
-							</div>
+							<FormField
+								label="CEP"
+								type="text"
+								value="Não informado"
+								readOnly
+							/>
 						</div>
 					</div>
 
 					{/* Informações fiscais */}
 					<div className="pt-4">
-						<h3 className="font-bold text-16 leading-[19px] mb-4 text-[--texto]">
-							Informações fiscais
-						</h3>
+						<SectionTitle>Informações fiscais</SectionTitle>
 
 						<div className="space-y-4">
 							<div className="flex items-start gap-3">
 								<div className="flex-1">
-									<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
-										<h4 className="small-text text-[--texto-inactive]">
-											Documento
-										</h4>
-										<input
-											type="text"
-											className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
-											value={customer.docType?.toUpperCase() || "Não informado"}
-											readOnly
-										/>
-									</div>
+									<FormField
+										label="Documento"
+										type="text"
+										value={customer.docType?.toUpperCase() || "Não informado"}
+										readOnly
+									/>
 								</div>
 								<div className="flex-1">
-									<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
-										<h4 className="small-text text-[--texto-inactive]">
-											{customer.docType?.toUpperCase() || "Número"}
-										</h4>
-										<input
-											type="text"
-											className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
-											value={customer.document || "Não informado"}
-											readOnly
-										/>
-									</div>
+									<FormField
+										label={customer.docType?.toUpperCase() || "Número"}
+										type="text"
+										value={customer.document || "Não informado"}
+										readOnly
+									/>
 								</div>
 							</div>
 						</div>
@@ -255,131 +169,89 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 
 					{/* Informações da organização */}
 					<div className="pt-4">
-						<h3 className="font-bold text-16 leading-[19px] mb-4 text-[--texto]">
-							Organização
-						</h3>
+						<SectionTitle>Organização</SectionTitle>
 
 						<div className="space-y-4">
-							<div>
-								<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
-									<h4 className="small-text text-[--texto-inactive]">
-										ID da Organização
-									</h4>
-									<input
-										type="text"
-										className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
-										value={customer.organization?.id || "Não informado"}
-										readOnly
-									/>
-								</div>
-							</div>
+							<FormField
+								label="ID da Organização"
+								type="text"
+								value={customer.organization?.id || "Não informado"}
+								readOnly
+							/>
 						</div>
 					</div>
 				</TabsContent>
 
 				<TabsContent value="invoices" className="p-6 space-y-4 mt-0">
-					<h3 className="font-bold text-16 leading-[19px] mb-4 text-[--texto]">
-						Faturas
-					</h3>
+					<SectionTitle>Faturas</SectionTitle>
 
 					<div className="space-y-3">
 						{customerInvoices.length === 0 ? (
-							<div className="text-center py-8 text-[--texto-inactive]">
-								<p className="font-normal text-16 leading-[19px]">
-									Nenhuma fatura encontrada para este cliente.
-								</p>
-							</div>
+							<EmptyState message="Nenhuma fatura encontrada para este cliente." />
 						) : (
 							customerInvoices.map((invoice) => (
-								<div
+								<InfoCard
 									key={invoice.id}
-									className="p-3 border border-[--borda] rounded-md"
-								>
-									<div className="flex justify-between items-center">
+									title={formatCurrency(invoice.value)}
+									subtitle={`ID: ${invoice.id}`}
+									rightContent={
 										<div>
-											<h4 className="font-bold text-16 leading-[19px] text-[--texto]">
-												{formatCurrency(invoice.value)}
-											</h4>
-											<p className="text-xs text-[--texto-inactive]">
-												ID: {invoice.id}
-											</p>
-										</div>
-										<div className="text-right">
-											<span
-												className={`inline-block px-2 py-1 ${getStatusBadgeClass(
-													invoice.status
-												)} text-xs rounded-full`}
-											>
-												{translateStatus(invoice.status)}
-											</span>
+											<StatusBadge status={invoice.status} />
 											<p className="text-xs text-[--texto-inactive] mt-1">
 												{formatDate(invoice.dueDate)}
 											</p>
 										</div>
-									</div>
-								</div>
+									}
+								/>
 							))
 						)}
 					</div>
 				</TabsContent>
 
 				<TabsContent value="payments" className="p-6 space-y-4 mt-0">
-					<h3 className="font-bold text-16 leading-[19px] mb-4 text-[--texto]">
-						Métodos de Pagamento
-					</h3>
+					<SectionTitle>Métodos de Pagamento</SectionTitle>
 
 					{customerPaymentMethods.length === 0 ? (
-						<div className="text-center py-8 text-[--texto-inactive]">
-							<p className="font-normal text-16 leading-[19px]">
-								Nenhum método de pagamento cadastrado.
-							</p>
-							<Button className="mt-4" variant="outline" size="sm">
-								<Plus className="h-3 w-3 mr-2" />
-								Adicionar método
-							</Button>
-						</div>
+						<EmptyState
+							message="Nenhum método de pagamento cadastrado."
+							action={
+								<Button variant="outline" size="sm">
+									<Plus className="h-3 w-3 mr-2" />
+									Adicionar método
+								</Button>
+							}
+						/>
 					) : (
 						<div className="space-y-3">
 							{customerPaymentMethods.map((method) => (
-								<div
+								<InfoCard
 									key={method.id}
-									className="p-3 border border-[--borda] rounded-md"
+									title={
+										method.type === "credit_card"
+											? method.brand
+											: method.type === "pix"
+											? "PIX"
+											: method.type === "boleto"
+											? "Boleto"
+											: method.type === "bank_account"
+											? "Conta Bancária"
+											: method.type
+									}
+									rightContent={
+										method.isDefault && <StatusBadge status="default" />
+									}
 								>
-									<div className="flex justify-between items-center">
-										<div>
-											{method.type === "credit_card" ? (
-												<>
-													<h4 className="font-bold text-16 leading-[19px] text-[--texto]">
-														{method.brand}
-													</h4>
-													<p className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
-														•••• {method.lastFour}
-													</p>
-													<p className="font-normal text-14 leading-[17px] text-[--texto-inactive] mt-1">
-														Expira em: {method.expiryDate}
-													</p>
-												</>
-											) : (
-												<h4 className="font-bold text-16 leading-[19px] text-[--texto]">
-													{method.type === "pix"
-														? "PIX"
-														: method.type === "boleto"
-														? "Boleto"
-														: method.type === "bank_account"
-														? "Conta Bancária"
-														: method.type}
-												</h4>
-											)}
-										</div>
-										<div className="text-right">
-											{method.isDefault && (
-												<span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
-													Padrão
-												</span>
-											)}
-										</div>
-									</div>
-								</div>
+									{method.type === "credit_card" && (
+										<>
+											<p className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
+												•••• {method.lastFour}
+											</p>
+											<p className="font-normal text-14 leading-[17px] text-[--texto-inactive] mt-1">
+												Expira em: {method.expiryDate}
+											</p>
+										</>
+									)}
+								</InfoCard>
 							))}
 
 							<div className="text-center mt-4">
@@ -393,35 +265,29 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 				</TabsContent>
 
 				<TabsContent value="subscriptions" className="p-6 space-y-4 mt-0">
-					<h3 className="font-bold text-16 leading-[19px] mb-4 text-[--texto]">
-						Assinaturas
-					</h3>
+					<SectionTitle>Assinaturas</SectionTitle>
 
 					{customerSubscriptions.length === 0 ? (
-						<div className="text-center py-8 text-[--texto-inactive]">
-							<p className="font-normal text-16 leading-[19px]">
-								Nenhuma assinatura ativa para este cliente.
-							</p>
-						</div>
+						<EmptyState message="Nenhuma assinatura ativa para este cliente." />
 					) : (
 						<div className="space-y-3">
 							{customerSubscriptions.map((subscription) => (
-								<div
+								<InfoCard
 									key={subscription.id}
-									className="p-3 border border-[--borda] rounded-md"
+									title={subscription.name}
+									rightContent={<StatusBadge status={subscription.status} />}
+									footerContent={
+										<>
+											<p className="text-xs text-[--texto-inactive]">
+												ID: {subscription.id}
+											</p>
+											<p className="text-xs text-[--texto-inactive]">
+												Próxima cobrança:{" "}
+												{formatDate(subscription.nextBillingDate)}
+											</p>
+										</>
+									}
 								>
-									<div className="flex justify-between items-center mb-2">
-										<h4 className="font-bold text-16 leading-[19px] text-[--texto]">
-											{subscription.name}
-										</h4>
-										<span
-											className={`inline-block px-2 py-1 ${getStatusBadgeClass(
-												subscription.status
-											)} text-xs rounded-full`}
-										>
-											{translateStatus(subscription.status)}
-										</span>
-									</div>
 									<p className="font-normal text-16 leading-[19px] text-[--texto-inactive]">
 										{formatCurrency(subscription.price)}/
 										{subscription.frequency === "monthly"
@@ -432,13 +298,7 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 											? "trimestre"
 											: subscription.frequency}
 									</p>
-									<p className="font-normal text-14 leading-[17px] text-[--texto-inactive] mt-1">
-										ID: {subscription.id}
-									</p>
-									<p className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
-										Próxima cobrança: {formatDate(subscription.nextBillingDate)}
-									</p>
-								</div>
+								</InfoCard>
 							))}
 						</div>
 					)}

@@ -115,7 +115,7 @@ export function CustomersPage() {
 						<div>Email</div>
 						<div>Id</div>
 						<div className="flex items-center justify-between">
-							<span>Added at</span>
+							<span>Criado em</span>
 						</div>
 					</div>
 
