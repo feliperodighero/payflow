@@ -4,12 +4,13 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { CustomersModule } from './modules/customers/customers.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 import { ProductsModule } from './modules/products/products.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
 import { InvoicesModule } from './modules/invoices/invoices.module';
 import { ScheduleModule } from '@nestjs/schedule';
 
-// Common 
+// Common
 import { CronCommand } from './common/commands/subscription-cron.command';
 
 // Entities
@@ -27,7 +28,7 @@ import { AppService } from './app.service';
 import { SubscriptionCronService } from './modules/subscriptions/subscription-cron.service';
 
 // Seed
-import { SeedService } from "./database/seed/seed.service";
+import { SeedService } from './database/seed/seed.service';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { SeedService } from "./database/seed/seed.service";
     ScheduleModule.forRoot(),
     OrganizationsModule,
     CustomersModule,
+    PaymentsModule,
     ProductsModule,
     SubscriptionsModule,
     InvoicesModule,
@@ -53,4 +55,4 @@ import { SeedService } from "./database/seed/seed.service";
   controllers: [AppController],
   providers: [AppService, SeedService, CronCommand],
 })
-export class AppModule { }
+export class AppModule {}
