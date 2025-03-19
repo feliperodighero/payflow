@@ -146,30 +146,39 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 					{/* Informações básicas */}
 					<div>
 						<div className="mb-4">
-							<h3 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
-								Nome
-							</h3>
-							<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
-								{customer.name}
-							</p>
+							<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
+								<h3 className="small-text text-[--texto-inactive]">Nome</h3>
+								<input
+									type="text"
+									className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
+									value={customer.name}
+									readOnly
+								/>
+							</div>
 						</div>
 
 						<div className="mb-4">
-							<h3 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
-								Email
-							</h3>
-							<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
-								{customer.email}
-							</p>
+							<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
+								<h3 className="small-text text-[--texto-inactive]">Email</h3>
+								<input
+									type="email"
+									className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
+									value={customer.email}
+									readOnly
+								/>
+							</div>
 						</div>
 
 						<div className="mb-4">
-							<h3 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
-								Telefone
-							</h3>
-							<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
-								{customer.phone}
-							</p>
+							<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
+								<h3 className="small-text text-[--texto-inactive]">Telefone</h3>
+								<input
+									type="tel"
+									className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
+									value={customer.phone}
+									readOnly
+								/>
+							</div>
 						</div>
 					</div>
 
@@ -181,21 +190,27 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 
 						<div className="space-y-4">
 							<div>
-								<h4 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
-									País
-								</h4>
-								<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
-									{customer.country || "Não informado"}
-								</p>
+								<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
+									<h4 className="small-text text-[--texto-inactive]">País</h4>
+									<input
+										type="text"
+										className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
+										value={customer.country || "Não informado"}
+										readOnly
+									/>
+								</div>
 							</div>
 
 							<div>
-								<h4 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
-									CEP
-								</h4>
-								<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
-									Não informado
-								</p>
+								<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
+									<h4 className="small-text text-[--texto-inactive]">CEP</h4>
+									<input
+										type="text"
+										className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
+										value="Não informado"
+										readOnly
+									/>
+								</div>
 							</div>
 						</div>
 					</div>
@@ -209,20 +224,30 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 						<div className="space-y-4">
 							<div className="flex items-start gap-3">
 								<div className="flex-1">
-									<h4 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
-										Tipo de Documento
-									</h4>
-									<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
-										{customer.docType?.toUpperCase() || "Não informado"}
-									</p>
+									<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
+										<h4 className="small-text text-[--texto-inactive]">
+											Documento
+										</h4>
+										<input
+											type="text"
+											className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
+											value={customer.docType?.toUpperCase() || "Não informado"}
+											readOnly
+										/>
+									</div>
 								</div>
 								<div className="flex-1">
-									<h4 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
-										Número do Documento
-									</h4>
-									<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
-										{customer.document || "Não informado"}
-									</p>
+									<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
+										<h4 className="small-text text-[--texto-inactive]">
+											{customer.docType?.toUpperCase() || "Número"}
+										</h4>
+										<input
+											type="text"
+											className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
+											value={customer.document || "Não informado"}
+											readOnly
+										/>
+									</div>
 								</div>
 							</div>
 						</div>
@@ -236,12 +261,17 @@ export function CustomerSidebar({ customer, onClose }: CustomerSidebarProps) {
 
 						<div className="space-y-4">
 							<div>
-								<h4 className="font-normal text-14 leading-[17px] text-[--texto-inactive]">
-									ID da Organização
-								</h4>
-								<p className="mt-1 font-normal text-16 leading-[19px] text-[--texto]">
-									{customer.organization?.id || "Não informado"}
-								</p>
+								<div className="p-3 border border-[--borda] focus-within:border-[--n-active] focus-within:ring-1 focus-within:ring-[--n-active] rounded-md">
+									<h4 className="small-text text-[--texto-inactive]">
+										ID da Organização
+									</h4>
+									<input
+										type="text"
+										className="w-full mt-1 font-normal text-16 leading-[19px] text-[--texto] bg-transparent outline-none"
+										value={customer.organization?.id || "Não informado"}
+										readOnly
+									/>
+								</div>
 							</div>
 						</div>
 					</div>
