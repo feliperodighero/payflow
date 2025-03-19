@@ -99,8 +99,8 @@ export function ClientSidebar({ client, onClose }: ClientSidebarProps) {
 	};
 
 	return (
-		<div className="fixed inset-y-0 right-0 w-96 bg-white border-l border-[--borda] shadow-lg overflow-y-auto z-50">
-			<div className="p-4 border-b border-[--borda] flex justify-between items-center">
+		<div className="fixed inset-y-0 right-0 w-96 bg-white shadow-lg overflow-y-auto z-50">
+			<div className="p-4 flex justify-between items-center">
 				<div>
 					<h2 className="font-semibold text-lg">{client.name}</h2>
 					<p className="text-xs text-[--texto-inactive]">#{client.id}</p>
@@ -111,7 +111,7 @@ export function ClientSidebar({ client, onClose }: ClientSidebarProps) {
 			</div>
 
 			<Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-				<div className="border-b border-[--borda]">
+				<div>
 					<TabsList className="grid grid-cols-4 bg-transparent h-auto p-0">
 						<TabsTrigger
 							value="details"
@@ -159,7 +159,7 @@ export function ClientSidebar({ client, onClose }: ClientSidebarProps) {
 					</div>
 
 					{/* Informações de faturamento */}
-					<div className="pt-4 border-t border-[--borda]">
+					<div className="pt-4">
 						<h3 className="font-medium mb-4">Informações de faturamento</h3>
 
 						<div className="space-y-4">
@@ -208,7 +208,7 @@ export function ClientSidebar({ client, onClose }: ClientSidebarProps) {
 					</div>
 
 					{/* Informações de localização */}
-					<div className="pt-4 border-t border-[--borda]">
+					<div className="pt-4">
 						<h3 className="font-medium mb-4">Localização</h3>
 
 						<div className="space-y-4">
@@ -229,7 +229,7 @@ export function ClientSidebar({ client, onClose }: ClientSidebarProps) {
 					</div>
 
 					{/* Informações fiscais */}
-					<div className="pt-4 border-t border-[--borda]">
+					<div className="pt-4">
 						<h3 className="font-medium mb-4">Informações fiscais</h3>
 
 						<div className="space-y-4">
@@ -409,7 +409,7 @@ export function ClientSidebar({ client, onClose }: ClientSidebarProps) {
 			</Tabs>
 
 			{/* Botões de ação */}
-			<div className="p-6 pt-2 flex gap-2 border-t border-[--borda] mt-4">
+			<div className="p-6 pt-2 flex gap-2 mt-4">
 				<Button className="w-1/2" variant="outline" onClick={onClose}>
 					Cancelar
 				</Button>

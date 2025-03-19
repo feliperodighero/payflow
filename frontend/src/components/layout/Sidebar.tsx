@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Users, LayoutDashboard, CreditCard, FileText } from "lucide-react";
+import { Users, LayoutDashboard, CreditCard, Settings } from "lucide-react";
 
 interface SidebarItem {
 	name: string;
@@ -24,15 +24,15 @@ export function Sidebar({ items }: SidebarProps) {
 				return <Users size={20} />;
 			case "pagamentos":
 				return <CreditCard size={20} />;
-			case "relatórios":
-				return <FileText size={20} />;
+			case "configurações":
+				return <Settings size={20} />;
 			default:
 				return null;
 		}
 	};
 
 	return (
-		<div className="h-screen w-[200px] flex flex-col bg-white border-r border-[--borda]">
+		<div className="h-screen w-[200px] flex flex-col bg-white">
 			<div className="p-6 pb-8">
 				<img src={"logo-payflow.svg"} alt="PayFlow" />
 			</div>

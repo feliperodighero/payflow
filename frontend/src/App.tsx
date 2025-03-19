@@ -31,8 +31,8 @@ function App() {
 			path: "/payments",
 		},
 		{
-			name: "Relatórios",
-			path: "/reports",
+			name: "Configurações",
+			path: "/settings",
 		},
 	];
 
