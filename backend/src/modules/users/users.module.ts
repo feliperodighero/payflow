@@ -5,11 +5,11 @@ import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
 import { OrganizationsModule } from '../organizations/organizations.module';
 import { Organization } from 'src/database/entities/organization.entity';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
     imports: [
         TypeOrmModule.forFeature([User, Organization]),
-        OrganizationsModule
     ],
     providers: [UsersService],
     controllers: [UsersController],

@@ -13,6 +13,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtStrategy } from 'src/common/utils/jwt.stategy';
+import { SupabaseAuthService } from '../supabase/supabase.auth.service';
 
 @Module({
     imports: [
@@ -29,7 +30,8 @@ import { JwtStrategy } from 'src/common/utils/jwt.stategy';
         ConfigModule.forRoot(),
         RedisModule,
     ],
-    providers: [AuthService, ConfigService, JwtStrategy],
+    providers: [AuthService, SupabaseAuthService, ConfigService, JwtStrategy],
     controllers: [AuthController],
+    exports: [AuthService, SupabaseAuthService],
 })
 export class AuthModule { }

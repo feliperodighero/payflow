@@ -8,6 +8,7 @@ import { AuthDto } from './auth.dto';
 import { ConfigService } from '@nestjs/config';
 import { v4 as uuidv4 } from 'uuid';
 import Redis from 'ioredis';
+import { SupabaseAuthService } from '../supabase/supabase.auth.service';
 
 
 @Injectable()
@@ -16,11 +17,30 @@ export class AuthService {
         @InjectRepository(User)
         private readonly userRepository: Repository<User>,
         private readonly jwtService: JwtService,
+        private readonly supabaseAuthService: SupabaseAuthService,
         @Inject('REDIS_CLIENT') private readonly redisClient: Redis,
     ) { }
 
     async signUp(data: AuthDto): Promise<User> {
         const { email, password, first_name, last_name } = data;
+
+        if (process.env.USE_SUPABASE === 'true') {
+            const { user, session } = await this.supabaseAuthService.signUp(email, password);
+            if (!user) {
+                throw new UnauthorizedException('Supabase sign up failed');
+            }
+
+            console.log(session);
+
+            const newUser = this.userRepository.create({
+                email: user.email,
+                first_name,
+                last_name,
+                is_verified: true,
+                role: 'admin',
+            });
+            return newUser;
+        }
 
         const userExists = await this.userRepository.findOne({ where: { email } });
         if (userExists) {
@@ -55,6 +75,14 @@ export class AuthService {
 
     async signIn(data: AuthDto): Promise<{ access_token: string }> {
         const { email, password } = data;
+
+        if (process.env.USE_SUPABASE === 'true') {
+            const { session } = await this.supabaseAuthService.signIn(email, password);
+            if (!session || !session.access_token) {
+                throw new UnauthorizedException('Supabase sign in failed');
+            }
+            return { access_token: session.access_token };
+        }
 
         const user = await this.userRepository.findOne({ where: { email } });
         if (!user) {

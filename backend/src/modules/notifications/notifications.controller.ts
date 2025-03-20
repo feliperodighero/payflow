@@ -1,6 +1,10 @@
-import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, UseGuards } from '@nestjs/common';
 import { Notification } from '../../database/entities/notification.entity';
 import { NotificationsService } from './notifications.service';
+import { JwtAuthGuard } from 'src/common/guards/JwtAuthGuard';
+import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
+
+const AuthGuard = process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
 
 export interface NotificationInterface {
     message: string;
@@ -16,31 +20,31 @@ export interface NotificationInterface {
 export class NotificationsController {
     constructor(public service: NotificationsService) { }
 
-    // Criar um notificatione
+    @UseGuards(AuthGuard)
     @Post()
     async create(@Body() notification: NotificationInterface): Promise<Notification> {
         return this.service.create(notification);
     }
 
-    // Buscar todos os notificationes
+    @UseGuards(AuthGuard)
     @Get()
     async findAll(): Promise<Notification[]> {
         return this.service.findAll();
     }
 
-    // Buscar um notificatione por id
+    @UseGuards(AuthGuard)
     @Get(':id')
     async findOne(@Param('id') id: string): Promise<Notification> {
         return this.service.findOne(id);
     }
 
-    // Atualizar um notificatione
+    @UseGuards(AuthGuard)
     @Put(':id')
     async update(@Param('id') id: string, @Body() notification: Notification): Promise<Notification> {
         return this.service.update(id, notification);
     }
 
-    // Deletar um notificatione
+    @UseGuards(AuthGuard)
     @Delete(':id')
     async remove(@Param('id') id: string): Promise<void> {
         return this.service.remove(id);
