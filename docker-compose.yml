@@ -35,14 +35,8 @@ services:
       - /app/node_modules
     ports:
       - "${BACKEND_PORT:-3000}:3000"
-    environment:
-      - NODE_ENV=${NODE_ENV:-development}
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_USER=${DB_USER:-postgres}
-      - DB_PASS=${DB_PASS:-123123123}
-      - DB_NAME=${DB_NAME:-dev}
-      - PORT=3000
+    env_file:
+      - ./backend/.env
     command: npm run start:dev
     networks:
       - payflow-network
@@ -72,6 +66,20 @@ services:
     command: npm run dev
     networks:
       - payflow-network
+
+  redis:
+    image: redis:alpine
+    container_name: redis-cache
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - payflow-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   pgdata:

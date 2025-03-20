@@ -25,6 +25,7 @@ import { AppService } from './app.service';
 
 // Seed
 import { SeedService } from './database/seed/seed.service';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { SeedService } from './database/seed/seed.service';
       },
     }),
     ScheduleModule.forRoot(),
+    AuthModule,
     OrganizationsModule,
     CustomersModule,
     PaymentsModule,
