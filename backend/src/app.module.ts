@@ -22,7 +22,6 @@ import { AppController } from './app.controller';
 
 // Services
 import { AppService } from './app.service';
-import { SubscriptionCronService } from './modules/subscriptions/subscription-cron.service';
 
 // Seed
 import { SeedService } from './database/seed/seed.service';
@@ -30,16 +29,21 @@ import { SeedService } from './database/seed/seed.service';
 @Module({
   imports: [
     ConfigModule.forRoot(),
-    TypeOrmModule.forRoot({
-      type: 'postgres',
-      host: process.env.DB_HOST,
-      port: Number(process.env.DB_PORT),
-      username: process.env.DB_USER,
-      password: process.env.DB_PASS,
-      database: process.env.DB_NAME,
-      entities: [Organization, Customer, Product, Subscription, Invoice],
-      autoLoadEntities: true,
-      synchronize: true, // Em produção, usar migrations
+    TypeOrmModule.forRootAsync({
+      useFactory: () => {
+        const isSupabase = process.env.USE_SUPABASE === 'true';
+        return {
+          type: 'postgres',
+          host: isSupabase ? process.env.SUPABASE_HOST : process.env.DB_HOST,
+          port: Number(isSupabase ? process.env.SUPABASE_PORT : process.env.DB_PORT),
+          username: isSupabase ? process.env.SUPABASE_USER : process.env.DB_USER,
+          password: isSupabase ? process.env.SUPABASE_PASS : process.env.DB_PASS,
+          database: isSupabase ? process.env.SUPABASE_NAME : process.env.DB_NAME,
+          entities: [Organization, Customer, Product, Subscription, Invoice],
+          autoLoadEntities: true,
+          synchronize: true, // Em produção, usar migrations
+        };
+      },
     }),
     ScheduleModule.forRoot(),
     OrganizationsModule,
