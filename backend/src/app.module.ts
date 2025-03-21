@@ -9,6 +9,7 @@ import { ProductsModule } from './modules/products/products.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
 import { InvoicesModule } from './modules/invoices/invoices.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { AuthModule } from './modules/auth/auth.module';
 
 // Entities
 import { Organization } from './database/entities/organization.entity';
@@ -16,6 +17,7 @@ import { Invoice } from './database/entities/invoice.entity';
 import { Product } from './database/entities/product.entity';
 import { Subscription } from './database/entities/subscription.entity';
 import { Customer } from './database/entities/customer.entity';
+import { User } from './database/entities/user.entity';
 
 // Controllers
 import { AppController } from './app.controller';
@@ -25,7 +27,6 @@ import { AppService } from './app.service';
 
 // Seed
 import { SeedService } from './database/seed/seed.service';
-import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
@@ -40,7 +41,7 @@ import { AuthModule } from './modules/auth/auth.module';
           username: isSupabase ? process.env.SUPABASE_USER : process.env.DB_USER,
           password: isSupabase ? process.env.SUPABASE_PASS : process.env.DB_PASS,
           database: isSupabase ? process.env.SUPABASE_NAME : process.env.DB_NAME,
-          entities: [Organization, Customer, Product, Subscription, Invoice],
+          entities: [Organization, Customer, Product, Subscription, Invoice, User],
           autoLoadEntities: true,
           synchronize: true, // Em produção, usar migrations
         };

@@ -1,7 +1,7 @@
 import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
-import { SupabaseAuthService } from '../../modules/supabase/supabase.auth.service';
+import { SupabaseAuthService } from '../../modules/auth/services/supabase-auth.service';
 
 @Injectable()
 export class SupabaseAuthGuard implements CanActivate {
@@ -26,12 +26,16 @@ export class SupabaseAuthGuard implements CanActivate {
             throw new UnauthorizedException('Invalid authorization token');
         }
 
-        const user = await this.supabaseAuthService.validateToken(token);
-        if (!user) {
-            throw new UnauthorizedException('Invalid Supabase token');
-        }
+        try {
+            const user = await this.supabaseAuthService.validateUser(token);
+            if (!user) {
+                throw new UnauthorizedException('Invalid Supabase token');
+            }
 
-        request.user = user;
-        return true;
+            request.user = user; // Attach the user to the request object
+            return true;
+        } catch (error) {
+            throw new UnauthorizedException('Error during Supabase token validation');
+        }
     }
 }

@@ -4,7 +4,6 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module';
-import { RedisModule } from '../../common/redis.module';
 
 import { User } from '../../database/entities/user.entity';
 
@@ -13,7 +12,10 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtStrategy } from 'src/common/utils/jwt.stategy';
-import { SupabaseAuthService } from '../supabase/supabase.auth.service';
+import { AuthProvider } from './auth.provider';
+import { SupabaseAuthService } from './services/supabase-auth.service';
+import { UsersService } from '../users/users.service';
+import { LocalAuthService } from './services/local-auth.service';
 
 @Module({
     imports: [
@@ -28,10 +30,9 @@ import { SupabaseAuthService } from '../supabase/supabase.auth.service';
         }),
         UsersModule,
         ConfigModule.forRoot(),
-        RedisModule,
     ],
-    providers: [AuthService, SupabaseAuthService, ConfigService, JwtStrategy],
+    providers: [AuthProvider, AuthService, UsersService, SupabaseAuthService, ConfigService, JwtStrategy, LocalAuthService],
     controllers: [AuthController],
-    exports: [AuthService, SupabaseAuthService],
+    exports: [AuthProvider, AuthService, SupabaseAuthService, LocalAuthService],
 })
 export class AuthModule { }

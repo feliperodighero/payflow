@@ -10,13 +10,19 @@ import { Organization } from 'src/database/entities/organization.entity';
 
 @Injectable()
 export class UsersService {
+    private redisClient: Redis;
+
     constructor(
         @InjectRepository(User)
         private readonly userRepository: Repository<User>,
         @InjectRepository(Organization)
         private readonly organizationRepository: Repository<Organization>,
-        @Inject('REDIS_CLIENT') private readonly redisClient: Redis,
-    ) { }
+    ) {
+        this.redisClient = new Redis({
+            host: process.env.REDIS_HOST || '127.0.0.1',
+            port: Number(process.env.REDIS_PORT) || 6379,
+        });
+    }
 
     async create(data: CreateUserDto): Promise<User> {
         const existingUser = await this.userRepository.findOne({ where: { email: data.email } });

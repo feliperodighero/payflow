@@ -7,7 +7,6 @@ import Redis from 'ioredis';
 export class UsersController {
     constructor(
         private readonly usersService: UsersService,
-        @Inject('REDIS_CLIENT') private readonly redisClient: Redis,
     ) { }
 
     @Post()
