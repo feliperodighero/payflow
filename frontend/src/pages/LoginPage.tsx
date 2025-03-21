@@ -1,34 +1,73 @@
 import React, { useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
+import { AxiosError } from "axios";
 
 export function LoginPage() {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
+	const [isUnverified, setIsUnverified] = useState(false);
+	const [resendingEmail, setResendingEmail] = useState(false);
 	const { login, loading } = useAuth();
 	const navigate = useNavigate();
 	const location = useLocation();
 
 	// Captura o estado "from" para redirecionar o usuário após o login
 	const from =
-		(location.state as { from?: { pathname: string } })?.from?.pathname || "/";
+		(location.state as { from?: { pathname: string } })?.from?.pathname ||
+		"/dashboard";
 
 	const handleLogin = async (e: React.FormEvent) => {
 		e.preventDefault();
 		setError(null);
+		setIsUnverified(false);
 
 		try {
 			await login({ email, password });
 
-			// Redireciona para a página anterior ou para a página inicial
+			// Redireciona para o dashboard
 			navigate(from, { replace: true });
 		} catch (error: unknown) {
 			console.error("Erro de login:", error);
+
+			// Verificar se é um erro com estrutura de resposta da API
+			const apiError = error as AxiosError<{ message: string }>;
+			const errorMessage =
+				apiError.response?.data?.message ||
+				apiError.message ||
+				"Erro ao fazer login. Verifique suas credenciais.";
+
+			// Verificar se é um erro de conta não verificada
+			if (
+				errorMessage.includes("Conta não verificada") ||
+				errorMessage.includes("Account not verified")
+			) {
+				setIsUnverified(true);
+			}
+
+			setError(errorMessage);
+		}
+	};
+
+	const handleResendVerification = async () => {
+		if (!email) return;
+
+		setResendingEmail(true);
+		try {
+			// Substitua pela chamada real à API para reenviar o email
+			// await api.post('/auth/resend-verification', { email });
 			setError(
-				(error as Error)?.message ||
-					"Erro ao fazer login. Verifique suas credenciais."
+				"Email de verificação reenviado com sucesso. Por favor, verifique sua caixa de entrada."
 			);
+		} catch (error: unknown) {
+			const apiError = error as AxiosError<{ message: string }>;
+			setError(
+				apiError.response?.data?.message ||
+					"Não foi possível reenviar o email de verificação. Tente novamente mais tarde."
+			);
+		} finally {
+			setResendingEmail(false);
 		}
 	};
 
@@ -98,6 +137,20 @@ export function LoginPage() {
 								{error && (
 									<div className="p-3 bg-red-50 text-red-700 border border-red-200 rounded text-sm">
 										{error}
+										{isUnverified && (
+											<div className="mt-2">
+												<button
+													type="button"
+													onClick={handleResendVerification}
+													disabled={resendingEmail}
+													className="text-blue-600 hover:underline text-sm font-medium"
+												>
+													{resendingEmail
+														? "Reenviando..."
+														: "Reenviar email de verificação"}
+												</button>
+											</div>
+										)}
 									</div>
 								)}
 

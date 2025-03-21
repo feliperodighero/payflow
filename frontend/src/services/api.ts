@@ -319,6 +319,28 @@ if (useMockAPI) {
 	api.interceptors.response.use(
 		(response) => response,
 		async (error: AxiosError) => {
+			// Traduzir mensagens de erro do inglês para o português
+			if (error.response?.data?.message) {
+				const errorMessage = error.response.data.message;
+				const translations: Record<string, string> = {
+					"Account not verified. Check your email.":
+						"Conta não verificada. Verifique seu email.",
+					"Invalid credentials": "Credenciais inválidas",
+					"Email already in use": "Email já está em uso",
+					"User not found": "Usuário não encontrado",
+					"Invalid token": "Token inválido",
+					"Token expired": "Token expirado",
+					"Password reset required": "Redefinição de senha necessária",
+					"Invalid password": "Senha inválida",
+					"Request failed with status code 404":
+						"Requisição falhou com código 404",
+				};
+
+				if (translations[errorMessage]) {
+					error.response.data.message = translations[errorMessage];
+				}
+			}
+
 			// Verifica se é erro de autenticação e se temos refresh token
 			if (
 				error.response?.status === 401 &&
