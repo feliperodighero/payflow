@@ -1,0 +1,183 @@
+import React, { useState } from "react";
+import { useNavigate, useLocation, Link } from "react-router-dom";
+import useAuth from "../hooks/useAuth";
+
+export function LoginPage() {
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
+	const [error, setError] = useState<string | null>(null);
+	const { login, loading } = useAuth();
+	const navigate = useNavigate();
+	const location = useLocation();
+
+	// Captura o estado "from" para redirecionar o usuário após o login
+	const from =
+		(location.state as { from?: { pathname: string } })?.from?.pathname || "/";
+
+	const handleLogin = async (e: React.FormEvent) => {
+		e.preventDefault();
+		setError(null);
+
+		try {
+			await login({ email, password });
+
+			// Redireciona para a página anterior ou para a página inicial
+			navigate(from, { replace: true });
+		} catch (error: unknown) {
+			console.error("Erro de login:", error);
+			setError(
+				(error as Error)?.message ||
+					"Erro ao fazer login. Verifique suas credenciais."
+			);
+		}
+	};
+
+	return (
+		<div className="flex items-center justify-center min-h-screen bg-gray-100">
+			<div className="flex flex-col gap-6 w-full max-w-md">
+				<div className="bg-white shadow-md rounded-lg overflow-hidden">
+					<div className="text-center px-6 py-4 border-b">
+						<img
+							src="/logo-payflow.svg"
+							alt="Logo"
+							className=" mx-auto mt-2 mb-4"
+						/>
+						<h1 className="text-xl font-bold">Bem-vindo de volta</h1>
+						<p className="text-sm text-gray-500 mt-1">
+							Faça login com sua conta Apple ou Google
+						</p>
+					</div>
+					<div className="p-6">
+						<form onSubmit={handleLogin}>
+							<div className="grid gap-6">
+								<div className="flex flex-col gap-4">
+									<button
+										type="button"
+										className="w-full flex items-center justify-center gap-2 py-2 px-4 border border-gray-300 rounded bg-white hover:bg-gray-50"
+									>
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											viewBox="0 0 24 24"
+											className="w-5 h-5"
+										>
+											<path
+												d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
+												fill="currentColor"
+											/>
+										</svg>
+										Login com Apple
+									</button>
+									<button
+										type="button"
+										className="w-full flex items-center justify-center gap-2 py-2 px-4 border border-gray-300 rounded bg-white hover:bg-gray-50"
+									>
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											viewBox="0 0 24 24"
+											className="w-5 h-5"
+										>
+											<path
+												d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
+												fill="currentColor"
+											/>
+										</svg>
+										Login com Google
+									</button>
+								</div>
+								<div className="relative text-center text-sm">
+									<div className="absolute inset-0 flex items-center">
+										<div className="w-full border-t border-gray-300"></div>
+									</div>
+									<div className="relative">
+										<span className="px-2 bg-white text-gray-500">
+											Ou continue com
+										</span>
+									</div>
+								</div>
+
+								{error && (
+									<div className="p-3 bg-red-50 text-red-700 border border-red-200 rounded text-sm">
+										{error}
+									</div>
+								)}
+
+								<div className="grid gap-6">
+									<div className="grid gap-2">
+										<label
+											htmlFor="email"
+											className="block font-medium text-sm"
+										>
+											Email
+										</label>
+										<input
+											id="email"
+											type="email"
+											value={email}
+											onChange={(e) => setEmail(e.target.value)}
+											className="w-full p-2 border rounded"
+											placeholder="m@exemplo.com"
+											required
+										/>
+									</div>
+									<div className="grid gap-2">
+										<div className="flex items-center">
+											<label
+												htmlFor="password"
+												className="block font-medium text-sm"
+											>
+												Senha
+											</label>
+											<Link
+												to="/forgot-password"
+												className="ml-auto text-sm text-blue-600 hover:underline"
+											>
+												Esqueceu sua senha?
+											</Link>
+										</div>
+										<input
+											id="password"
+											type="password"
+											value={password}
+											onChange={(e) => setPassword(e.target.value)}
+											className="w-full p-2 border rounded"
+											required
+										/>
+									</div>
+									<button
+										type="submit"
+										className="w-full p-2 bg-blue-600 text-white rounded font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+										disabled={loading}
+									>
+										{loading ? "Entrando..." : "Entrar"}
+									</button>
+								</div>
+								<div className="text-center text-sm">
+									Não tem uma conta?{" "}
+									<Link
+										to="/register"
+										className="text-blue-600 hover:underline"
+									>
+										Cadastre-se
+									</Link>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+				<div className="text-center text-xs text-gray-500">
+					Ao clicar em continuar, você concorda com nossos{" "}
+					<a href="#" className="underline hover:text-blue-600">
+						Termos de Serviço
+					</a>{" "}
+					e{" "}
+					<a href="#" className="underline hover:text-blue-600">
+						Política de Privacidade
+					</a>
+					.
+				</div>
+			</div>
+		</div>
+	);
+}
+
+export default LoginPage;

@@ -1,9 +1,14 @@
-import axios, { AxiosResponse } from "axios";
+import axios, { AxiosError, AxiosResponse } from "axios";
 import { Client } from "../types";
 import { mockClients } from "../mocks/clients";
 import { mockInvoices } from "../mocks/invoices";
 import { mockSubscriptions } from "../mocks/subscriptions";
 import { mockPaymentMethods } from "../mocks/paymentMethods";
+
+// Constantes para armazenamento de tokens
+export const TOKEN_KEY = "@payflow:token";
+export const REFRESH_TOKEN_KEY = "@payflow:refresh_token";
+export const USER_KEY = "@payflow:user";
 
 const baseURL = import.meta.env.VITE_API_URL || "http://localhost:3333";
 
@@ -37,6 +42,76 @@ const createMockError = (message: string, status: number = 404): Error => {
 		data: { message },
 	};
 	return error;
+};
+
+// Funções de gerenciamento de tokens
+const getToken = (): string | null => localStorage.getItem(TOKEN_KEY);
+const getRefreshToken = (): string | null =>
+	localStorage.getItem(REFRESH_TOKEN_KEY);
+
+const setToken = (token: string): void => {
+	localStorage.setItem(TOKEN_KEY, token);
+};
+
+const setRefreshToken = (token: string): void => {
+	localStorage.setItem(REFRESH_TOKEN_KEY, token);
+};
+
+const clearTokens = (): void => {
+	localStorage.removeItem(TOKEN_KEY);
+	localStorage.removeItem(REFRESH_TOKEN_KEY);
+	localStorage.removeItem(USER_KEY);
+};
+
+// Função para renovar o token usando o refresh token
+const refreshAuthToken = async (): Promise<string> => {
+	const refreshToken = getRefreshToken();
+
+	if (!refreshToken) {
+		throw new Error("No refresh token available");
+	}
+
+	try {
+		const response = await axios.post(`${baseURL}/auth/refresh-token`, {
+			refresh_token: refreshToken,
+		});
+
+		const { access_token, refresh_token } = response.data;
+
+		setToken(access_token);
+		if (refresh_token) {
+			setRefreshToken(refresh_token);
+		}
+
+		return access_token;
+	} catch (error) {
+		clearTokens();
+		throw error;
+	}
+};
+
+// Flag para controlar se já está tentando renovar o token
+let isRefreshing = false;
+// Armazena requisições que falharam durante refresh do token
+let failedQueue: Array<{
+	resolve: (token: string) => void;
+	reject: (error: Error) => void;
+}> = [];
+
+// Processa a fila de requisições após renovação do token
+const processQueue = (
+	error: Error | null,
+	token: string | null = null
+): void => {
+	failedQueue.forEach((promise) => {
+		if (error) {
+			promise.reject(error);
+		} else if (token) {
+			promise.resolve(token);
+		}
+	});
+
+	failedQueue = [];
 };
 
 if (useMockAPI) {
@@ -229,7 +304,7 @@ if (useMockAPI) {
 	// Interceptor para adicionar token de autenticação
 	api.interceptors.request.use(
 		(config) => {
-			const token = localStorage.getItem("@payflow:token");
+			const token = getToken();
 			if (token) {
 				config.headers.Authorization = `Bearer ${token}`;
 			}
@@ -240,19 +315,94 @@ if (useMockAPI) {
 		}
 	);
 
-	// Interceptor para tratamento de erros
+	// Interceptor para tratamento de erros e refresh token
 	api.interceptors.response.use(
 		(response) => response,
-		(error) => {
-			if (error.response?.status === 401) {
-				// Tratar erro de autenticação
-				localStorage.removeItem("@payflow:token");
-				// Redirecionar para login
-				window.location.href = "/login";
+		async (error: AxiosError) => {
+			// Verifica se é erro de autenticação e se temos refresh token
+			if (
+				error.response?.status === 401 &&
+				getRefreshToken() &&
+				// Evitar loop infinito no endpoint de refresh
+				!error.config?.url?.includes("/auth/refresh-token")
+			) {
+				// Se não estiver já tentando renovar o token
+				if (!isRefreshing) {
+					isRefreshing = true;
+
+					try {
+						// Tenta renovar o token
+						const newToken = await refreshAuthToken();
+
+						// Se conseguiu renovar, processa a fila com o novo token
+						processQueue(null, newToken);
+
+						// Recria a requisição original com o novo token
+						const originalRequest = error.config;
+						if (originalRequest && originalRequest.headers) {
+							originalRequest.headers.Authorization = `Bearer ${newToken}`;
+							return api(originalRequest);
+						}
+					} catch (refreshError) {
+						// Se não conseguiu renovar, processa a fila com erro
+						processQueue(refreshError as Error);
+
+						// Limpa tokens e redireciona para login
+						clearTokens();
+						redirectToLogin();
+
+						return Promise.reject(refreshError);
+					} finally {
+						isRefreshing = false;
+					}
+				} else {
+					// Se já está renovando, adiciona à fila para ser processada depois
+					return new Promise((resolve, reject) => {
+						failedQueue.push({
+							resolve: (token: string) => {
+								if (error.config && error.config.headers) {
+									error.config.headers.Authorization = `Bearer ${token}`;
+									resolve(api(error.config));
+								}
+							},
+							reject: (err: Error) => {
+								reject(err);
+							},
+						});
+					});
+				}
 			}
+
+			// Se for erro 403 (Forbidden), apenas rejeita
+			if (error.response?.status === 403) {
+				console.error(
+					"Acesso negado: O usuário não tem permissão para este recurso"
+				);
+			}
+
+			// Se for erro 401 e não temos refresh token, limpa auth e redireciona
+			if (error.response?.status === 401 && !getRefreshToken()) {
+				clearTokens();
+				redirectToLogin();
+			}
+
 			return Promise.reject(error);
 		}
 	);
 }
 
+// Função para redirecionar para a página de login
+function redirectToLogin() {
+	// Se não estiver na página de login, redireciona
+	if (!window.location.href.includes("/login")) {
+		// Salva o caminho atual para voltar depois do login
+		sessionStorage.setItem(
+			"@payflow:redirect_after_login",
+			window.location.pathname
+		);
+		window.location.href = "/login";
+	}
+}
+
+export { getToken, setToken, getRefreshToken, setRefreshToken, clearTokens };
 export default api;
