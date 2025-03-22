@@ -50,12 +50,12 @@ export class SupabaseAuthService implements IAuthService {
         return { access_token: session.access_token };
     }
 
-    async validateUser(access_token: string): Promise<boolean> {
+    async validateToken(access_token: string): Promise<{ user: any, isAuthenticated: boolean }> {
         const { data, error } = await this.supabase.auth.getUser(access_token);
         if (error) {
             throw new UnauthorizedException('Invalid token');
         }
-        return !!data.user;
+        return { user: data.user.id, isAuthenticated: true };
     }
 
     async validateUserEmail(email: string, token?: string): Promise<any> {

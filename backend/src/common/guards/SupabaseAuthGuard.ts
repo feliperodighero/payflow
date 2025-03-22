@@ -27,7 +27,7 @@ export class SupabaseAuthGuard implements CanActivate {
         }
 
         try {
-            const user = await this.supabaseAuthService.validateUser(token);
+            const user = await this.supabaseAuthService.validateToken(token);
             if (!user) {
                 throw new UnauthorizedException('Invalid Supabase token');
             }

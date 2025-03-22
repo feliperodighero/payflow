@@ -86,16 +86,16 @@ export class LocalAuthService implements IAuthService {
         return { access_token };
     }
 
-    async validateUser(access_token: string): Promise<boolean> {
+    async validateToken(access_token: string): Promise<{ user: any, isAuthenticated: boolean }> {
         try {
             const decoded = this.jwtService.verify(access_token);
-            const userId = decoded.sub;
-            const token = await this.redisClient.get(`auth:token:${userId}`);
-            return token !== null;
+            const token = await this.redisClient.get(`auth:token:${decoded.sub}`);
+            return { user: decoded.sub, isAuthenticated: token === access_token };
         } catch (error) {
-            return false;
-        }
+            throw new UnauthorizedException('Invalid token');
+        };
     }
+
 
     async validateUserEmail(email: string, token: string): Promise<any> {
         const user = await this.userRepository.findOne({ where: { email } });

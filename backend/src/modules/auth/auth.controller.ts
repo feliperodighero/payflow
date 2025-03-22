@@ -6,6 +6,9 @@ import { Public } from '../../common/decorators/public.decorator'; // Decorador 
 import { UsersService } from '../users/users.service';
 import Redis from 'ioredis';
 import * as bcrypt from 'bcrypt';
+import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
+
+const AuthGuard = process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
 
 @Controller('auth')
 export class AuthController {
@@ -32,17 +35,28 @@ export class AuthController {
     async logout(@Request() req) {
         const access_token = req.headers['authorization'].split(' ')[1];
         if (!access_token) {
-            throw new UnauthorizedException('Token não encontrado');
+            throw new UnauthorizedException('Token not found');
         }
 
         await this.authService.logout(access_token);
-        return { message: 'Logout bem-sucedido' };
+        return { message: 'Logout done' };
     }
 
     @Public()
     @Get('validate')
     async validateEmail(@Query('email') email: string, @Query('token') token: string) {
         await this.authService.validateUserEmail(email, token);
-        return { message: 'E-mail validado com sucesso' };
+        return { message: 'E-mail successfully validated!' };
+    }
+
+    @UseGuards(AuthGuard)
+    @Get('verify')
+    async validateUser(@Request() req) {
+        const access_token = req.headers['authorization'].split(' ')[1];
+        if (!access_token) {
+            throw new UnauthorizedException('Token not found in headers');
+        }
+        const { user, isAuthenticated } = await this.authService.validateToken(access_token);
+        return { user, isAuthenticated };
     }
 }

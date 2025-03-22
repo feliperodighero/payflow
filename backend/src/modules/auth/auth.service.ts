@@ -30,9 +30,9 @@ export class AuthService {
         return access_token;
     }
 
-    async validateToken(access_token: string): Promise<boolean> {
-        const token = await this.authService.validateUser(access_token);
-        return token;
+    async validateToken(access_token: string): Promise<{ user: any, isAuthenticated: boolean }> {
+        const { user, isAuthenticated } = await this.authService.validateToken(access_token);
+        return { user, isAuthenticated };
     }
 
     async validateUserEmail(email: string, token?: string): Promise<boolean> {
