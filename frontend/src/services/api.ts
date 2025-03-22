@@ -415,8 +415,11 @@ if (useMockAPI) {
 
 // Função para redirecionar para a página de login
 function redirectToLogin() {
-	// Se não estiver na página de login, redireciona
-	if (!window.location.href.includes("/login")) {
+	// Se não estiver na página de login ou registro, redireciona
+	if (
+		!window.location.href.includes("/login") &&
+		!window.location.href.includes("/register")
+	) {
 		// Salva o caminho atual para voltar depois do login
 		sessionStorage.setItem(
 			"@payflow:redirect_after_login",

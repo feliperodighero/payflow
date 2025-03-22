@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { Subscription } from "../types";
 import { mockSubscriptions } from "../mocks/subscriptions";
+import useAuth from "../hooks/useAuth";
 
 // Flag para usar dados mockados ou API
 const USE_MOCK = true;
@@ -9,11 +10,14 @@ export function useSubscriptions() {
 	const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const { isAuthenticated } = useAuth();
 
-	// Carregar assinaturas ao inicializar
+	// Carregar assinaturas ao inicializar (apenas se estiver autenticado)
 	useEffect(() => {
-		fetchSubscriptions();
-	}, []);
+		if (isAuthenticated) {
+			fetchSubscriptions();
+		}
+	}, [isAuthenticated]);
 
 	const fetchSubscriptions = useCallback(async () => {
 		try {

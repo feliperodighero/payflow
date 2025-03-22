@@ -8,6 +8,7 @@ import { Customer } from "../types";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "../services/queryClient";
 import { customerService } from "../services/customerService";
+import useAuth from "../hooks/useAuth";
 
 interface CustomerContextData {
 	customers: Customer[];
@@ -34,11 +35,14 @@ interface CustomerProviderProps {
 }
 
 export function CustomerProvider({ children }: CustomerProviderProps) {
+	const { isAuthenticated } = useAuth();
+
 	// Query para listar clientes
 	const customersQuery = useQuery({
 		queryKey: ["customers"],
 		queryFn: () => customerService.getAll(),
 		staleTime: 5 * 60 * 1000, // 5 minutos
+		enabled: isAuthenticated, // Só busca se o usuário estiver autenticado
 	});
 
 	// Função para obter um cliente específico

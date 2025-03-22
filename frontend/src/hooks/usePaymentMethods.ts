@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { PaymentMethod } from "../types";
 import { mockPaymentMethods } from "../mocks/paymentMethods";
+import useAuth from "../hooks/useAuth";
 
 // Flag para usar dados mockados ou API
 const USE_MOCK = true;
@@ -9,11 +10,14 @@ export function usePaymentMethods() {
 	const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const { isAuthenticated } = useAuth();
 
-	// Carregar métodos de pagamento ao inicializar
+	// Carregar métodos de pagamento ao inicializar (apenas se estiver autenticado)
 	useEffect(() => {
-		fetchPaymentMethods();
-	}, []);
+		if (isAuthenticated) {
+			fetchPaymentMethods();
+		}
+	}, [isAuthenticated]);
 
 	const fetchPaymentMethods = useCallback(async () => {
 		try {

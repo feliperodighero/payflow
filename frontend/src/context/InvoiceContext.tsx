@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import { Invoice } from "../types";
 import invoiceService from "../services/invoiceService";
+import useAuth from "../hooks/useAuth";
 
 interface InvoiceContextData {
 	invoices: Invoice[];
@@ -33,8 +34,9 @@ export const InvoiceProvider: React.FC<{ children: ReactNode }> = ({
 	children,
 }) => {
 	const [invoices, setInvoices] = useState<Invoice[]>([]);
-	const [loading, setLoading] = useState<boolean>(true);
+	const [loading, setLoading] = useState<boolean>(false);
 	const [error, setError] = useState<string | null>(null);
+	const { isAuthenticated } = useAuth();
 
 	const fetchInvoices = useCallback(async () => {
 		try {
@@ -168,8 +170,11 @@ export const InvoiceProvider: React.FC<{ children: ReactNode }> = ({
 	}, []);
 
 	useEffect(() => {
-		fetchInvoices();
-	}, [fetchInvoices]);
+		// Só busca faturas se o usuário estiver autenticado
+		if (isAuthenticated) {
+			fetchInvoices();
+		}
+	}, [fetchInvoices, isAuthenticated]);
 
 	return (
 		<InvoiceContext.Provider

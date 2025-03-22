@@ -14,6 +14,7 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AuthTestPage from "./pages/AuthTest";
 import ProtectedPage from "./pages/ProtectedPage";
 import TokenTestPage from "./pages/TokenTestPage";
+import EmailVerificationPage from "./pages/EmailVerificationPage";
 
 // Layouts
 import { Sidebar } from "./components/layout/Sidebar";
@@ -84,6 +85,7 @@ function App() {
 						<Route path="/register" element={<RegisterPage />} />
 						<Route path="/forgot-password" element={<ForgotPasswordPage />} />
 						<Route path="/reset-password" element={<ResetPasswordPage />} />
+						<Route path="/verify-email" element={<EmailVerificationPage />} />
 
 						{/* Rotas que exigem autenticação */}
 						<Route

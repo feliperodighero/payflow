@@ -154,6 +154,24 @@ class AuthService {
 	}
 
 	/**
+	 * Solicita reenvio do email de verificação
+	 */
+	async resendVerificationEmail(email: string): Promise<ApiResponse> {
+		// TODO: quando o endpoint estiver disponível no backend, implementar a chamada real
+		// const response = await api.post<ApiResponse>("/auth/resend-verification", { email });
+
+		// Por enquanto, retornar uma resposta simulada após um delay
+		await new Promise((resolve) => setTimeout(resolve, 1000));
+
+		console.log(`Simulando reenvio de email para: ${email}`);
+
+		return {
+			message:
+				"Email de verificação reenviado com sucesso. Por favor, verifique sua caixa de entrada.",
+		};
+	}
+
+	/**
 	 * Solicita recuperação de senha
 	 */
 	async forgotPassword(email: string): Promise<ApiResponse> {

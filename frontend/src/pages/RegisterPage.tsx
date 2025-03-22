@@ -1,6 +1,7 @@
-import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
+import authService from "../services/authService";
 
 export function RegisterPage() {
 	const [email, setEmail] = useState("");
@@ -10,9 +11,17 @@ export function RegisterPage() {
 	const [lastName, setLastName] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const [success, setSuccess] = useState<boolean>(false);
+	const [registeredEmail, setRegisteredEmail] = useState<string>("");
+	const [resendingEmail, setResendingEmail] = useState<boolean>(false);
+	const [initialized, setInitialized] = useState<boolean>(false);
 
 	const { signup, loading } = useAuth();
-	const navigate = useNavigate();
+
+	useEffect(() => {
+		if (!initialized) {
+			setInitialized(true);
+		}
+	}, []);
 
 	const handleRegister = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -39,18 +48,11 @@ export function RegisterPage() {
 			});
 
 			setSuccess(true);
+			setRegisteredEmail(email);
 
 			// Limpar formulário
-			setEmail("");
 			setPassword("");
 			setConfirmPassword("");
-			setFirstName("");
-			setLastName("");
-
-			// Redirecionar para login após 2 segundos
-			setTimeout(() => {
-				navigate("/login");
-			}, 2000);
 		} catch (error: unknown) {
 			console.error("Erro no registro:", error);
 			setError(
@@ -59,11 +61,105 @@ export function RegisterPage() {
 		}
 	};
 
+	const handleResendVerification = async () => {
+		if (!registeredEmail) return;
+
+		setResendingEmail(true);
+		try {
+			const response = await authService.resendVerificationEmail(
+				registeredEmail
+			);
+			setError(null);
+			setSuccess(true);
+			// Atualizar a mensagem de sucesso para mostrar que o email foi reenviado
+			setTimeout(() => {
+				setError(response.message);
+			}, 100);
+		} catch (error: unknown) {
+			console.error("Erro ao reenviar verificação:", error);
+			setError(
+				(error as Error)?.message ||
+					"Não foi possível reenviar o email de verificação. Tente novamente mais tarde."
+			);
+		} finally {
+			setResendingEmail(false);
+		}
+	};
+
+	// Se o registro foi bem-sucedido, mostrar a mensagem de verificação
+	if (success) {
+		return (
+			<div className="flex items-center justify-center min-h-screen bg-gray-100">
+				<div className="flex flex-col gap-6 w-full max-w-md">
+					<div className="bg-white shadow-md rounded-lg overflow-hidden">
+						<div className="text-center px-6 py-4 border-b">
+							<h1 className="text-xl font-bold">Conta Criada com Sucesso!</h1>
+							<p className="text-sm text-gray-500 mt-1">
+								Verifique seu email para ativar sua conta
+							</p>
+						</div>
+						<div className="p-6">
+							{error && (
+								<div className="mb-4 p-3 bg-red-50 text-red-700 border border-red-200 rounded text-sm">
+									{error}
+								</div>
+							)}
+
+							<div className="mb-6 p-4 bg-blue-50 text-blue-700 border border-blue-200 rounded">
+								<h3 className="font-bold mb-2">
+									Verifique sua caixa de entrada
+								</h3>
+								<p>
+									Enviamos um email de confirmação para:
+									<span className="block font-bold mt-1">
+										{registeredEmail}
+									</span>
+								</p>
+								<p className="mt-2 text-sm">
+									Você precisa verificar seu email antes de fazer login.
+									Verifique sua caixa de entrada e clique no link para ativar
+									sua conta.
+								</p>
+							</div>
+
+							<div className="grid gap-4">
+								<p className="text-center text-sm text-gray-600">
+									Não recebeu o email?
+								</p>
+								<button
+									onClick={handleResendVerification}
+									disabled={resendingEmail}
+									className="w-full p-2 border border-blue-300 text-blue-600 rounded font-medium hover:bg-blue-50 transition-colors"
+								>
+									{resendingEmail
+										? "Reenviando..."
+										: "Reenviar email de verificação"}
+								</button>
+
+								<Link
+									to="/login"
+									className="w-full p-2 bg-green-600 text-white rounded font-medium hover:bg-green-700 text-center transition-colors"
+								>
+									Ir para o Login
+								</Link>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
 	return (
 		<div className="flex items-center justify-center min-h-screen bg-gray-100">
 			<div className="flex flex-col gap-6 w-full max-w-md">
 				<div className="bg-white shadow-md rounded-lg overflow-hidden">
 					<div className="text-center px-6 py-4 border-b">
+						<img
+							src="/logo-payflow.svg"
+							alt="Logo"
+							className=" mx-auto mt-2 mb-4"
+						/>
 						<h1 className="text-xl font-bold">Criar Nova Conta</h1>
 						<p className="text-sm text-gray-500 mt-1">
 							Preencha o formulário para se registrar
@@ -73,12 +169,6 @@ export function RegisterPage() {
 						{error && (
 							<div className="mb-4 p-3 bg-red-50 text-red-700 border border-red-200 rounded text-sm">
 								{error}
-							</div>
-						)}
-
-						{success && (
-							<div className="mb-4 p-3 bg-green-50 text-green-700 border border-green-200 rounded text-sm">
-								Registro realizado com sucesso! Redirecionando para o login...
 							</div>
 						)}
 
@@ -178,7 +268,7 @@ export function RegisterPage() {
 
 								<button
 									type="submit"
-									className="w-full p-2 bg-green-600 text-white rounded font-medium hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
+									className="w-full p-2 bg-blue-600 text-white rounded font-medium hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
 									disabled={loading || success}
 								>
 									{loading ? "Criando conta..." : "Criar conta"}
