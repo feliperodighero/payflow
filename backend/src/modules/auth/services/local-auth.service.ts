@@ -1,5 +1,6 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { IAuthService } from '../interfaces/auth.service.interface';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { User } from 'src/database/entities/user.entity';
 import { Repository } from 'typeorm';
 import { HttpException, Inject, NotFoundException, UnauthorizedException } from '@nestjs/common';
@@ -8,6 +9,7 @@ import { v4 as uuidv4 } from 'uuid';
 import Redis from 'ioredis';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from 'src/modules/users/users.service';
+import { AuthEmailConfirmationEvent } from 'src/events/auth.events';
 
 export class LocalAuthService implements IAuthService {
     private redisClient: Redis;
@@ -17,6 +19,7 @@ export class LocalAuthService implements IAuthService {
         private readonly userRepository: Repository<User>,
         private readonly usersService: UsersService,
         private readonly jwtService: JwtService,
+        private readonly eventEmitter: EventEmitter2
     ) {
         this.redisClient = new Redis({
             host: process.env.REDIS_HOST || '127.0.0.1',
@@ -50,7 +53,7 @@ export class LocalAuthService implements IAuthService {
         await this.redisClient.set(`confirmation:${user.email}`, tokenHash, 'EX', 60 * 60 * 24);
 
         // Emitir evento de envio de e-mail
-        // this.eventEmitter.emit('user.emailConfirmation', { email: user.email, token });
+        this.eventEmitter.emit('auth.emailConfirmation', new AuthEmailConfirmationEvent(user.email, token));
 
         console.log('User created:', user);
 

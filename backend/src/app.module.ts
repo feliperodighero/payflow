@@ -1,7 +1,9 @@
 // Modules
 import { Module } from '@nestjs/common';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
+import { EmailModule } from './modules/emails/emails.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { PaymentsModule } from './modules/payments/payments.module';
@@ -31,6 +33,7 @@ import { SeedService } from './database/seed/seed.service';
 @Module({
   imports: [
     ConfigModule.forRoot(),
+    EventEmitterModule.forRoot(),
     TypeOrmModule.forRootAsync({
       useFactory: () => {
         const isSupabase = process.env.USE_SUPABASE === 'true';
@@ -49,6 +52,7 @@ import { SeedService } from './database/seed/seed.service';
     }),
     ScheduleModule.forRoot(),
     AuthModule,
+    EmailModule,
     OrganizationsModule,
     CustomersModule,
     PaymentsModule,

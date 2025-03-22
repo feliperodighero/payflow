@@ -4,6 +4,8 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module';
+import { ListenersModule } from 'src/listeners/listeners.module';
+import { EventsModule } from 'src/events/events.module';
 
 import { User } from '../../database/entities/user.entity';
 
@@ -16,6 +18,7 @@ import { AuthProvider } from './auth.provider';
 import { SupabaseAuthService } from './services/supabase-auth.service';
 import { UsersService } from '../users/users.service';
 import { LocalAuthService } from './services/local-auth.service';
+import { EmailService } from 'src/modules/emails/emails.service';
 
 @Module({
     imports: [
@@ -29,9 +32,11 @@ import { LocalAuthService } from './services/local-auth.service';
             }),
         }),
         UsersModule,
+        ListenersModule,
+        EventsModule,
         ConfigModule.forRoot(),
     ],
-    providers: [AuthProvider, AuthService, UsersService, SupabaseAuthService, ConfigService, JwtStrategy, LocalAuthService],
+    providers: [AuthProvider, AuthService, EmailService, UsersService, SupabaseAuthService, ConfigService, JwtStrategy, LocalAuthService],
     controllers: [AuthController],
     exports: [AuthProvider, AuthService, SupabaseAuthService, LocalAuthService],
 })
