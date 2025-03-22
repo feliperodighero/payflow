@@ -14,7 +14,7 @@ export class EmailService {
   async sendEmail(to: string, subject: string, template: string): Promise<void> {
     try {
       await this.resendClient.emails.send({
-        from: 'onboarding@resend.dev',
+        from: this.configService.get<string>('TRANSACTIONAL_EMAIL') || '',
         to: to,
         subject: subject,
         html: template,
