@@ -46,11 +46,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 			setLoading(true);
 
 			try {
-				// Verifica se há um token válido
+				// Verifica se há um token válido e já atualiza os dados do usuário no localStorage
 				const isValid = await authService.checkSession();
 
 				if (isValid) {
-					// Se há token válido, carrega os dados do usuário
+					// Como checkSession já atualiza o localStorage, apenas obtém os dados atualizados
 					const storedUser = authService.getUser();
 					if (storedUser) {
 						setUser(storedUser);

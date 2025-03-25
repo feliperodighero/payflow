@@ -4,29 +4,17 @@ import { useCustomers } from "../../hooks/useCustomers";
 import { Input } from "../../components/ui/input";
 import { MoreVertical, Plus } from "lucide-react";
 import { Button } from "../../components/ui/button";
-import { CustomerSidebar } from "../../components/customers/CustomerSidebar";
-import { Customer } from "../../types";
 
 export function CustomersPage() {
 	const navigate = useNavigate();
 	const { customers, loading, error } = useCustomers();
 	const [searchName, setSearchName] = useState("");
 	const [searchEmail, setSearchEmail] = useState("");
-	const [searchId, setSearchId] = useState("");
-	const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
-		null
-	);
+	const [searchCPF, setSearchCPF] = useState("");
+	const [searchDate, setSearchDate] = useState("");
 
 	const handleCreateCustomer = () => {
 		navigate("/customers/new");
-	};
-
-	const handleSelectCustomer = (customer: Customer) => {
-		setSelectedCustomer(customer);
-	};
-
-	const handleCloseSidebar = () => {
-		setSelectedCustomer(null);
 	};
 
 	if (loading) {
@@ -46,8 +34,8 @@ export function CustomersPage() {
 		const emailMatch = customer.email
 			.toLowerCase()
 			.includes(searchEmail.toLowerCase());
-		const idMatch = customer.id.includes(searchId);
-		return nameMatch && emailMatch && idMatch;
+		const cpfMatch = customer.document?.includes(searchCPF) ?? false;
+		return nameMatch && emailMatch && cpfMatch;
 	});
 
 	return (
@@ -92,11 +80,11 @@ export function CustomersPage() {
 						/>
 					</div>
 					<div>
-						<label className="block text-sm mb-1">Id</label>
+						<label className="block text-sm mb-1">CPF</label>
 						<Input
 							placeholder="Buscar..."
-							value={searchId}
-							onChange={(e) => setSearchId(e.target.value)}
+							value={searchCPF}
+							onChange={(e) => setSearchCPF(e.target.value)}
 							className="w-full"
 						/>
 					</div>
@@ -106,60 +94,46 @@ export function CustomersPage() {
 					</div>
 				</div>
 
-				<div className="border rounded-md">
-					<div className="grid grid-cols-4 gap-4 p-4 border-b bg-gray-50 font-medium text-sm">
-						<div className="flex items-center">
-							<input type="checkbox" className="mr-3 h-4 w-4" />
-							<span>Nome</span>
-						</div>
-						<div>Email</div>
-						<div>Id</div>
-						<div className="flex items-center justify-between">
-							<span>Criado em</span>
-						</div>
-					</div>
-
+				<div className="mt-4">
 					{filteredCustomers.map((customer) => (
 						<div
 							key={customer.id}
-							className="grid grid-cols-4 gap-4 p-4 border-b hover:bg-gray-50 text-sm"
-							onClick={() => handleSelectCustomer(customer)}
+							className="flex items-center py-2 px-4 hover:bg-gray-50 rounded-lg group"
+							onClick={() => navigate(`/customers/${customer.id}`)}
 							style={{ cursor: "pointer" }}
 						>
-							<div className="flex items-center">
+							<div className="w-6">
 								<input
 									type="checkbox"
-									className="mr-3 h-4 w-4"
+									className="h-4 w-4"
 									onClick={(e) => e.stopPropagation()}
 								/>
-								<span
-									className={
-										customer.name.includes("Calegari") ? "text-blue-500" : ""
-									}
-								>
-									{customer.name}
-								</span>
 							</div>
-							<div>{customer.email}</div>
-							<div>{customer.id.substring(0, 18)}</div>
-							<div className="flex items-center justify-between">
-								<span>
-									{new Date(customer.createdAt).toLocaleDateString("pt-BR", {
-										day: "2-digit",
-										month: "short",
-										year: "numeric",
-									})}
-								</span>
-								<button
-									className="text-gray-400 hover:text-gray-600"
-									onClick={(e) => {
-										e.stopPropagation();
-										handleSelectCustomer(customer);
-									}}
-								>
-									<MoreVertical className="h-5 w-5" />
-								</button>
+							<div className="flex-1 ml-4">
+								<div className="text-sm">{customer.name || "---"}</div>
 							</div>
+							<div className="flex-1">
+								<div className="text-sm text-gray-600">{customer.email}</div>
+							</div>
+							<div className="flex-1">
+								<div className="text-sm text-gray-600">
+									{customer.document || "---"}
+								</div>
+							</div>
+							<div className="flex-1">
+								<div className="text-sm text-gray-600">
+									{new Date(customer.createdAt).toLocaleDateString("pt-BR")}
+								</div>
+							</div>
+							<button
+								className="opacity-0 group-hover:opacity-100 transition-opacity"
+								onClick={(e) => {
+									e.stopPropagation();
+									navigate(`/customers/${customer.id}`);
+								}}
+							>
+								<MoreVertical className="h-5 w-5 text-gray-400" />
+							</button>
 						</div>
 					))}
 
@@ -170,13 +144,8 @@ export function CustomersPage() {
 					)}
 				</div>
 			</div>
-
-			{selectedCustomer && (
-				<CustomerSidebar
-					customer={selectedCustomer}
-					onClose={handleCloseSidebar}
-				/>
-			)}
 		</div>
 	);
 }
+
+export default CustomersPage;

@@ -16,7 +16,7 @@ export function LoginPage() {
 	// Captura o estado "from" para redirecionar o usuário após o login
 	const from =
 		(location.state as { from?: { pathname: string } })?.from?.pathname ||
-		"/dashboard";
+		"/clients";
 
 	const handleLogin = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -27,7 +27,7 @@ export function LoginPage() {
 			await login({ email, password });
 
 			// Redireciona para o dashboard
-			navigate(from, { replace: true });
+			navigate("/clients", { replace: true });
 		} catch (error: unknown) {
 			console.error("Erro de login:", error);
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useClients } from "../../hooks/useClients";
-import { Client } from "../../types";
+import { useCustomers } from "../../hooks/useCustomers";
+import { Customer } from "../../types";
 import { Button } from "../../components/ui/button";
 import {
 	Card,
@@ -37,6 +37,7 @@ const formSchema = z.object({
 	email: z.string().email({ message: "Email inválido" }),
 	phone: z.string().min(8, { message: "Telefone inválido" }),
 	document: z.string().min(1, { message: "Documento é obrigatório" }),
+	docType: z.string().min(1, { message: "Tipo de documento é obrigatório" }),
 	country: z.string().min(1, { message: "País é obrigatório" }),
 });
 
@@ -45,9 +46,9 @@ type FormValues = z.infer<typeof formSchema>;
 export function ClientDetailPage() {
 	const { id } = useParams<{ id: string }>();
 	const navigate = useNavigate();
-	const { getClient, updateClient, deleteClient } = useClients();
+	const { getCustomer, updateCustomer, deleteCustomer } = useCustomers();
 
-	const [client, setClient] = useState<Client | null>(null);
+	const [customer, setCustomer] = useState<Customer | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [isEditing, setIsEditing] = useState(false);
@@ -60,22 +61,24 @@ export function ClientDetailPage() {
 			email: "",
 			phone: "",
 			document: "",
+			docType: "",
 			country: "",
 		},
 	});
 
 	useEffect(() => {
-		async function loadClient() {
+		async function loadCustomer() {
 			try {
 				if (id) {
 					setLoading(true);
-					const data = await getClient(id);
-					setClient(data);
+					const data = await getCustomer(id);
+					setCustomer(data);
 					form.reset({
 						name: data.name,
 						email: data.email,
 						phone: data.phone,
 						document: data.document || "",
+						docType: data.docType || "",
 						country: data.country || "",
 					});
 					setError(null);
@@ -88,8 +91,8 @@ export function ClientDetailPage() {
 			}
 		}
 
-		loadClient();
-	}, [id, getClient, form]);
+		loadCustomer();
+	}, [id, getCustomer, form]);
 
 	const handleEdit = () => {
 		setIsEditing(true);
@@ -101,8 +104,8 @@ export function ClientDetailPage() {
 				id &&
 				window.confirm("Tem certeza que deseja excluir este cliente?")
 			) {
-				await deleteClient(id);
-				navigate("/clients");
+				await deleteCustomer(id);
+				navigate("/customers");
 			}
 		} catch (error) {
 			console.error("Erro ao excluir cliente:", error);
@@ -112,8 +115,8 @@ export function ClientDetailPage() {
 	const onSubmit = async (data: FormValues) => {
 		try {
 			if (id) {
-				await updateClient(id, data);
-				setClient({ ...client, ...data } as Client);
+				await updateCustomer(id, data);
+				setCustomer({ ...customer, ...data } as Customer);
 				setIsEditing(false);
 			}
 		} catch (error) {
@@ -123,13 +126,14 @@ export function ClientDetailPage() {
 
 	const handleCancel = () => {
 		setIsEditing(false);
-		if (client) {
+		if (customer) {
 			form.reset({
-				name: client.name,
-				email: client.email,
-				phone: client.phone,
-				document: client.document || "",
-				country: client.country || "",
+				name: customer.name,
+				email: customer.email,
+				phone: customer.phone,
+				document: customer.document || "",
+				docType: customer.docType || "",
+				country: customer.country || "",
 			});
 		}
 	};
@@ -138,7 +142,7 @@ export function ClientDetailPage() {
 		return <div className="p-8">Carregando...</div>;
 	}
 
-	if (error || !client) {
+	if (error || !customer) {
 		return (
 			<div className="p-8 text-red-500">
 				Erro: {error || "Cliente não encontrado"}
@@ -154,7 +158,7 @@ export function ClientDetailPage() {
 						<Button
 							variant="outline"
 							size="icon"
-							onClick={() => navigate("/clients")}
+							onClick={() => navigate("/customers")}
 						>
 							<ArrowLeft className="h-4 w-4" />
 						</Button>
@@ -163,8 +167,8 @@ export function ClientDetailPage() {
 						</h2>
 					</div>
 					<p className="text-muted-foreground">
-						{client.email} · Criado em{" "}
-						{new Date(client.createdAt).toLocaleDateString("pt-BR")}
+						{customer.email} · Criado em{" "}
+						{new Date(customer.createdAt).toLocaleDateString("pt-BR")}
 					</p>
 				</div>
 
@@ -252,6 +256,20 @@ export function ClientDetailPage() {
 
 									<FormField
 										control={form.control}
+										name="docType"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>Tipo de Documento</FormLabel>
+												<FormControl>
+													<Input placeholder="CPF/CNPJ" {...field} />
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
+									<FormField
+										control={form.control}
 										name="country"
 										render={({ field }) => (
 											<FormItem>
@@ -281,12 +299,11 @@ export function ClientDetailPage() {
 				</Card>
 			) : (
 				<Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-					<TabsList className="grid w-full grid-cols-5">
+					<TabsList className="grid w-full grid-cols-4">
 						<TabsTrigger value="details">Dados Básicos</TabsTrigger>
-						<TabsTrigger value="customers">Customers</TabsTrigger>
-						<TabsTrigger value="products">Products</TabsTrigger>
-						<TabsTrigger value="subscriptions">Subscriptions</TabsTrigger>
-						<TabsTrigger value="invoices">Invoices</TabsTrigger>
+						<TabsTrigger value="products">Produtos</TabsTrigger>
+						<TabsTrigger value="subscriptions">Assinaturas</TabsTrigger>
+						<TabsTrigger value="invoices">Faturas</TabsTrigger>
 					</TabsList>
 
 					<TabsContent value="details" className="mt-6">
@@ -299,26 +316,34 @@ export function ClientDetailPage() {
 									<h3 className="text-sm font-medium text-muted-foreground">
 										Nome
 									</h3>
-									<p className="text-base">{client.name}</p>
+									<p className="text-base">{customer.name}</p>
 								</div>
 								<div>
 									<h3 className="text-sm font-medium text-muted-foreground">
 										Email
 									</h3>
-									<p className="text-base">{client.email}</p>
+									<p className="text-base">{customer.email}</p>
 								</div>
 								<div>
 									<h3 className="text-sm font-medium text-muted-foreground">
 										Telefone
 									</h3>
-									<p className="text-base">{client.phone}</p>
+									<p className="text-base">{customer.phone}</p>
 								</div>
 								<div>
 									<h3 className="text-sm font-medium text-muted-foreground">
 										Documento
 									</h3>
 									<p className="text-base">
-										{client.document || "Não informado"}
+										{customer.document || "Não informado"}
+									</p>
+								</div>
+								<div>
+									<h3 className="text-sm font-medium text-muted-foreground">
+										Tipo de Documento
+									</h3>
+									<p className="text-base">
+										{customer.docType || "Não informado"}
 									</p>
 								</div>
 								<div>
@@ -326,42 +351,23 @@ export function ClientDetailPage() {
 										País
 									</h3>
 									<p className="text-base">
-										{client.country || "Não informado"}
+										{customer.country || "Não informado"}
 									</p>
-								</div>
-								<div>
-									<h3 className="text-sm font-medium text-muted-foreground">
-										Status
-									</h3>
-									<p className="text-base">{client.status || "Ativo"}</p>
 								</div>
 								<div>
 									<h3 className="text-sm font-medium text-muted-foreground">
 										ID
 									</h3>
-									<p className="text-base text-xs font-mono">{client.id}</p>
+									<p className="text-base text-xs font-mono">{customer.id}</p>
 								</div>
 								<div>
 									<h3 className="text-sm font-medium text-muted-foreground">
 										Data de Criação
 									</h3>
 									<p className="text-base">
-										{new Date(client.createdAt).toLocaleDateString("pt-BR")}
+										{new Date(customer.createdAt).toLocaleDateString("pt-BR")}
 									</p>
 								</div>
-							</CardContent>
-						</Card>
-					</TabsContent>
-
-					<TabsContent value="customers" className="mt-6">
-						<Card>
-							<CardHeader>
-								<CardTitle>Customers Vinculados</CardTitle>
-							</CardHeader>
-							<CardContent>
-								<p className="text-muted-foreground">
-									Nenhum customer vinculado a este cliente.
-								</p>
 							</CardContent>
 						</Card>
 					</TabsContent>
@@ -369,7 +375,7 @@ export function ClientDetailPage() {
 					<TabsContent value="products" className="mt-6">
 						<Card>
 							<CardHeader>
-								<CardTitle>Products Relacionados</CardTitle>
+								<CardTitle>Produtos Relacionados</CardTitle>
 							</CardHeader>
 							<CardContent>
 								<p className="text-muted-foreground">
@@ -382,7 +388,7 @@ export function ClientDetailPage() {
 					<TabsContent value="subscriptions" className="mt-6">
 						<Card>
 							<CardHeader>
-								<CardTitle>Subscriptions Ativas</CardTitle>
+								<CardTitle>Assinaturas Ativas</CardTitle>
 							</CardHeader>
 							<CardContent>
 								<p className="text-muted-foreground">
@@ -395,7 +401,7 @@ export function ClientDetailPage() {
 					<TabsContent value="invoices" className="mt-6">
 						<Card>
 							<CardHeader>
-								<CardTitle>Invoices Geradas</CardTitle>
+								<CardTitle>Faturas Geradas</CardTitle>
 							</CardHeader>
 							<CardContent>
 								<p className="text-muted-foreground">

@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { useClientContext } from "../../context/ClientContext";
+import { useCustomerContext } from "../../context/CustomerContext";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,6 +32,7 @@ const formSchema = z.object({
 	email: z.string().email({ message: "Email inválido" }),
 	phone: z.string().min(8, { message: "Telefone inválido" }),
 	document: z.string().min(1, { message: "Documento é obrigatório" }),
+	docType: z.string().default("CPF"),
 	country: z.string().min(1, { message: "País é obrigatório" }),
 });
 
@@ -39,7 +40,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 export function NewClientPage() {
 	const navigate = useNavigate();
-	const { createClient } = useClientContext();
+	const { createCustomer } = useCustomerContext();
 
 	const form = useForm<FormValues>({
 		resolver: zodResolver(formSchema),
@@ -48,14 +49,15 @@ export function NewClientPage() {
 			email: "",
 			phone: "",
 			document: "",
+			docType: "CPF",
 			country: "Brasil",
 		},
 	});
 
 	const onSubmit = async (data: FormValues) => {
 		try {
-			await createClient(data);
-			navigate("/clients");
+			await createCustomer(data);
+			navigate("/customers");
 		} catch (error) {
 			console.error("Erro ao criar cliente:", error);
 		}
@@ -69,7 +71,7 @@ export function NewClientPage() {
 						<Button
 							variant="outline"
 							size="icon"
-							onClick={() => navigate("/clients")}
+							onClick={() => navigate("/customers")}
 						>
 							<ArrowLeft className="h-4 w-4" />
 						</Button>
@@ -150,6 +152,20 @@ export function NewClientPage() {
 
 								<FormField
 									control={form.control}
+									name="docType"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Tipo de Documento</FormLabel>
+											<FormControl>
+												<Input placeholder="CPF/CNPJ" {...field} />
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={form.control}
 									name="country"
 									render={({ field }) => (
 										<FormItem>
@@ -167,7 +183,7 @@ export function NewClientPage() {
 								<Button
 									variant="outline"
 									className="mr-2"
-									onClick={() => navigate("/clients")}
+									onClick={() => navigate("/customers")}
 									type="button"
 								>
 									Cancelar

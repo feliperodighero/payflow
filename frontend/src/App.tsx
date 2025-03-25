@@ -4,6 +4,7 @@ import {
 	Routes,
 	Route,
 	Navigate,
+	Outlet,
 } from "react-router-dom";
 import AppProviders from "./context/AppProviders";
 import AuthGuard from "./components/AuthGuard";
@@ -20,17 +21,22 @@ import EmailVerificationPage from "./pages/EmailVerificationPage";
 import { Sidebar } from "./components/layout/Sidebar";
 
 // Pages
-import { ClientsPage } from "./pages/clients";
-import { NewClientPage } from "./pages/clients/new";
-import { ClientDetailPage } from "./pages/clients/[id]";
+import { NewCustomerPage } from "./pages/customers/new";
+import { CustomerDetailPage } from "./pages/customers/[id]";
 import { CustomersPage } from "./pages/customers";
+import DashboardPage from "./pages/dashboard";
+import InvoicesPage from "./pages/invoices";
+import InvoiceListPage from "./pages/invoices/list";
+import NewInvoicePage from "./pages/invoices/new";
+import InvoiceReportsPage from "./pages/invoices/reports";
+import SettingsPage from "./pages/settings";
 import NotFoundPage from "./pages/NotFound";
 
 // Error handling
 import ErrorBoundary from "./components/ErrorBoundary";
 
 // Layout para páginas autenticadas com Sidebar
-const AuthenticatedLayout = ({ children }: { children: React.ReactNode }) => {
+const AuthenticatedLayout = () => {
 	// Itens do menu lateral
 	const sidebarItems = [
 		{
@@ -42,20 +48,8 @@ const AuthenticatedLayout = ({ children }: { children: React.ReactNode }) => {
 			path: "/customers",
 		},
 		{
-			name: "Área Protegida",
-			path: "/protegido",
-		},
-		{
-			name: "Teste de Tokens",
-			path: "/token-test",
-		},
-		{
-			name: "Testes de Auth",
-			path: "/auth-test",
-		},
-		{
 			name: "Pagamentos",
-			path: "/payments",
+			path: "/invoices",
 		},
 		{
 			name: "Configurações",
@@ -69,7 +63,9 @@ const AuthenticatedLayout = ({ children }: { children: React.ReactNode }) => {
 			<Sidebar items={sidebarItems} />
 
 			{/* Conteúdo principal */}
-			<main className="flex-1 overflow-auto">{children}</main>
+			<main className="flex-1 overflow-auto">
+				<Outlet />
+			</main>
 		</div>
 	);
 };
@@ -87,32 +83,41 @@ function App() {
 						<Route path="/reset-password" element={<ResetPasswordPage />} />
 						<Route path="/verify-email" element={<EmailVerificationPage />} />
 
-						{/* Rotas que exigem autenticação */}
+						{/* Layout autenticado com rotas protegidas */}
 						<Route
 							element={
 								<AuthGuard>
-									<AuthenticatedLayout>
-										<Routes>
-											<Route path="/auth-test" element={<AuthTestPage />} />
-											<Route path="/protegido" element={<ProtectedPage />} />
-											<Route path="/token-test" element={<TokenTestPage />} />
-											<Route path="/clients" element={<ClientsPage />} />
-											<Route path="/clients/new" element={<NewClientPage />} />
-											<Route
-												path="/clients/:id"
-												element={<ClientDetailPage />}
-											/>
-											<Route path="/customers" element={<CustomersPage />} />
-											<Route
-												path="/"
-												element={<Navigate to="/customers" replace />}
-											/>
-											<Route path="*" element={<NotFoundPage />} />
-										</Routes>
-									</AuthenticatedLayout>
+									<AuthenticatedLayout />
 								</AuthGuard>
 							}
-						></Route>
+						>
+							<Route index element={<Navigate to="/dashboard" replace />} />
+
+							{/* Dashboard */}
+							<Route path="dashboard" element={<DashboardPage />} />
+
+							{/* Rotas de customers */}
+							<Route path="customers" element={<CustomersPage />} />
+							<Route path="customers/new" element={<NewCustomerPage />} />
+							<Route path="customers/:id" element={<CustomerDetailPage />} />
+
+							{/* Rotas de invoices */}
+							<Route path="invoices" element={<InvoicesPage />} />
+							<Route path="invoices/list" element={<InvoiceListPage />} />
+							<Route path="invoices/new" element={<NewInvoicePage />} />
+							<Route path="invoices/reports" element={<InvoiceReportsPage />} />
+
+							{/* Rotas de configurações */}
+							<Route path="settings" element={<SettingsPage />} />
+
+							{/* Rotas adicionais protegidas */}
+							<Route path="protegido" element={<ProtectedPage />} />
+							<Route path="token-test" element={<TokenTestPage />} />
+							<Route path="auth-test" element={<AuthTestPage />} />
+
+							{/* Página 404 para rotas não encontradas */}
+							<Route path="*" element={<NotFoundPage />} />
+						</Route>
 					</Routes>
 				</ErrorBoundary>
 			</Router>
