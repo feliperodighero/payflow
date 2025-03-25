@@ -207,9 +207,16 @@ class AuthService {
 		}
 
 		try {
-			// Tenta obter o usuário atual para verificar se o token é válido
-			await api.get("/auth/me");
-			return true;
+			// Atualizado para usar os dados retornados pelo endpoint /auth/verify
+			const response = await api.get("/auth/verify");
+			const { user, isAuthenticated } = response.data;
+
+			// Atualiza os dados do usuário no localStorage
+			if (user && isAuthenticated) {
+				this.setUser(user);
+			}
+
+			return isAuthenticated;
 		} catch {
 			// Se token inválido mas temos refresh token, o interceptor
 			// já deve ter cuidado da renovação
