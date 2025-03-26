@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import authService from "../services/authService";
+import { AxiosError } from "axios";
 
 export function RegisterPage() {
 	const [email, setEmail] = useState("");
@@ -10,6 +11,7 @@ export function RegisterPage() {
 	const [firstName, setFirstName] = useState("");
 	const [lastName, setLastName] = useState("");
 	const [error, setError] = useState<string | null>(null);
+	const [successMessage, setSuccessMessage] = useState<string | null>(null);
 	const [success, setSuccess] = useState<boolean>(false);
 	const [registeredEmail, setRegisteredEmail] = useState<string>("");
 	const [resendingEmail, setResendingEmail] = useState<boolean>(false);
@@ -54,10 +56,79 @@ export function RegisterPage() {
 			setPassword("");
 			setConfirmPassword("");
 		} catch (error: unknown) {
-			console.error("Erro no registro:", error);
-			setError(
-				(error as Error)?.message || "Erro ao registrar. Tente novamente."
-			);
+			console.error("[RegisterPage] Erro no registro:", error);
+
+			// Tratamento específico para diferentes tipos de erro
+			const apiError = error as AxiosError<{ message?: string }>;
+			console.log("[RegisterPage] Status do erro:", apiError.response?.status);
+			console.log("[RegisterPage] Dados do erro:", apiError.response?.data);
+
+			// Se for erro 500, verificar se a mensagem indica que o email já existe
+			if (apiError.response?.status === 500) {
+				const errorData = apiError.response?.data;
+				const errorMsg =
+					typeof errorData === "string" ? errorData : errorData?.message || "";
+
+				// Verificar se o erro 500 contém informações sobre email duplicado
+				if (
+					errorMsg.toLowerCase().includes("email") &&
+					(errorMsg.toLowerCase().includes("already") ||
+						errorMsg.toLowerCase().includes("duplicated") ||
+						errorMsg.toLowerCase().includes("já existe") ||
+						errorMsg.toLowerCase().includes("já cadastrado"))
+				) {
+					setError(
+						"Este email já está sendo usado por outra conta. Tente fazer login ou recuperar sua senha."
+					);
+					return;
+				}
+
+				setError(
+					"Ocorreu um erro interno no servidor. Por favor, tente novamente mais tarde."
+				);
+				return;
+			}
+
+			// Verificar status de conflito (comum para recursos duplicados)
+			if (apiError.response?.status === 409) {
+				setError(
+					"Este email já está sendo usado por outra conta. Tente fazer login ou recuperar sua senha."
+				);
+				return;
+			}
+
+			const errorMessage =
+				apiError.response?.data?.message ||
+				(error as Error)?.message ||
+				"Erro ao registrar. Tente novamente.";
+
+			// Categorizar erros comuns
+			if (
+				errorMessage.includes("already in use") ||
+				errorMessage.includes("already exists") ||
+				errorMessage.includes("já está em uso") ||
+				errorMessage.includes("já existe")
+			) {
+				setError(
+					"Este email já está sendo usado por outra conta. Tente fazer login ou recuperar sua senha."
+				);
+			} else if (
+				errorMessage.includes("invalid email") ||
+				errorMessage.includes("email inválido")
+			) {
+				setError(
+					"O formato do email fornecido é inválido. Por favor, verifique e tente novamente."
+				);
+			} else if (
+				errorMessage.includes("weak password") ||
+				errorMessage.includes("senha fraca")
+			) {
+				setError(
+					"A senha fornecida é muito fraca. Use uma combinação de letras, números e caracteres especiais."
+				);
+			} else {
+				setError(errorMessage);
+			}
 		}
 	};
 
@@ -65,16 +136,18 @@ export function RegisterPage() {
 		if (!registeredEmail) return;
 
 		setResendingEmail(true);
+		setError(null);
+		setSuccessMessage(null);
+
 		try {
 			const response = await authService.resendVerificationEmail(
 				registeredEmail
 			);
-			setError(null);
-			setSuccess(true);
-			// Atualizar a mensagem de sucesso para mostrar que o email foi reenviado
-			setTimeout(() => {
-				setError(response.message);
-			}, 100);
+			// Mostrar mensagem de sucesso
+			setSuccessMessage(
+				response.message ||
+					"Email de verificação reenviado com sucesso. Verifique sua caixa de entrada."
+			);
 		} catch (error: unknown) {
 			console.error("Erro ao reenviar verificação:", error);
 			setError(
@@ -102,6 +175,12 @@ export function RegisterPage() {
 							{error && (
 								<div className="mb-4 p-3 bg-red-50 text-red-700 border border-red-200 rounded text-sm">
 									{error}
+								</div>
+							)}
+
+							{successMessage && (
+								<div className="mb-4 p-3 bg-green-50 text-green-700 border border-green-200 rounded text-sm">
+									{successMessage}
 								</div>
 							)}
 

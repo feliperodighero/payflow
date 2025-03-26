@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
+import { AxiosError } from "axios";
 
 export function ForgotPasswordPage() {
 	const [email, setEmail] = useState("");
@@ -12,15 +13,51 @@ export function ForgotPasswordPage() {
 		e.preventDefault();
 		setError(null);
 
+		// Validação básica de email
+		if (!email || !email.includes("@")) {
+			setError("Por favor, informe um endereço de email válido.");
+			return;
+		}
+
 		try {
 			await forgotPassword(email);
 			setStep("sent");
 		} catch (error: unknown) {
-			console.error("Erro ao solicitar recuperação de senha:", error);
-			setError(
-				(error as Error)?.message ||
-					"Não foi possível enviar o email de recuperação. Tente novamente mais tarde."
+			console.error(
+				"[ForgotPassword] Erro ao solicitar recuperação de senha:",
+				error
 			);
+
+			// Tratamento específico para diferentes tipos de erro
+			const apiError = error as AxiosError<{ message?: string }>;
+
+			if (apiError.response?.status === 500) {
+				setError(
+					"Ocorreu um erro interno no servidor. Por favor, tente novamente mais tarde."
+				);
+				return;
+			}
+
+			if (apiError.response?.status === 404) {
+				setError(
+					"O email informado não está registrado em nossa plataforma. Verifique o email ou crie uma conta."
+				);
+				return;
+			}
+
+			if (apiError.response?.status === 429) {
+				setError(
+					"Muitas solicitações de recuperação de senha. Por favor, aguarde alguns minutos antes de tentar novamente."
+				);
+				return;
+			}
+
+			const errorMessage =
+				apiError.response?.data?.message ||
+				(error as Error)?.message ||
+				"Não foi possível enviar o email de recuperação. Tente novamente mais tarde.";
+
+			setError(errorMessage);
 		}
 	};
 
@@ -85,6 +122,11 @@ export function ForgotPasswordPage() {
 
 								<p className="text-gray-600 mb-4 text-sm">
 									Verifique sua caixa de entrada e siga as instruções recebidas.
+									<br />
+									<span className="text-xs mt-1 block">
+										Se não encontrar o email, verifique sua pasta de spam ou
+										lixo eletrônico.
+									</span>
 								</p>
 
 								<div className="flex justify-center gap-4">
