@@ -1,3 +1,4 @@
+import { jwtDecode } from "jwt-decode";
 import api, {
 	getToken,
 	setToken,
@@ -36,6 +37,18 @@ export interface User {
 export interface ApiResponse {
 	message: string;
 	[key: string]: unknown;
+}
+
+// Interface para o payload do JWT
+export interface JwtPayload {
+	id: string;
+	email: string;
+	role?: string;
+	org_id?: string;
+	first_name?: string;
+	last_name?: string;
+	exp?: number;
+	iat?: number;
 }
 
 /**
@@ -383,6 +396,72 @@ class AuthService {
 				email: "",
 			};
 		}
+	}
+
+	/**
+	 * Decodifica o token JWT e retorna as informações do usuário
+	 */
+	decodeToken(): JwtPayload | null {
+		const token = getToken();
+		if (!token) return null;
+
+		try {
+			const decoded = jwtDecode<JwtPayload>(token);
+			console.log("[authService] Token decodificado:", decoded);
+			return decoded;
+		} catch (error) {
+			console.error("[authService] Erro ao decodificar token:", error);
+			return null;
+		}
+	}
+
+	/**
+	 * Retorna as informações completas do usuário combinando dados do localStorage e token
+	 */
+	getUserInfo(): User | null {
+		// Obter usuário do localStorage
+		const storedUser = this.getUser();
+
+		// Decodificar token para obter dados adicionais
+		const tokenPayload = this.decodeToken();
+
+		// Se não temos nem usuário armazenado nem payload do token, retorna null
+		if (!storedUser && !tokenPayload) return null;
+
+		// Se temos apenas o token payload, construir um objeto de usuário básico
+		if (!storedUser && tokenPayload) {
+			const user: User = {
+				id: tokenPayload.id,
+				email: tokenPayload.email,
+				first_name: tokenPayload.first_name || "",
+				last_name: tokenPayload.last_name || "",
+				role: tokenPayload.role || "",
+			};
+
+			// Salvar no localStorage para uso futuro
+			this.setUser(user);
+			return user;
+		}
+
+		// Se temos ambos, mesclar dados dando prioridade ao token
+		if (storedUser && tokenPayload) {
+			const mergedUser: User = {
+				...storedUser,
+				// Sobrescrever com dados do token que são mais recentes
+				email: tokenPayload.email || storedUser.email,
+				role: tokenPayload.role || storedUser.role || "",
+			};
+
+			// Se os dados mesclados são diferentes, atualizar localStorage
+			if (JSON.stringify(mergedUser) !== JSON.stringify(storedUser)) {
+				this.setUser(mergedUser);
+			}
+
+			return mergedUser;
+		}
+
+		// Se chegou aqui, temos apenas dados do localStorage
+		return storedUser;
 	}
 }
 
