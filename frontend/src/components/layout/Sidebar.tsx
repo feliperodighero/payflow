@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Users, LayoutDashboard, CreditCard, Settings } from "lucide-react";
+import UserMenu from "./UserMenu";
 
 interface SidebarItem {
 	name: string;
@@ -70,10 +71,8 @@ export function Sidebar({ items }: SidebarProps) {
 				})}
 			</nav>
 
-			<div className="p-4 mt-auto">
-				<div className="h-12 w-12 rounded-full bg-[--n-background] flex items-center justify-center">
-					<span className="text-[--texto-nivel-2] text-xs font-bold">RB</span>
-				</div>
+			<div className=" p-4 mt-auto">
+				<UserMenu />
 			</div>
 		</div>
 	);

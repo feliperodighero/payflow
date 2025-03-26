@@ -109,7 +109,7 @@ export function EmailVerificationPage() {
 									/>
 								</svg>
 							</div>
-							<p className="text-red-600 font-medium mb-6">{message}</p>
+							<p className="text-green-600 font-medium mb-6">{message}</p>
 							<div className="flex flex-col gap-4">
 								<Link
 									to="/login"

@@ -1,4 +1,16 @@
-import { Controller, Post, Body, Get, Request, UseGuards, UnauthorizedException, Query, NotFoundException, HttpException, Inject } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  Request,
+  UseGuards,
+  UnauthorizedException,
+  Query,
+  NotFoundException,
+  HttpException,
+  Inject,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthDto } from './dtos/auth.dto';
 import { JwtAuthGuard } from '../../common/guards/JwtAuthGuard';
@@ -8,55 +20,60 @@ import Redis from 'ioredis';
 import * as bcrypt from 'bcrypt';
 import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
 
-const AuthGuard = process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
+const AuthGuard =
+  process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
 
 @Controller('auth')
 export class AuthController {
-    constructor(
-        private readonly authService: AuthService,
-        private readonly usersService: UsersService,
-    ) { }
+  constructor(
+    private readonly authService: AuthService,
+    private readonly usersService: UsersService,
+  ) {}
 
-    @Public()
-    @Post('signup')
-    async signUp(@Body() data: AuthDto) {
-        return this.authService.signUp(data);
+  @Public()
+  @Post('signup')
+  async signUp(@Body() data: AuthDto) {
+    return this.authService.signUp(data);
+  }
+
+  @Public()
+  @Post('login')
+  async signIn(@Body() data: AuthDto) {
+    const result = await this.authService.signIn(data);
+    return result;
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('logout')
+  async logout(@Request() req) {
+    const access_token = req.headers['authorization'].split(' ')[1];
+    if (!access_token) {
+      throw new UnauthorizedException('Token not found');
     }
 
-    @Public()
-    @Post('login')
-    async signIn(@Body() data: AuthDto) {
-        const result = await this.authService.signIn(data);
-        return result;
-    }
+    await this.authService.logout(access_token);
+    return { message: 'Logout done' };
+  }
 
-    @UseGuards(JwtAuthGuard)
-    @Post('logout')
-    async logout(@Request() req) {
-        const access_token = req.headers['authorization'].split(' ')[1];
-        if (!access_token) {
-            throw new UnauthorizedException('Token not found');
-        }
+  @Public()
+  @Get('validate')
+  async validateEmail(
+    @Query('email') email: string,
+    @Query('token') token: string,
+  ) {
+    await this.authService.validateUserEmail(email, token);
+    return { message: 'E-mail successfully validated!' };
+  }
 
-        await this.authService.logout(access_token);
-        return { message: 'Logout done' };
+  @UseGuards(AuthGuard)
+  @Get('verify')
+  async validateUser(@Request() req) {
+    const access_token = req.headers['authorization'].split(' ')[1];
+    if (!access_token) {
+      throw new UnauthorizedException('Token not found in headers');
     }
-
-    @Public()
-    @Get('validate')
-    async validateEmail(@Query('email') email: string, @Query('token') token: string) {
-        await this.authService.validateUserEmail(email, token);
-        return { message: 'E-mail successfully validated!' };
-    }
-
-    @UseGuards(AuthGuard)
-    @Get('verify')
-    async validateUser(@Request() req) {
-        const access_token = req.headers['authorization'].split(' ')[1];
-        if (!access_token) {
-            throw new UnauthorizedException('Token not found in headers');
-        }
-        const { user, isAuthenticated } = await this.authService.validateToken(access_token);
-        return { user, isAuthenticated };
-    }
+    const { user, isAuthenticated } =
+      await this.authService.validateToken(access_token);
+    return { user, isAuthenticated };
+  }
 }
