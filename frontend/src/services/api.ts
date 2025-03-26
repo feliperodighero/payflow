@@ -341,6 +341,24 @@ if (useMockAPI) {
 				}
 			}
 
+			// Ignora erros 404 para os endpoints específicos que podem não existir
+			if (error.response?.status === 404) {
+				const url = error.config?.url || "";
+
+				// Lista de endpoints que podem retornar 404 sem deslogar
+				const safeEndpoints = ["/users/", "/auth/me"];
+
+				// Verifica se a URL contém algum dos endpoints seguros
+				const isSafeEndpoint = safeEndpoints.some((endpoint) =>
+					url.includes(endpoint)
+				);
+
+				if (isSafeEndpoint) {
+					console.log(`[api] Ignorando erro 404 para endpoint seguro: ${url}`);
+					return Promise.reject(error);
+				}
+			}
+
 			// Verifica se é erro de autenticação e se temos refresh token
 			if (
 				error.response?.status === 401 &&
@@ -402,10 +420,30 @@ if (useMockAPI) {
 				);
 			}
 
-			// Se for erro 401 e não temos refresh token, limpa auth e redireciona
+			// Modificado: Se for erro 401, apenas limpa tokens e redireciona se estiver em URLs protegidas
 			if (error.response?.status === 401 && !getRefreshToken()) {
-				clearTokens();
-				redirectToLogin();
+				// Lista de rotas públicas que não devem causar redirecionamento para o login
+				const publicRoutes = [
+					"/login",
+					"/register",
+					"/forgot-password",
+					"/reset-password",
+				];
+
+				// Verifica se estamos em uma rota pública
+				const isPublicRoute = publicRoutes.some((route) =>
+					window.location.href.includes(route)
+				);
+
+				if (!isPublicRoute) {
+					console.log(
+						"[api] Usuário não autenticado em rota protegida, redirecionando para login"
+					);
+					clearTokens();
+					redirectToLogin();
+				} else {
+					console.log("[api] Erro 401 em rota pública, não redirecionando");
+				}
 			}
 
 			return Promise.reject(error);

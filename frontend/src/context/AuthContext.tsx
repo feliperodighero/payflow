@@ -44,20 +44,32 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 		// Função para verificar a autenticação do usuário
 		const loadUserFromStorage = async () => {
 			setLoading(true);
+			console.log("[Auth] Carregando dados do usuário...");
 
 			try {
 				// Verifica se há um token válido e já atualiza os dados do usuário no localStorage
 				const isValid = await authService.checkSession();
+				console.log("[Auth] Token válido:", isValid);
 
 				if (isValid) {
 					// Como checkSession já atualiza o localStorage, apenas obtém os dados atualizados
 					const storedUser = authService.getUser();
 					if (storedUser) {
+						// Verifica se o email está vazio (caso do Supabase retornando apenas ID)
+						if (!storedUser.email) {
+							console.log("[Auth] Usuário sem email, usando dados temporários");
+						}
+
 						setUser(storedUser);
+						console.log("[Auth] Usuário autenticado:", storedUser);
+					} else {
+						console.log("[Auth] Token válido mas nenhum usuário encontrado");
 					}
+				} else {
+					console.log("[Auth] Nenhum token válido encontrado");
 				}
 			} catch (error) {
-				console.error("Erro ao carregar dados do usuário:", error);
+				console.error("[Auth] Erro ao carregar dados do usuário:", error);
 				// Em caso de erro, garante que o usuário seja nulo
 				setUser(null);
 			} finally {
@@ -74,15 +86,30 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
 		try {
 			const response = await authService.login(credentials);
+			console.log(
+				"[Auth] Resposta do login:",
+				JSON.stringify(response, null, 2)
+			);
 
 			// Se o login retornar dados do usuário, atualiza o estado
 			if (response.user) {
 				setUser(response.user);
+				console.log("[Auth] Usuário autenticado:", response.user);
 			} else {
 				// Se não retornar, tenta buscar do localStorage
 				const storedUser = authService.getUser();
 				if (storedUser) {
 					setUser(storedUser);
+					console.log("[Auth] Usuário recuperado do localStorage:", storedUser);
+
+					// Verifica se temos dados completos
+					if (!storedUser.email) {
+						console.log("[Auth] Alerta: Usuário sem email no localStorage");
+					}
+				} else {
+					console.log(
+						"[Auth] Alerta: Não foi possível obter dados do usuário após login"
+					);
 				}
 			}
 

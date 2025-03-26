@@ -49,6 +49,12 @@ class AuthService {
 		const response = await api.post<AuthResponse>("/auth/login", credentials);
 		const { access_token, refresh_token, user } = response.data;
 
+		console.log(
+			"[authService] Resposta de login completa:",
+			JSON.stringify(response.data, null, 2)
+		);
+		console.log("[authService] Dados do usuário retornados pelo login:", user);
+
 		// Salva o token no localStorage
 		setToken(access_token);
 
@@ -57,9 +63,27 @@ class AuthService {
 			setRefreshToken(refresh_token);
 		}
 
-		// Se a API retornar dados do usuário, salva no localStorage
+		// Se a API retornar dados do usuário, normaliza e salva no localStorage
 		if (user) {
-			this.setUser(user);
+			const normalizedUser = this.normalizeUser(user);
+			console.log(
+				"[authService] Dados do usuário normalizados:",
+				normalizedUser
+			);
+			this.setUser(normalizedUser);
+		} else {
+			// Se não recebemos dados do usuário no login, vamos tentar obter pelo /auth/verify
+			console.log(
+				"[authService] Sem dados de usuário no login, tentando obter via /auth/verify"
+			);
+			try {
+				await this.checkSession();
+			} catch (error) {
+				console.error(
+					"[authService] Erro ao tentar obter dados do usuário após login:",
+					error
+				);
+			}
 		}
 
 		return response.data;
@@ -113,6 +137,7 @@ class AuthService {
 	 * Salva os dados do usuário no localStorage
 	 */
 	setUser(user: User): void {
+		console.log("[authService] Salvando dados do usuário:", user);
 		localStorage.setItem(USER_KEY, JSON.stringify(user));
 	}
 
@@ -121,7 +146,9 @@ class AuthService {
 	 */
 	getUser(): User | null {
 		const user = localStorage.getItem(USER_KEY);
-		return user ? JSON.parse(user) : null;
+		const parsedUser = user ? JSON.parse(user) : null;
+		console.log("[authService] Dados do usuário recuperados:", parsedUser);
+		return parsedUser;
 	}
 
 	/**
@@ -203,21 +230,78 @@ class AuthService {
 		const refreshToken = getRefreshToken();
 
 		if (!token) {
+			console.log("[authService] Nenhum token encontrado");
 			return false;
 		}
 
 		try {
 			// Atualizado para usar os dados retornados pelo endpoint /auth/verify
+			console.log("[authService] Verificando token com /auth/verify");
 			const response = await api.get("/auth/verify");
+			console.log(
+				"[authService] Resposta completa de verify:",
+				JSON.stringify(response.data, null, 2)
+			);
 			const { user, isAuthenticated } = response.data;
 
 			// Atualiza os dados do usuário no localStorage
 			if (user && isAuthenticated) {
-				this.setUser(user);
+				console.log(
+					"[authService] Usuário recebido na resposta:",
+					JSON.stringify(user, null, 2)
+				);
+
+				// Caso 1: Se o user for uma string (apenas ID), tentamos usar dados salvos anteriormente
+				if (typeof user === "string") {
+					console.log("[authService] Recebemos apenas ID do usuário:", user);
+
+					// Verifica se já temos um usuário armazenado com o mesmo ID
+					const storedUser = this.getUser();
+					if (storedUser && storedUser.id === user) {
+						console.log(
+							"[authService] Usando dados armazenados para usuário:",
+							storedUser
+						);
+						return true; // Mantém os dados já salvos
+					} else {
+						// Cria um objeto de usuário mínimo com apenas ID
+						// O restante da aplicação pode verificar se precisa de mais dados
+						const minimumUser: User = {
+							id: user,
+							email: "", // Email em branco pois não temos a informação
+						};
+						console.log("[authService] Salvando usuário mínimo:", minimumUser);
+						this.setUser(minimumUser);
+					}
+				}
+				// Caso 2: Se recebemos um objeto de usuário completo
+				else {
+					// Normaliza os dados do usuário antes de salvar
+					const normalizedUser = this.normalizeUser(user);
+					console.log(
+						"[authService] Usuário normalizado:",
+						JSON.stringify(normalizedUser, null, 2)
+					);
+					this.setUser(normalizedUser);
+				}
+			} else {
+				console.log(
+					"[authService] Dados de usuário incompletos ou sessão inválida"
+				);
 			}
 
 			return isAuthenticated;
-		} catch {
+		} catch (error: any) {
+			console.error("[authService] Erro ao verificar sessão:", error);
+
+			// Não limpar os tokens em caso de erro 404 (pode ser devido ao endpoint não existir)
+			if (error.response?.status === 404) {
+				console.log(
+					"[authService] Endpoint não encontrado, mas mantendo autenticação"
+				);
+				return !!getToken(); // Retorna true se tiver token
+			}
+
 			// Se token inválido mas temos refresh token, o interceptor
 			// já deve ter cuidado da renovação
 			if (refreshToken) {
@@ -226,6 +310,45 @@ class AuthService {
 
 			this.clearAuth();
 			return false;
+		}
+	}
+
+	private normalizeUser(userData: any): User {
+		try {
+			// Se userData for string (apenas ID)
+			if (typeof userData === "string") {
+				// Tentar usar dados do localStorage se possível
+				const storedUser = this.getUser();
+				if (storedUser && storedUser.id === userData) {
+					return storedUser;
+				}
+
+				// Caso contrário, retornar objeto mínimo
+				return {
+					id: userData,
+					email: "",
+				};
+			}
+
+			// Extrair dados do usuário com segurança
+			return {
+				id: userData.id,
+				email: userData.email || "",
+				first_name: userData.first_name || userData.firstName || "",
+				last_name: userData.last_name || userData.lastName || "",
+				role: userData.role || "user",
+				is_verified: userData.is_verified || userData.isVerified || false,
+			};
+		} catch (error) {
+			console.error(
+				"[authService] Erro ao normalizar dados do usuário:",
+				error
+			);
+			// Em caso de erro, retornar objeto mínimo
+			return {
+				id: typeof userData === "string" ? userData : "unknown",
+				email: "",
+			};
 		}
 	}
 }
