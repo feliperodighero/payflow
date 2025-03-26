@@ -63,7 +63,7 @@ const AuthenticatedLayout = () => {
 			<Sidebar items={sidebarItems} />
 
 			{/* Conteúdo principal */}
-			<main className="flex-1 overflow-auto">
+			<main className="flex overflow-auto w-full ">
 				<Outlet />
 			</main>
 		</div>
