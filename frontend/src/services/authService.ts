@@ -291,11 +291,19 @@ class AuthService {
 			}
 
 			return isAuthenticated;
-		} catch (error: any) {
+		} catch (error: unknown) {
 			console.error("[authService] Erro ao verificar sessão:", error);
 
 			// Não limpar os tokens em caso de erro 404 (pode ser devido ao endpoint não existir)
-			if (error.response?.status === 404) {
+			if (
+				error &&
+				typeof error === "object" &&
+				"response" in error &&
+				error.response &&
+				typeof error.response === "object" &&
+				"status" in error.response &&
+				error.response.status === 404
+			) {
 				console.log(
 					"[authService] Endpoint não encontrado, mas mantendo autenticação"
 				);
@@ -313,7 +321,7 @@ class AuthService {
 		}
 	}
 
-	private normalizeUser(userData: any): User {
+	private normalizeUser(userData: unknown): User {
 		try {
 			// Se userData for string (apenas ID)
 			if (typeof userData === "string") {
@@ -330,14 +338,39 @@ class AuthService {
 				};
 			}
 
-			// Extrair dados do usuário com segurança
+			// Verificamos se userData é um objeto e tem as propriedades esperadas
+			if (userData && typeof userData === "object") {
+				const userObj = userData as Record<string, unknown>;
+
+				return {
+					id: typeof userObj.id === "string" ? userObj.id : "unknown",
+					email: typeof userObj.email === "string" ? userObj.email : "",
+					first_name:
+						typeof userObj.first_name === "string"
+							? userObj.first_name
+							: typeof userObj.firstName === "string"
+							? userObj.firstName
+							: "",
+					last_name:
+						typeof userObj.last_name === "string"
+							? userObj.last_name
+							: typeof userObj.lastName === "string"
+							? userObj.lastName
+							: "",
+					role: typeof userObj.role === "string" ? userObj.role : "user",
+					is_verified:
+						typeof userObj.is_verified === "boolean"
+							? userObj.is_verified
+							: typeof userObj.isVerified === "boolean"
+							? userObj.isVerified
+							: false,
+				};
+			}
+
+			// Fallback para objeto mínimo
 			return {
-				id: userData.id,
-				email: userData.email || "",
-				first_name: userData.first_name || userData.firstName || "",
-				last_name: userData.last_name || userData.lastName || "",
-				role: userData.role || "user",
-				is_verified: userData.is_verified || userData.isVerified || false,
+				id: "unknown",
+				email: "",
 			};
 		} catch (error) {
 			console.error(
