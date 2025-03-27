@@ -22,7 +22,7 @@ export function LoginPage() {
 			await login({ email, password });
 
 			// Redireciona para o dashboard
-			navigate("/", { replace: true });
+			navigate("/customers", { replace: true });
 		} catch (error: unknown) {
 			console.error("[LoginPage] Erro de login:", error);
 

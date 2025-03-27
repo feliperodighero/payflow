@@ -28,6 +28,8 @@ import InvoicesPage from "./pages/invoices";
 import InvoiceListPage from "./pages/invoices/list";
 import NewInvoicePage from "./pages/invoices/new";
 import InvoiceReportsPage from "./pages/invoices/reports";
+import SubscriptionsPage from "./pages/subscriptions";
+import PlansPage from "./pages/plans";
 import SettingsPage from "./pages/settings";
 import NotFoundPage from "./pages/NotFound";
 
@@ -100,8 +102,8 @@ function App() {
 							<Route path="invoices/reports" element={<InvoiceReportsPage />} />
 
 							{/* Rotas de subscriptions e plans */}
-							<Route path="subscriptions" element={<div>Assinaturas</div>} />
-							<Route path="plans" element={<div>Planos</div>} />
+							<Route path="subscriptions" element={<SubscriptionsPage />} />
+							<Route path="plans" element={<PlansPage />} />
 
 							{/* Rotas de configurações */}
 							<Route path="settings" element={<SettingsPage />} />

@@ -45,6 +45,12 @@ const sidebarStyles = `
 	}
 `;
 
+// Mapeamento de rotas secundárias para seus pais
+const routeParentMap: Record<string, string> = {
+	"/subscriptions": "/invoices",
+	"/plans": "/invoices",
+};
+
 interface SidebarItem {
 	name: string;
 	path: string;
@@ -73,8 +79,6 @@ export function Sidebar({ items }: SidebarProps) {
 				return <Users size={24} />;
 			case "pagamentos":
 				return <CreditCard size={24} />;
-			case "documentos":
-				return <FileText size={24} />;
 			case "configurações":
 				return <Settings size={24} />;
 			default:
@@ -82,9 +86,20 @@ export function Sidebar({ items }: SidebarProps) {
 		}
 	};
 
-	// Encontra o item ativo baseado na rota atual
+	// Encontra o item ativo baseado na rota atual, considerando o mapeamento de rotas secundárias
+	const getActiveParentPath = (path: string) => {
+		// Verifica se a rota atual está no mapeamento de rotas secundárias
+		for (const [childPath, parentPath] of Object.entries(routeParentMap)) {
+			if (path.startsWith(childPath)) {
+				return parentPath;
+			}
+		}
+		return path;
+	};
+
+	const activeParentPath = getActiveParentPath(location.pathname);
 	const activeItem = items.find((item) =>
-		location.pathname.startsWith(item.path)
+		activeParentPath.startsWith(item.path)
 	);
 
 	return (
@@ -106,7 +121,8 @@ export function Sidebar({ items }: SidebarProps) {
 
 					<nav className="flex-1 relative">
 						{items.map((item) => {
-							const isActive = location.pathname.startsWith(item.path);
+							// Verifica se este item é o ativo, considerando o mapeamento de rotas secundárias
+							const isActive = activeParentPath.startsWith(item.path);
 							const icon = getIcon(item.name);
 
 							return (
@@ -119,12 +135,12 @@ export function Sidebar({ items }: SidebarProps) {
 										${
 											isActive
 												? "bg-[#F5F6FA] text-[--n-active] font-semibold active-sidebar-item"
-												: "text-[--texto-nivel-2] hover:bg-[#F5F6FA] hover:text-[--texto]"
+												: "text-[--texto-nivel-2]    hover:text-[--texto]"
 										}
 									`}
 								>
 									{icon && <span>{icon}</span>}
-									<div className="absolute left-[72px] scale-0 group-hover:scale-100 origin-left transition-transform bg-gray-900 text-white text-sm py-2 px-3 rounded-md whitespace-nowrap z-50">
+									<div className="absolute left-[72px]  scale-0 hover:w-9 hover:h-9 group-hover:scale-100 origin-left transition-transform bg-gray-900 text-white text-sm py-2 px-3 rounded-md whitespace-nowrap z-50">
 										{item.name}
 									</div>
 									{isActive && (
@@ -152,7 +168,7 @@ export function Sidebar({ items }: SidebarProps) {
 									className="flex items-center justify-center w-full px-4 py-2 bg-[--n-active] text-white rounded-lg transition-colors"
 								>
 									<Plus size={20} className="mr-2" />
-									<span>New Client</span>
+									<span>Novo Cliente</span>
 								</Link>
 							) : activeItem.name === "Pagamentos" ? (
 								<Link
@@ -160,7 +176,7 @@ export function Sidebar({ items }: SidebarProps) {
 									className="flex items-center justify-center w-full px-4 py-2 bg-[--n-active] text-white rounded-lg transition-colors"
 								>
 									<Plus size={20} className="mr-2" />
-									<span>New Invoice</span>
+									<span>Nova Fatura</span>
 								</Link>
 							) : activeItem.name === "Documentos" ? (
 								<Link
@@ -168,7 +184,7 @@ export function Sidebar({ items }: SidebarProps) {
 									className="flex items-center justify-center w-full px-4 py-2 bg-[--n-active] text-white rounded-lg transition-colors"
 								>
 									<Plus size={20} className="mr-2" />
-									<span>Novo documento</span>
+									<span>Novo Documento</span>
 								</Link>
 							) : null}
 						</div>
@@ -182,90 +198,42 @@ export function Sidebar({ items }: SidebarProps) {
 										className={`
 											flex items-center px-4 py-2 mb-1 rounded-md transition-colors
 											${
-												location.pathname === "/invoices"
+												location.pathname.startsWith("/invoices")
 													? "bg-white text-[--n-active] font-medium"
 													: "text-[--texto-nivel-2] hover:bg-white hover:text-[--texto]"
 											}
 										`}
 									>
 										<Receipt size={18} className="mr-2" />
-										Invoices
+										Faturas
 									</Link>
 									<Link
 										to="/subscriptions"
 										className={`
 											flex items-center px-4 py-2 mb-1 rounded-md transition-colors
 											${
-												location.pathname === "/subscriptions"
+												location.pathname.startsWith("/subscriptions")
 													? "bg-white text-[--n-active] font-medium"
 													: "text-[--texto-nivel-2] hover:bg-white hover:text-[--texto]"
 											}
 										`}
 									>
 										<Repeat size={18} className="mr-2" />
-										Subscriptions
+										Assinaturas
 									</Link>
 									<Link
 										to="/plans"
 										className={`
 											flex items-center px-4 py-2 mb-1 rounded-md transition-colors
 											${
-												location.pathname === "/plans"
+												location.pathname.startsWith("/plans")
 													? "bg-white text-[--n-active] font-medium"
 													: "text-[--texto-nivel-2] hover:bg-white hover:text-[--texto]"
 											}
 										`}
 									>
 										<Package size={18} className="mr-2" />
-										Plans
-									</Link>
-								</>
-							)}
-
-							{/* Links específicos para Documentos */}
-							{activeItem.name === "Documentos" && (
-								<>
-									<Link
-										to="/documents/my"
-										className={`
-											flex items-center px-4 py-2 mb-1 rounded-md transition-colors
-											${
-												location.pathname === "/documents/my"
-													? "bg-white text-[--n-active] font-medium"
-													: "text-[--texto-nivel-2] hover:bg-white hover:text-[--texto]"
-											}
-										`}
-									>
-										<File size={18} className="mr-2" />
-										Meus documentos
-									</Link>
-									<Link
-										to="/documents/group"
-										className={`
-											flex items-center px-4 py-2 mb-1 rounded-md transition-colors
-											${
-												location.pathname === "/documents/group"
-													? "bg-white text-[--n-active] font-medium"
-													: "text-[--texto-nivel-2] hover:bg-white hover:text-[--texto]"
-											}
-										`}
-									>
-										<UsersRound size={18} className="mr-2" />
-										Todo o grupo
-									</Link>
-									<Link
-										to="/documents/organization"
-										className={`
-											flex items-center px-4 py-2 mb-1 rounded-md transition-colors
-											${
-												location.pathname === "/documents/organization"
-													? "bg-white text-[--n-active] font-medium"
-													: "text-[--texto-nivel-2] hover:bg-white hover:text-[--texto]"
-											}
-										`}
-									>
-										<Building size={18} className="mr-2" />
-										Toda a organização
+										Planos
 									</Link>
 								</>
 							)}

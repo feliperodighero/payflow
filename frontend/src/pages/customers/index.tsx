@@ -460,15 +460,6 @@ export function CustomersPage() {
 							Beta
 						</span>
 					</div>
-					<div className="flex items-center gap-2">
-						<Button
-							onClick={() => setIsNewOpen(true)}
-							className="bg-[--n-active] hover:bg-[--n-active]/90 text-white"
-						>
-							<Plus className="h-4 w-4 mr-2" />
-							Adicionar cliente
-						</Button>
-					</div>
 				</div>
 
 				<div className="rounded-md border-none">
@@ -835,7 +826,7 @@ export function CustomersPage() {
 			<Sheet open={isNewOpen} onOpenChange={setIsNewOpen}>
 				<SheetContent
 					side="right"
-					className="sm:max-w-xl overflow-y-auto border-l p-6 shadow-lg transition-transform duration-500 ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
+					className="sm:max-w-xl overflow-y-auto border-l p-6 shadow-lg animate-slideIn"
 				>
 					<SheetHeader>
 						<SheetTitle>Novo Cliente</SheetTitle>
