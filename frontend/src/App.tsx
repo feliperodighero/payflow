@@ -24,7 +24,6 @@ import { Sidebar } from "./components/layout/Sidebar";
 import { NewCustomerPage } from "./pages/customers/new";
 import { CustomerDetailPage } from "./pages/customers/[id]";
 import { CustomersPage } from "./pages/customers";
-import DashboardPage from "./pages/dashboard";
 import InvoicesPage from "./pages/invoices";
 import InvoiceListPage from "./pages/invoices/list";
 import NewInvoicePage from "./pages/invoices/new";
@@ -39,10 +38,6 @@ import ErrorBoundary from "./components/ErrorBoundary";
 const AuthenticatedLayout = () => {
 	// Itens do menu lateral
 	const sidebarItems = [
-		{
-			name: "Dashboard",
-			path: "/dashboard",
-		},
 		{
 			name: "Clientes",
 			path: "/customers",
@@ -63,7 +58,7 @@ const AuthenticatedLayout = () => {
 			<Sidebar items={sidebarItems} />
 
 			{/* Conteúdo principal */}
-			<main className="flex overflow-auto w-full ">
+			<main className="flex overflow-auto w-full shadow-[-8px_0_20px_-10px_rgba(0,0,0,0.15)]">
 				<Outlet />
 			</main>
 		</div>
@@ -91,10 +86,7 @@ function App() {
 								</AuthGuard>
 							}
 						>
-							<Route index element={<Navigate to="/dashboard" replace />} />
-
-							{/* Dashboard */}
-							<Route path="dashboard" element={<DashboardPage />} />
+							<Route index element={<Navigate to="customers" replace />} />
 
 							{/* Rotas de customers */}
 							<Route path="customers" element={<CustomersPage />} />
@@ -106,6 +98,10 @@ function App() {
 							<Route path="invoices/list" element={<InvoiceListPage />} />
 							<Route path="invoices/new" element={<NewInvoicePage />} />
 							<Route path="invoices/reports" element={<InvoiceReportsPage />} />
+
+							{/* Rotas de subscriptions e plans */}
+							<Route path="subscriptions" element={<div>Assinaturas</div>} />
+							<Route path="plans" element={<div>Planos</div>} />
 
 							{/* Rotas de configurações */}
 							<Route path="settings" element={<SettingsPage />} />
