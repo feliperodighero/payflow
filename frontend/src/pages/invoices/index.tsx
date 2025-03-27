@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, memo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
 import { Plus, ArrowUpDown, MoreHorizontal, Columns2 } from "lucide-react";
@@ -22,6 +22,7 @@ import {
 	getPaginationRowModel,
 	getSortedRowModel,
 	useReactTable,
+	Column,
 } from "@tanstack/react-table";
 import {
 	DropdownMenu,
@@ -34,7 +35,7 @@ import {
 } from "../../components/ui/dropdown-menu";
 
 // Tipos para as faturas
-type InvoiceStatus = "paid" | "pending" | "cancelled" | "expired";
+type InvoiceStatus = "paid" | "pending" | "cancelled" | "overdue";
 
 interface Invoice {
 	id: string;
@@ -65,12 +66,12 @@ const mockInvoices: Invoice[] = [
 		value: 99.0,
 		status: "cancelled",
 		client: "cassiano@autentique.com.br",
-		date: "12 jun 2019 13:32",
+		date: "11 jun 2019 13:32",
 	},
 	{
 		id: "BFNC7JKWEMNY56246",
-		value: 99.0,
-		status: "expired",
+		value: 90.0,
+		status: "overdue",
 		client: "cassiano@autentique.com.br",
 		date: "12 jun 2019 13:32",
 	},
@@ -85,7 +86,7 @@ const getStatusBgColor = (status: InvoiceStatus): string => {
 			return "bg-yellow-100 text-yellow-800";
 		case "cancelled":
 			return "bg-gray-100 text-gray-800";
-		case "expired":
+		case "overdue":
 			return "bg-red-100 text-red-800";
 		default:
 			return "bg-gray-100 text-gray-800";
@@ -96,6 +97,38 @@ const getStatusBgColor = (status: InvoiceStatus): string => {
 const formatCurrency = (value: number): string => {
 	return `R$ ${value.toFixed(2).replace(".", ",")}`;
 };
+
+// Componente de filtro memorizado para evitar re-renderizações
+interface FilterInputProps {
+	column: Column<Invoice, unknown>;
+	placeholder: string;
+}
+
+const FilterInput = memo(({ column, placeholder }: FilterInputProps) => {
+	const [value, setValue] = useState<string>(
+		(column.getFilterValue() as string) ?? ""
+	);
+
+	// Função para aplicar o filtro quando Enter for pressionado
+	const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+		if (e.key === "Enter") {
+			column.setFilterValue(value);
+		}
+	};
+
+	return (
+		<Input
+			placeholder={placeholder}
+			value={value}
+			onChange={(e) => setValue(e.target.value)}
+			onKeyDown={handleKeyDown}
+			onBlur={() => column.setFilterValue(value)}
+			className="text-sm"
+		/>
+	);
+});
+
+FilterInput.displayName = "FilterInput";
 
 export function InvoicesPage() {
 	const navigate = useNavigate();
@@ -112,12 +145,7 @@ export function InvoicesPage() {
 			accessorKey: "value",
 			header: ({ column }) => (
 				<div className="flex">
-					<Input
-						placeholder="Valor"
-						value={(column.getFilterValue() as string) ?? ""}
-						onChange={(event) => column.setFilterValue(event.target.value)}
-						className="text-sm"
-					/>
+					<FilterInput column={column} placeholder="Valor" />
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
@@ -136,17 +164,13 @@ export function InvoicesPage() {
 			accessorKey: "status",
 			header: ({ column }) => (
 				<div className=" flex">
-					<Input
-						placeholder="Status"
-						value={(column.getFilterValue() as string) ?? ""}
-						onChange={(event) => column.setFilterValue(event.target.value)}
-						className="text-sm"
-					/>
+					<FilterInput column={column} placeholder="Status" />
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+						className="w-2"
 					>
-						<ArrowUpDown className="h-4 w-4" />
+						<ArrowUpDown className="h-4 w-2" />
 					</Button>
 				</div>
 			),
@@ -154,7 +178,7 @@ export function InvoicesPage() {
 				const status = row.getValue("status") as InvoiceStatus;
 				return (
 					<span
-						className={`px-2 py-1 rounded-md  font-light ${getStatusBgColor(
+						className={`px-2 py-1 rounded-md  font-medium ${getStatusBgColor(
 							status
 						)}`}
 					>
@@ -167,15 +191,11 @@ export function InvoicesPage() {
 			accessorKey: "client",
 			header: ({ column }) => (
 				<div className="flex">
-					<Input
-						placeholder="Cliente"
-						value={(column.getFilterValue() as string) ?? ""}
-						onChange={(event) => column.setFilterValue(event.target.value)}
-						className="text-sm"
-					/>
+					<FilterInput column={column} placeholder="Cliente" />
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+						className="w-2"
 					>
 						<ArrowUpDown className="h-4 w-4" />
 					</Button>
@@ -187,15 +207,11 @@ export function InvoicesPage() {
 			accessorKey: "id",
 			header: ({ column }) => (
 				<div className="flex">
-					<Input
-						placeholder="ID"
-						value={(column.getFilterValue() as string) ?? ""}
-						onChange={(event) => column.setFilterValue(event.target.value)}
-						className="text-sm"
-					/>
+					<FilterInput column={column} placeholder="ID" />
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+						className="w-2"
 					>
 						<ArrowUpDown className="h-4 w-4" />
 					</Button>
@@ -207,15 +223,11 @@ export function InvoicesPage() {
 			accessorKey: "date",
 			header: ({ column }) => (
 				<div className="flex">
-					<Input
-						placeholder="Data"
-						value={(column.getFilterValue() as string) ?? ""}
-						onChange={(event) => column.setFilterValue(event.target.value)}
-						className="text-sm"
-					/>
+					<FilterInput column={column} placeholder="Data" />
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+						className="w-2"
 					>
 						<ArrowUpDown className="h-4 w-4" />
 					</Button>
@@ -293,7 +305,6 @@ export function InvoicesPage() {
 		},
 	];
 
-	// Configuração da tabela com TanStack Table
 	const table = useReactTable({
 		data: mockInvoices,
 		columns,
@@ -318,8 +329,8 @@ export function InvoicesPage() {
 	};
 
 	return (
-		<div className="flex-1 bg-white p-6">
-			<div className="max-w-[1200px] mx-auto">
+		<div className="flex bg-white p-6">
+			<div className=" mx-auto">
 				<div className="flex items-center justify-between mb-8">
 					<div>
 						<h1 className="text-2xl font-semibold">Faturas</h1>
@@ -336,8 +347,8 @@ export function InvoicesPage() {
 				</div>
 
 				<div className="rounded-md border-none">
-					<Table>
-						<TableHeader className="border-b-1 border-b-gray-100 pb-4">
+					<Table className="mt-4">
+						<TableHeader className="border-b-1 border-b-gray-100  pb-4">
 							{table.getHeaderGroups().map((headerGroup) => (
 								<TableRow key={headerGroup.id} className="border-b-0">
 									{headerGroup.headers.map((header) => (
