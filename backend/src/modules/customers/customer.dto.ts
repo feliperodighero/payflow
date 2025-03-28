@@ -1,9 +1,6 @@
 import { IsString, IsEmail, IsUUID, IsOptional, IsObject } from 'class-validator';
 
 export class CreateCustomerDto {
-    @IsObject()
-    organization: Record<string, any>;
-
     @IsString()
     name: string;
 

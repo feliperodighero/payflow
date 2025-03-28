@@ -80,6 +80,16 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+  
+  redis-ui:
+    image: redis/redisinsight:2.44
+    ports:
+      - 8081:5540
+    volumes:
+      - ./data/redisinsight:/data
+    restart: unless-stopped
+    networks:
+      - payflow-network
 
 volumes:
   pgdata:

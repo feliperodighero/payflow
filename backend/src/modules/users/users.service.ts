@@ -102,6 +102,12 @@ export class UsersService {
         return this.userRepository.save(user);
     }
 
+    async attachUserToOrg(user: User, organization: Organization): Promise<User> {
+        const existingUser = await this.findOne(user.id);
+        existingUser.organization = organization;
+        return this.userRepository.save(existingUser);
+    }
+
     async setAsVerified(id: string): Promise<User> {
         const user = await this.findOne(id);
         user.is_verified = true;

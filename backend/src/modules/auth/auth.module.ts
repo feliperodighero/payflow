@@ -38,6 +38,6 @@ import { EmailService } from 'src/modules/emails/emails.service';
     ],
     providers: [AuthProvider, AuthService, EmailService, UsersService, SupabaseAuthService, ConfigService, JwtStrategy, LocalAuthService],
     controllers: [AuthController],
-    exports: [AuthProvider, AuthService, SupabaseAuthService, LocalAuthService],
+    exports: [AuthProvider, AuthService, JwtModule, UsersModule, SupabaseAuthService, LocalAuthService],
 })
 export class AuthModule { }

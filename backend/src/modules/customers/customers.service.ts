@@ -11,15 +11,17 @@ export class CustomersService {
         private readonly customerRepository: Repository<Customer>,
     ) { }
 
-    // Criar um organizatione
-    async create(data: CreateCustomerDto): Promise<Customer> {
-        const customer = this.customerRepository.create(data);
+    // Criar um customer
+    async create(data: CreateCustomerDto, organizationId: string): Promise<Customer> {
+        const newCustomer = { ...data, organization: { id: organizationId } };
+        const customer = this.customerRepository.create(newCustomer);
         return this.customerRepository.save(customer);
     }
 
-    // Buscar todos os organizationes
-    async findAll(): Promise<Customer[]> {
+    // Buscar todos os customers por org
+    async findAll(organizationId: string): Promise<Customer[]> {
         return this.customerRepository.find({
+            where: { organization: { id: organizationId } },
             relations: ['organization'],
             select: {
                 organization: {
@@ -29,10 +31,10 @@ export class CustomersService {
         });
     }
 
-    // Buscar um organizatione por id
-    async findOne(id: string): Promise<Customer> {
+    // Buscar um customer por id
+    async findOne(id: string, organizationId?: string): Promise<Customer> {
         const customer = await this.customerRepository.findOne({
-            where: { id },
+            where: { id, organization: { id: organizationId } },
             relations: ['organization'],
             select: {
                 organization: {
@@ -46,16 +48,16 @@ export class CustomersService {
         return customer;
     }
 
-    // Atualizar um organizatione
-    async update(id: string, data: UpdateCustomerDto): Promise<Customer> {
-        const customer = await this.findOne(id);
+    // Atualizar um customer
+    async update(id: string, data: UpdateCustomerDto, organizationId: string): Promise<Customer> {
+        const customer = await this.findOne(id, organizationId);
         Object.assign(customer, data);
         return this.customerRepository.save(customer);
     }
 
-    // Deletar um organizatione
-    async remove(id: string): Promise<void> {
-        const customer = await this.findOne(id);
+    // Deletar um customer
+    async remove(id: string, organizationId?: string): Promise<void> {
+        const customer = await this.findOne(id, organizationId);
         await this.customerRepository.remove(customer);
     }
 }

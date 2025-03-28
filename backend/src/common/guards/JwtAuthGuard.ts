@@ -2,27 +2,45 @@ import { Injectable, ExecutionContext, UnauthorizedException } from '@nestjs/com
 import { AuthGuard } from '@nestjs/passport';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
+import { JwtService } from '@nestjs/jwt';
+import Redis from 'ioredis';
+import { UsersService } from 'src/modules/users/users.service';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
-    constructor(private reflector: Reflector) {
+    constructor(
+        private reflector: Reflector,
+        private jwtService: JwtService,
+        private readonly userService: UsersService
+    ) {
         super();
     }
 
-    canActivate(context: ExecutionContext) {
+    async canActivate(context: ExecutionContext): Promise<boolean> {
         const isPublic = this.reflector.get<boolean>(IS_PUBLIC_KEY, context.getHandler());
+        if (isPublic) return true;
 
-        if (isPublic) {
-            return true; // Ignora o guard de autenticação se a rota for pública
+        const request = context.switchToHttp().getRequest();
+        const authHeader = request.headers.authorization;
+        const token = authHeader?.split(' ')[1];
+
+        if (!token) {
+            throw new UnauthorizedException('Token not found');
         }
 
-        return super.canActivate(context); // Caso contrário, aplica a autenticação JWT
-    }
+        try {
+            const decoded = this.jwtService.verify(token);
+            const user = await this.userService.findOne(decoded.sub);
 
-    handleRequest(err, user) {
-        if (err || !user) {
-            throw err || new UnauthorizedException('Usuário não autorizado');
+            if (!user) {
+                throw new UnauthorizedException('User not found');
+            }
+
+            request.user = user;
+            request.organization = user.organization || null
+            return true;
+        } catch (error) {
+            throw new UnauthorizedException('Invalid token');
         }
-        return user;
     }
 }

@@ -6,6 +6,8 @@ frontend/node_modules
 backend/dist
 backend/.env
 
+/data/*
+
 # Ambientes
 .env
 .env.local

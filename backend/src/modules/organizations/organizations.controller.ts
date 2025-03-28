@@ -1,22 +1,33 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, Res, HttpStatus, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Res, HttpStatus, UseGuards, Req } from '@nestjs/common';
 import { OrganizationsService } from './organizations.service';
 import { CreateOrganizationDto, UpdateOrganizationDto } from './organization.dto';
 import { Organization } from '../../database/entities/organization.entity';
 import { Response } from 'express';
 import { JwtAuthGuard } from 'src/common/guards/JwtAuthGuard';
 import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
+import { OrganizationScopeGuard } from 'src/common/guards/OrganizationScopeGuard';
+import { PermissionGuard } from 'src/common/guards/PermissionGuard';
+import { UsersService } from '../users/users.service';
 
 const AuthGuard = process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
 
 @Controller('organizations')
+@UseGuards(AuthGuard, OrganizationScopeGuard, PermissionGuard)
 export class OrganizationsController {
-    constructor(private readonly service: OrganizationsService) { }
+    constructor(
+        private readonly service: OrganizationsService,
+        private readonly usersService: UsersService
+    ) { }
 
     @UseGuards(AuthGuard)
     @Post()
-    async create(@Body() dto: CreateOrganizationDto): Promise<Organization> {
+    async create(@Body() dto: CreateOrganizationDto, @Req() req): Promise<Organization> {
         dto.status = 'active';
-        return this.service.create(dto);
+        const organization = await this.service.create(dto);
+
+        await this.usersService.attachUserToOrg(req.user, organization);
+
+        return organization;
     }
 
     @UseGuards(AuthGuard)

@@ -3,12 +3,7 @@ import { IAuthService } from '../interfaces/auth.service.interface';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { User } from 'src/database/entities/user.entity';
 import { Repository } from 'typeorm';
-import {
-  HttpException,
-  Inject,
-  NotFoundException,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { HttpException, Inject, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 import Redis from 'ioredis';
@@ -24,7 +19,7 @@ export class LocalAuthService implements IAuthService {
     private readonly userRepository: Repository<User>,
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
-    private readonly eventEmitter: EventEmitter2,
+    private readonly eventEmitter: EventEmitter2
   ) {
     this.redisClient = new Redis({
       host: process.env.REDIS_HOST || '127.0.0.1',
@@ -32,12 +27,7 @@ export class LocalAuthService implements IAuthService {
     });
   }
 
-  async signup(
-    email: string,
-    password: string,
-    first_name: string,
-    last_name: string,
-  ) {
+  async signup(email: string, password: string, first_name: string, last_name: string) {
     const userExists = await this.userRepository.findOne({ where: { email } });
     if (userExists) {
       throw new UnauthorizedException('Email already in use');
@@ -60,18 +50,10 @@ export class LocalAuthService implements IAuthService {
     console.log(token);
 
     const tokenHash = await bcrypt.hash(token, 10);
-    await this.redisClient.set(
-      `confirmation:${user.email}`,
-      tokenHash,
-      'EX',
-      60 * 60 * 24,
-    );
+    await this.redisClient.set(`confirmation:${user.email}`, tokenHash, 'EX', 60 * 60 * 24);
 
     // Emitir evento de envio de e-mail
-    this.eventEmitter.emit(
-      'auth.emailConfirmation',
-      new AuthEmailConfirmationEvent(user.email, token),
-    );
+    // this.eventEmitter.emit('auth.emailConfirmation', new AuthEmailConfirmationEvent(user.email, token));
 
     console.log('User created:', user);
 
@@ -79,15 +61,13 @@ export class LocalAuthService implements IAuthService {
   }
 
   async login(email: string, password: string) {
-    const user = await this.userRepository.findOne({ where: { email } });
+    const user = await this.userRepository.findOne({ where: { email }, relations: ['organization'] });
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
     if (!user.is_verified) {
-      throw new UnauthorizedException(
-        'Account not verified. Check your email.',
-      );
+      throw new UnauthorizedException('Account not verified. Check your email.');
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
@@ -95,32 +75,31 @@ export class LocalAuthService implements IAuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const payload = { email: user.email, sub: user.id };
+    const payload = {
+      email: user.email,
+      sub: user.id,
+      role: user.role,
+      organizationId: user.organization?.id || null,
+    };
+
     const access_token = this.jwtService.sign(payload);
 
     console.log('JWT_SECRET:', process.env.JWT_SECRET);
     console.log(access_token);
 
-    await this.redisClient.set(
-      `auth:token:${user.id}`,
-      access_token,
-      'EX',
-      3600,
-    );
+    await this.redisClient.set(`auth:token:${user.id}`, access_token, 'EX', 3600);
 
-    return { access_token };
+    return { access_token, needsOrganization: !user.organization };
   }
 
-  async validateToken(
-    access_token: string,
-  ): Promise<{ user: any; isAuthenticated: boolean }> {
+  async validateToken(access_token: string): Promise<{ user: any, isAuthenticated: boolean }> {
     try {
       const decoded = this.jwtService.verify(access_token);
       const token = await this.redisClient.get(`auth:token:${decoded.sub}`);
       return { user: decoded.sub, isAuthenticated: token === access_token };
     } catch (error) {
       throw new UnauthorizedException('Invalid token');
-    }
+    };
   }
 
   async validateUserEmail(email: string, token: string): Promise<any> {
@@ -144,7 +123,7 @@ export class LocalAuthService implements IAuthService {
       throw new UnauthorizedException('Token inválido');
     }
 
-    await this.userRepository.update(user.id, { is_verified: true });
+    await this.userRepository.update(user.id, { is_verified: true })
     await this.redisClient.del(`confirmation:${email}`);
 
     return { message: 'E-mail confirmado com sucesso!' };
