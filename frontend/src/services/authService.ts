@@ -41,10 +41,10 @@ export interface ApiResponse {
 
 // Interface para o payload do JWT
 export interface JwtPayload {
-	id: string;
+	sub: string; // O backend usa 'sub' para o ID do usuário (padrão JWT)
 	email: string;
 	role?: string;
-	org_id?: string;
+	organizationId?: string; // Backend usa 'organizationId' em vez de 'org_id'
 	first_name?: string;
 	last_name?: string;
 	exp?: number;
@@ -59,6 +59,8 @@ class AuthService {
 	 * Faz login do usuário
 	 */
 	async login(credentials: AuthCredentials): Promise<AuthResponse> {
+		console.log("[authService] Iniciando login com email:", credentials.email);
+
 		const response = await api.post<AuthResponse>("/auth/login", credentials);
 		const { access_token, refresh_token, user } = response.data;
 
@@ -66,7 +68,24 @@ class AuthService {
 			"[authService] Resposta de login completa:",
 			JSON.stringify(response.data, null, 2)
 		);
+		console.log("[authService] Token recebido:", access_token ? "Sim" : "Não");
+		console.log(
+			"[authService] Refresh token recebido:",
+			refresh_token ? "Sim" : "Não"
+		);
 		console.log("[authService] Dados do usuário retornados pelo login:", user);
+
+		// Verifica formato do token antes de salvar
+		if (access_token) {
+			if (!this.isValidJwt(access_token)) {
+				console.error(
+					"[authService] Token recebido não tem formato JWT válido:",
+					access_token
+				);
+			} else {
+				console.log("[authService] Token tem formato JWT válido");
+			}
+		}
 
 		// Salva o token no localStorage
 		setToken(access_token);
@@ -98,6 +117,9 @@ class AuthService {
 				);
 			}
 		}
+
+		// Depura token após login completo
+		this.debugToken();
 
 		return response.data;
 	}
@@ -247,15 +269,34 @@ class AuthService {
 			return false;
 		}
 
+		// Verificar formato do token antes de prosseguir
+		if (!this.isValidJwt(token)) {
+			console.error(
+				"[authService] Token encontrado mas formato inválido:",
+				token
+			);
+			this.clearAuth();
+			return false;
+		}
+
 		try {
 			// Atualizado para usar os dados retornados pelo endpoint /auth/verify
 			console.log("[authService] Verificando token com /auth/verify");
+			console.log("[authService] Token enviado:", token);
+			console.log("[authService] Cabeçalho de autorização:", `Bearer ${token}`);
+
 			const response = await api.get("/auth/verify");
 			console.log(
 				"[authService] Resposta completa de verify:",
 				JSON.stringify(response.data, null, 2)
 			);
 			const { user, isAuthenticated } = response.data;
+
+			console.log(
+				"[authService] isAuthenticated da resposta:",
+				isAuthenticated
+			);
+			console.log("[authService] Usuário da resposta:", user);
 
 			// Atualiza os dados do usuário no localStorage
 			if (user && isAuthenticated) {
@@ -307,6 +348,31 @@ class AuthService {
 		} catch (error: unknown) {
 			console.error("[authService] Erro ao verificar sessão:", error);
 
+			// Verificar tipo de erro
+			if (error && typeof error === "object") {
+				const axiosError = error as {
+					response?: {
+						status: number;
+						data: unknown;
+						headers: Record<string, string>;
+					};
+				};
+				if (axiosError.response) {
+					console.error("[authService] Resposta de erro:", {
+						status: axiosError.response.status,
+						data: axiosError.response.data,
+						headers: axiosError.response.headers,
+					});
+
+					// Se recebemos 401 (não autorizado), o token é inválido
+					if (axiosError.response.status === 401) {
+						console.log("[authService] Token rejeitado pelo servidor (401)");
+						this.clearAuth();
+						return false;
+					}
+				}
+			}
+
 			// Não limpar os tokens em caso de erro 404 (pode ser devido ao endpoint não existir)
 			if (
 				error &&
@@ -326,10 +392,143 @@ class AuthService {
 			// Se token inválido mas temos refresh token, o interceptor
 			// já deve ter cuidado da renovação
 			if (refreshToken) {
+				console.log("[authService] Usando refresh token para renovar a sessão");
 				return !!getToken();
 			}
 
 			this.clearAuth();
+			return false;
+		}
+	}
+
+	/**
+	 * Verifica e tenta renovar o token especificamente para operações que exigem organizationId
+	 * Este método é especialmente útil para rotas que exigem que o usuário esteja vinculado a uma organização
+	 */
+	async checkOrganizationAccess(): Promise<boolean> {
+		console.log("[authService] Verificando acesso à organização");
+
+		// Verificar se há token
+		const token = this.getToken();
+		if (!token) {
+			console.log("[authService] Sem token, acesso à organização negado");
+			return false;
+		}
+
+		// Decodificar token para verificar organizationId
+		const decodedToken = this.decodeToken();
+		if (decodedToken?.organizationId) {
+			console.log(
+				"[authService] Token já contém organizationId:",
+				decodedToken.organizationId
+			);
+			return true;
+		}
+
+		console.log(
+			"[authService] Token não contém organizationId, tentando renovar"
+		);
+
+		// Se não tiver organizationId, tentar obter informações completas do usuário
+		try {
+			// Tentar renovar o token via refresh
+			const refreshToken = this.getRefreshToken();
+
+			if (refreshToken) {
+				console.log(
+					"[authService] Tentando renovar token usando refresh token"
+				);
+				try {
+					// Tenta renovar o token com o refresh token
+					const response = await api.post<{
+						access_token: string;
+						refresh_token?: string;
+					}>(`/auth/refresh-token`, {
+						refresh_token: refreshToken,
+					});
+
+					if (response.data.access_token) {
+						// Salva o novo token
+						setToken(response.data.access_token);
+						if (response.data.refresh_token) {
+							setRefreshToken(response.data.refresh_token);
+						}
+
+						// Verifica se o novo token tem organizationId
+						const newToken = this.decodeToken();
+						if (newToken?.organizationId) {
+							console.log(
+								"[authService] Novo token obtido com organizationId:",
+								newToken.organizationId
+							);
+							return true;
+						} else {
+							console.log(
+								"[authService] Novo token obtido mas ainda sem organizationId"
+							);
+						}
+					}
+				} catch (refreshError) {
+					console.error("[authService] Erro ao renovar token:", refreshError);
+				}
+			}
+
+			// Se o refresh token não funcionou, tentar verificar a sessão via /auth/verify
+			console.log(
+				"[authService] Tentando obter informações do usuário via /auth/verify"
+			);
+			try {
+				// Usa o método checkSession para validar o token e obter dados atualizados
+				const isValidSession = await this.checkSession();
+
+				if (isValidSession) {
+					// Verifica novamente se o token agora tem organizationId
+					const updatedToken = this.decodeToken();
+					if (updatedToken?.organizationId) {
+						console.log(
+							"[authService] Novo token após checkSession contém organizationId:",
+							updatedToken.organizationId
+						);
+						return true;
+					} else {
+						console.log(
+							"[authService] Token verificado, mas ainda sem organizationId"
+						);
+					}
+				} else {
+					console.log("[authService] Sessão inválida após verificação");
+				}
+			} catch (verifyError) {
+				console.error("[authService] Erro ao verificar sessão:", verifyError);
+			}
+
+			// Como última tentativa, verificar se o usuário local tem alguma informação sobre organização
+			interface UserWithOrganization {
+				id: string;
+				email: string;
+				organization?: {
+					id: string;
+				};
+			}
+
+			const currentUser = this.getUser() as UserWithOrganization;
+			if (currentUser?.organization?.id) {
+				console.log(
+					"[authService] Usando organização dos dados locais do usuário:",
+					currentUser.organization.id
+				);
+				return true;
+			}
+
+			console.log(
+				"[authService] Não foi possível obter organizationId, acesso negado"
+			);
+			return false;
+		} catch (error) {
+			console.error(
+				"[authService] Erro ao verificar acesso à organização:",
+				error
+			);
 			return false;
 		}
 	}
@@ -408,10 +607,74 @@ class AuthService {
 		try {
 			const decoded = jwtDecode<JwtPayload>(token);
 			console.log("[authService] Token decodificado:", decoded);
+			// Verifica se tem os campos esperados e alerta caso não tenha
+			if (!decoded.sub) {
+				console.warn(
+					"[authService] Token não contém campo 'sub' (ID do usuário)"
+				);
+			}
+			if (!decoded.email) {
+				console.warn("[authService] Token não contém campo 'email'");
+			}
 			return decoded;
 		} catch (error) {
 			console.error("[authService] Erro ao decodificar token:", error);
 			return null;
+		}
+	}
+
+	/**
+	 * Método para depuração do token atual
+	 */
+	debugToken(): void {
+		const token = getToken();
+		if (!token) {
+			console.log("[authService] Depuração: Nenhum token encontrado");
+			return;
+		}
+
+		console.log("[authService] Depuração: Token bruto", token);
+
+		// Tenta decodificar o token manualmente para diagnosticar problemas
+		try {
+			// Divide o token em suas partes (header, payload, signature)
+			const parts = token.split(".");
+			if (parts.length !== 3) {
+				console.error(
+					"[authService] Depuração: Token não tem formato válido de JWT (deve ter 3 partes)"
+				);
+				return;
+			}
+
+			// Decodifica o payload para verificar sua estrutura
+			try {
+				const payloadBase64 = parts[1];
+				const decodedPayload = JSON.parse(atob(payloadBase64));
+				console.log(
+					"[authService] Depuração: Payload decodificado manualmente:",
+					decodedPayload
+				);
+
+				// Lista todos os campos presentes no payload
+				console.log(
+					"[authService] Depuração: Campos do payload:",
+					Object.keys(decodedPayload)
+				);
+			} catch (innerError) {
+				console.error(
+					"[authService] Depuração: Erro ao decodificar payload:",
+					innerError
+				);
+			}
+
+			// Tenta decodificar com a biblioteca
+			const decodedWithLib = this.decodeToken();
+			console.log(
+				"[authService] Depuração: Decodificado com biblioteca:",
+				decodedWithLib
+			);
+		} catch (error) {
+			console.error("[authService] Depuração: Erro ao analisar token:", error);
 		}
 	}
 
@@ -431,7 +694,7 @@ class AuthService {
 		// Se temos apenas o token payload, construir um objeto de usuário básico
 		if (!storedUser && tokenPayload) {
 			const user: User = {
-				id: tokenPayload.id,
+				id: tokenPayload.sub, // Usa sub do payload como ID do usuário
 				email: tokenPayload.email,
 				first_name: tokenPayload.first_name || "",
 				last_name: tokenPayload.last_name || "",
@@ -448,6 +711,7 @@ class AuthService {
 			const mergedUser: User = {
 				...storedUser,
 				// Sobrescrever com dados do token que são mais recentes
+				id: tokenPayload.sub || storedUser.id, // Usa sub como ID
 				email: tokenPayload.email || storedUser.email,
 				role: tokenPayload.role || storedUser.role || "",
 			};
@@ -462,6 +726,65 @@ class AuthService {
 
 		// Se chegou aqui, temos apenas dados do localStorage
 		return storedUser;
+	}
+
+	/**
+	 * Verifica se uma string tem o formato básico de um JWT
+	 */
+	isValidJwt(token: string): boolean {
+		if (!token) return false;
+
+		// Um JWT válido tem formato xxxxx.yyyyy.zzzzz (três partes separadas por ponto)
+		const parts = token.split(".");
+		if (parts.length !== 3) {
+			console.error(
+				"[authService] Token não tem 3 partes separadas por ponto:",
+				parts.length
+			);
+			return false;
+		}
+
+		// Cada parte deve ser uma string base64 válida
+		try {
+			// Header
+			const header = atob(this.base64UrlDecode(parts[0]));
+			// Payload
+			const payload = atob(this.base64UrlDecode(parts[1]));
+
+			// Verificar se o header e payload são JSONs válidos
+			JSON.parse(header);
+			JSON.parse(payload);
+
+			// Se chegou até aqui, o formato é válido
+			return true;
+		} catch (error) {
+			console.error("[authService] Erro ao decodificar token:", error);
+			return false;
+		}
+	}
+
+	/**
+	 * Converte Base64Url para Base64 padrão
+	 */
+	base64UrlDecode(input: string): string {
+		// Substituir caracteres Base64Url para Base64 padrão
+		let output = input.replace(/-/g, "+").replace(/_/g, "/");
+
+		// Adicionar padding se necessário
+		switch (output.length % 4) {
+			case 0:
+				break; // Não precisa de padding
+			case 2:
+				output += "==";
+				break;
+			case 3:
+				output += "=";
+				break;
+			default:
+				throw new Error("String base64url inválida");
+		}
+
+		return output;
 	}
 }
 

@@ -28,12 +28,23 @@ export interface Customer {
 
 export interface Invoice {
 	id: string;
-	clientId: string;
-	value: number;
-	status: "pending" | "paid" | "expired" | "canceled";
+	amount: number;
 	dueDate: string;
+	status: "pending" | "paid" | "overdue" | "canceled";
+	paymentMethod: "boleto" | "pix" | "cartão";
+	gatewayReference?: string;
 	createdAt: string;
+	updatedAt?: string;
 	paidAt?: string;
+	organization: {
+		id: string;
+	};
+	customer: {
+		id: string;
+	};
+	subscription?: {
+		id: string;
+	};
 }
 
 export interface PaymentMethod {

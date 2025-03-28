@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { AxiosError } from "axios";
@@ -10,19 +10,71 @@ export function LoginPage() {
 	const [error, setError] = useState<string | null>(null);
 	const [isUnverified, setIsUnverified] = useState(false);
 	const [resendingEmail, setResendingEmail] = useState(false);
-	const { login, loading } = useAuth();
+	const [loginSuccess, setLoginSuccess] = useState(false);
+	const { login, loading, user, isAuthenticated, debugAuthState } = useAuth();
 	const navigate = useNavigate();
+
+	// Efeito para monitorar mudanças no estado de autenticação
+	useEffect(() => {
+		// Só executa se tiver acabado de fazer login com sucesso
+		if (loginSuccess && isAuthenticated && user) {
+			console.log(
+				"[LoginPage] Login detectado como bem-sucedido, redirecionando"
+			);
+			console.log("[LoginPage] Estado de autenticação atual:", {
+				isAuthenticated,
+				user,
+			});
+			debugAuthState();
+
+			// Adiciona um pequeno atraso para garantir que tudo seja atualizado
+			setTimeout(() => {
+				navigate("/customers", { replace: true });
+			}, 500);
+		}
+	}, [loginSuccess, isAuthenticated, user, navigate, debugAuthState]);
 
 	const handleLogin = async (e: React.FormEvent) => {
 		e.preventDefault();
 		setError(null);
 		setIsUnverified(false);
+		setLoginSuccess(false);
+		console.log("[LoginPage] Iniciando processo de login");
 
 		try {
-			await login({ email, password });
+			console.log("[LoginPage] Chamando função login do AuthContext");
+			const response = await login({ email, password });
+			console.log("[LoginPage] Login bem-sucedido:", response);
+			console.log(
+				"[LoginPage] Estado após login - isAuthenticated:",
+				isAuthenticated
+			);
+			console.log("[LoginPage] Estado após login - user:", user);
 
-			// Redireciona para o dashboard
-			navigate("/customers", { replace: true });
+			// Verificar token novamente
+			const token = authService.getToken();
+			console.log(
+				"[LoginPage] Token após login:",
+				token ? "Presente" : "Ausente"
+			);
+
+			// Verificar se pode ser decodificado
+			if (token) {
+				try {
+					const decoded = authService.decodeToken();
+					console.log("[LoginPage] Token decodificado:", decoded);
+				} catch (decodeError) {
+					console.error("[LoginPage] Erro ao decodificar token:", decodeError);
+				}
+			}
+
+			// Marca o login como bem-sucedido para o useEffect redirecionar
+			setLoginSuccess(true);
+
+			// O redirecionamento será feito pelo useEffect
+			console.log(
+				"[LoginPage] Login marcado como bem-sucedido, aguardando redirecionamento"
+			);
 		} catch (error: unknown) {
 			console.error("[LoginPage] Erro de login:", error);
 

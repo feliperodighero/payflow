@@ -108,7 +108,7 @@ export function Sidebar({ items }: SidebarProps) {
 			<style>{sidebarStyles}</style>
 			<div className="flex h-screen ">
 				{/* Barra lateral principal */}
-				<div className="h-screen w-[72px] flex flex-col bg-white border-gray-200">
+				<div className="h-screen w-[72px] flex justify-center flex-col bg-white border-gray-200">
 					<div className="p-3">
 						<div className="w-12 h-12 flex items-center justify-center transition-all cursor-pointer mb-2">
 							<img
@@ -151,7 +151,7 @@ export function Sidebar({ items }: SidebarProps) {
 						})}
 					</nav>
 
-					<div className="p-3 mt-auto">
+					<div className="flex items-center justify-center pb-3 mt-auto">
 						<UserMenu />
 					</div>
 				</div>

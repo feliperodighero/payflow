@@ -1,9 +1,37 @@
 import api from "./api";
 import { Invoice } from "../types";
+import authService from "./authService";
+
+// Interface para parâmetros de filtro de faturas
+export interface InvoiceFilterParams {
+	status?: string;
+	customerId?: string;
+	minAmount?: number;
+	maxAmount?: number;
+	startDate?: string;
+	endDate?: string;
+	page?: number;
+	limit?: number;
+	sort?: string;
+	order?: "ASC" | "DESC";
+}
 
 export const invoiceService = {
-	async getAll(): Promise<Invoice[]> {
-		const response = await api.get("/invoices");
+	async getAll(filters?: InvoiceFilterParams): Promise<Invoice[]> {
+		const params = new URLSearchParams();
+
+		// Adiciona filtros à query se existirem
+		if (filters) {
+			Object.entries(filters).forEach(([key, value]) => {
+				if (value !== undefined && value !== null) {
+					params.append(key, value.toString());
+				}
+			});
+		}
+
+		// Consulta usando os filtros definidos
+		const query = params.toString() ? `?${params.toString()}` : "";
+		const response = await api.get(`/invoices${query}`);
 		return response.data;
 	},
 
@@ -18,7 +46,24 @@ export const invoiceService = {
 	},
 
 	async create(invoice: Omit<Invoice, "id" | "createdAt">): Promise<Invoice> {
-		const response = await api.post("/invoices", invoice);
+		// Obtém ID da organização do token se disponível
+		const tokenInfo = authService.decodeToken();
+
+		// Certifica-se que o invoice tem a propriedade organization
+		const invoiceData = { ...invoice };
+
+		// Se o invoice não tiver organization e o token tiver organizationId,
+		// adiciona a organização automaticamente
+		if (
+			tokenInfo?.organizationId &&
+			(!invoiceData.organization || !invoiceData.organization.id)
+		) {
+			invoiceData.organization = {
+				id: tokenInfo.organizationId,
+			};
+		}
+
+		const response = await api.post("/invoices", invoiceData);
 		return response.data;
 	},
 

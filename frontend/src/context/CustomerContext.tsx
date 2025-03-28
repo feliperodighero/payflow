@@ -3,6 +3,7 @@ import React, {
 	useContext,
 	ReactNode,
 	useCallback,
+	useEffect,
 } from "react";
 import { Customer } from "../types";
 import { useQuery } from "@tanstack/react-query";
@@ -24,6 +25,7 @@ interface CustomerContextData {
 		customer: Partial<Customer>
 	) => Promise<Customer>;
 	deleteCustomer: (id: string) => Promise<void>;
+	hasOrganizationAccess: boolean;
 }
 
 const CustomerContext = createContext<CustomerContextData>(
@@ -35,14 +37,33 @@ interface CustomerProviderProps {
 }
 
 export function CustomerProvider({ children }: CustomerProviderProps) {
-	const { isAuthenticated } = useAuth();
+	const { isAuthenticated, checkOrgAccess } = useAuth();
+	const [hasOrganizationAccess, setHasOrganizationAccess] =
+		React.useState<boolean>(false);
+
+	// Verificar acesso à organização quando o usuário estiver autenticado
+	useEffect(() => {
+		async function verifyOrgAccess() {
+			if (isAuthenticated) {
+				console.log("[CustomerContext] Verificando acesso à organização");
+				const hasAccess = await checkOrgAccess();
+				setHasOrganizationAccess(hasAccess);
+				console.log("[CustomerContext] Acesso à organização:", hasAccess);
+			} else {
+				setHasOrganizationAccess(false);
+			}
+		}
+
+		verifyOrgAccess();
+	}, [isAuthenticated, checkOrgAccess]);
 
 	// Query para listar clientes
 	const customersQuery = useQuery({
 		queryKey: ["customers"],
 		queryFn: () => customerService.getAll(),
 		staleTime: 5 * 60 * 1000, // 5 minutos
-		enabled: isAuthenticated, // Só busca se o usuário estiver autenticado
+		enabled: isAuthenticated && hasOrganizationAccess, // Só busca se o usuário estiver autenticado e tiver acesso
+		retry: false, // Não tenta novamente se falhar para evitar loops
 	});
 
 	// Função para obter um cliente específico
@@ -54,6 +75,24 @@ export function CustomerProvider({ children }: CustomerProviderProps) {
 		});
 	}, []);
 
+	// Função para buscar clientes de forma manual
+	const fetchCustomers = useCallback(async () => {
+		try {
+			// Verificar acesso antes de buscar
+			const hasAccess = await checkOrgAccess();
+			if (!hasAccess) {
+				throw new Error(
+					"Sem acesso à organização. Por favor, faça login novamente."
+				);
+			}
+
+			return await customerService.getAll();
+		} catch (error) {
+			console.error("[CustomerContext] Erro ao buscar clientes:", error);
+			throw error;
+		}
+	}, [checkOrgAccess]);
+
 	return (
 		<CustomerContext.Provider
 			value={{
@@ -62,12 +101,13 @@ export function CustomerProvider({ children }: CustomerProviderProps) {
 				error: customersQuery.error
 					? (customersQuery.error as Error).message
 					: null,
-				fetchCustomers: async () => customerService.getAll(),
+				fetchCustomers,
 				getCustomer,
 				createCustomer: async (customer) => customerService.create(customer),
 				updateCustomer: async (id, customer) =>
 					customerService.update(id, customer),
 				deleteCustomer: async (id) => customerService.delete(id),
+				hasOrganizationAccess,
 			}}
 		>
 			{children}
