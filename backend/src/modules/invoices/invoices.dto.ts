@@ -3,9 +3,6 @@ import { Type } from 'class-transformer';
 
 export class CreateInvoiceDto {
     @IsObject()
-    organization: Record<string, any>;
-
-    @IsObject()
     customer: Record<string, any>;
 
     @IsObject()

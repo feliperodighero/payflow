@@ -12,14 +12,42 @@ export class InvoicesService {
     ) { }
 
     // Criar um fatura
-    async create(data: CreateInvoiceDto): Promise<Invoice> {
-        const invoice = this.invoiceRepository.create(data);
-        return this.invoiceRepository.save(invoice);
+    async create(data: CreateInvoiceDto, organizationId: string): Promise<Invoice> {
+        const newInvoice = this.invoiceRepository.create({
+            ...data, organization: { id: organizationId }
+        });
+
+        const savedInvoice = await this.invoiceRepository.save(newInvoice);
+
+        const invoice = await this.invoiceRepository.findOne({
+            where: { id: savedInvoice.id },
+            relations: ['organization', 'customer', 'subscription'],
+            select: {
+                id: true,
+                amount: true,
+                status: true,
+                paymentMethod: true,
+                gatewayReference: true,
+                dueDate: true,
+                organization: { id: true },
+                customer: { id: true, name: true },
+                subscription: { id: true }
+            }
+        });
+
+        if (!invoice) {
+            throw new NotFoundException(`Invoice with id ${savedInvoice.id} not found`);
+        }
+
+        return invoice;
     }
 
     // Buscar todos os faturas
-    async findAll(): Promise<Invoice[]> {
+    async findAll(organizationId: string): Promise<Invoice[]> {
         return this.invoiceRepository.find({
+            where: {
+                organization: { id: organizationId }
+            },
             relations: ['organization', 'customer', 'subscription'],
             select: {
                 organization: {
@@ -36,9 +64,9 @@ export class InvoicesService {
     }
 
     // Buscar um fatura por id
-    async findOne(id: string): Promise<Invoice> {
+    async findOne(id: string, organizationId: string): Promise<Invoice> {
         const invoice = await this.invoiceRepository.findOne({
-            where: { id },
+            where: { id, organization: { id: organizationId } },
             relations: ['organization', 'customer', 'subscription'],
             select: {
                 organization: {
@@ -59,15 +87,15 @@ export class InvoicesService {
     }
 
     // Atualizar um fatura
-    async update(id: string, data: UpdateInvoiceDto): Promise<Invoice> {
-        const invoice = await this.findOne(id);
+    async update(id: string, data: UpdateInvoiceDto, organizationId: string): Promise<Invoice> {
+        const invoice = await this.findOne(id, organizationId);
         Object.assign(invoice, data);
         return this.invoiceRepository.save(invoice);
     }
 
     // Deletar um fatura
-    async remove(id: string): Promise<void> {
-        const invoice = await this.findOne(id);
+    async remove(id: string, organizationId: string): Promise<void> {
+        const invoice = await this.findOne(id, organizationId);
         await this.invoiceRepository.remove(invoice);
     }
 }

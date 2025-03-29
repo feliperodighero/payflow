@@ -38,10 +38,10 @@ export class SubscriptionCronService {
                     status: 'pending',
                     paymentMethod: 'card',
                     gatewayReference: '123456',
-                    organization: subscription.organization,
                     customer: subscription.customer,
                     subscription: subscription,
-                } as CreateInvoiceDto
+                } as CreateInvoiceDto,
+                subscription.organization.id
             );
 
             this.logger.log(`Invoice criada para subscription ${subscription.id}: ${invoice.id}`);
