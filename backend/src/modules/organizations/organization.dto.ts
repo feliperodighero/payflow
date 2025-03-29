@@ -11,10 +11,10 @@ export class CreateOrganizationDto {
     phone: string;
 
     @IsIn(['cnpj', 'ein', 'vat'])
-    docType: string;
+    taxIdType: string;
 
     @IsString()
-    document: string;
+    taxId: string;
 
     @IsString()
     country: string;

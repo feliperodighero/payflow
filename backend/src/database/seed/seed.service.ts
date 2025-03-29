@@ -19,8 +19,8 @@ export class SeedService {
                 name: faker.company.name(),
                 email: faker.internet.email(),
                 phone: faker.phone.number(),
-                docType: faker.helpers.arrayElement(["cnpj", "ein", "vat"]),
-                document: faker.string.uuid(),
+                taxIdType: faker.helpers.arrayElement(["cnpj", "ein", "vat"]),
+                taxId: faker.string.uuid(),
                 country: faker.location.countryCode(),
                 status: faker.helpers.arrayElement(["active", "inactive", "suspended"]),
             });
@@ -43,8 +43,8 @@ export class SeedService {
                 name: faker.person.fullName(),
                 email: faker.internet.email(),
                 phone: faker.phone.number(),
-                docType: faker.helpers.arrayElement(["cnpj", "ein", "vat"]),
-                document: faker.string.uuid(),
+                taxIdType: faker.helpers.arrayElement(["cnpj", "ein", "vat"]),
+                taxId: faker.string.uuid(),
                 country: faker.location.countryCode(),
                 organization: randomOrganization,
             });

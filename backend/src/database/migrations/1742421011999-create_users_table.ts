@@ -48,8 +48,7 @@ export class CreateUsersTable1742421011999 implements MigrationInterface {
                     },
                     {
                         name: 'role',
-                        type: 'enum',
-                        enum: ['user', 'admin'],
+                        type: 'varchar',
                         default: "user",
                     },
                     {

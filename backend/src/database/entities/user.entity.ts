@@ -22,7 +22,7 @@ export class User {
     @Column({ type: 'boolean', default: false })
     is_verified: boolean;
 
-    @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
+    @Column({ default: "active" })
     role: string;
 
     @ManyToOne(() => Organization, (organization) => organization.customers, { onDelete: "CASCADE" })

@@ -30,13 +30,13 @@ export class CreateOrganizationsTable1742407967072 implements MigrationInterface
                         isNullable: true,
                     },
                     {
-                        name: "docType",
+                        name: "taxIdType",
                         type: "varchar",
                         isNullable: false,
                         comment: "cnpj, ein, vat",
                     },
                     {
-                        name: "document",
+                        name: "taxId",
                         type: "varchar",
                         isUnique: true,
                         isNullable: false,

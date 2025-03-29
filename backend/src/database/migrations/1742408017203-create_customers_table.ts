@@ -46,13 +46,13 @@ export class CreateCustomersTable1742408017203 implements MigrationInterface {
                         isNullable: false,
                     },
                     {
-                        name: "docType",
+                        name: "taxIdType",
                         type: "varchar",
                         isNullable: false,
                         comment: "cnpj, cpf, passport",
                     },
                     {
-                        name: "document",
+                        name: "taxId",
                         type: "varchar",
                         isUnique: true,
                         isNullable: false,

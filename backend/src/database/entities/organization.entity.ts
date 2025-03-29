@@ -26,10 +26,10 @@ export class Organization {
     phone: string;
 
     @Column()
-    docType: string; // 'cnpj', 'ein', 'vat'
+    taxIdType: string; // 'cnpj', 'ein', 'vat'
 
     @Column({ unique: true })
-    document: string;
+    taxId: string;
 
     @Column({ length: 2 })
     country: string;

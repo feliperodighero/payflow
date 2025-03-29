@@ -15,10 +15,10 @@ export class CreateCustomerDto {
     country: string;
 
     @IsString()
-    docType: string;
+    taxIdType: string;
 
     @IsString()
-    document: string;
+    taxId: string;
 }
 
 export class UpdateCustomerDto extends CreateCustomerDto { }

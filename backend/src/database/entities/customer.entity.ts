@@ -29,10 +29,10 @@ export class Customer {
     country: string;
 
     @Column()
-    docType: string; // 'cnpj', 'cpf', 'passport'
+    taxIdType: string; // 'cnpj', 'cpf', 'passport'
 
     @Column({ unique: true })
-    document: string;
+    taxId: string;
 
     @CreateDateColumn()
     createdAt: Date;
