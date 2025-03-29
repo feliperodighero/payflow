@@ -1,4 +1,4 @@
-import { HttpException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { HttpException, Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../../database/entities/user.entity';
@@ -7,6 +7,7 @@ import * as bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 import Redis from 'ioredis';
 import { Organization } from 'src/database/entities/organization.entity';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class UsersService {
@@ -17,6 +18,7 @@ export class UsersService {
         private readonly userRepository: Repository<User>,
         @InjectRepository(Organization)
         private readonly organizationRepository: Repository<Organization>,
+        private readonly eventEmitter: EventEmitter2
     ) {
         this.redisClient = new Redis({
             host: process.env.REDIS_HOST || '127.0.0.1',
@@ -24,99 +26,117 @@ export class UsersService {
         });
     }
 
-    async create(data: CreateUserDto): Promise<User> {
-        const existingUser = await this.userRepository.findOne({ where: { email: data.email } });
-
-        if (existingUser) {
-            throw new HttpException('Email already registered', 400);
-        }
-
-        const hashedPassword = await bcrypt.hash(data.password, 10);
-        const user = this.userRepository.create({ ...data, password: hashedPassword });
-
-        await this.userRepository.save(user);
-
-        const token = uuidv4();
-        await this.redisClient.set(`confirmation:${user.email}`, token, 'EX', 60 * 60 * 24); // Expira em 24h
-
-        // this.eventEmitter.emit('user.emailConfirmation', { email: user.email, token });
-
-        return user;
-    }
-
-    async inviteUser(email: string, organizationId: string) {
+    async inviteUser(email: string, role: string, organizationId: string) {
         const organization = await this.organizationRepository.findOne({ where: { id: organizationId } });
-
         if (!organization) {
             throw new NotFoundException('Organization not found');
         }
 
-        const user = this.userRepository.create({
+        let user = await this.userRepository.findOne({ where: { email } });
+        if (user) {
+            throw new HttpException('User already registered', 400);
+        }
+
+        user = this.userRepository.create({
             email,
+            first_name: '',
+            last_name: '',
             is_verified: false,
-            role: 'user',
+            role: role,
             organization,
+            // No password yet - will be set during account completion
         });
 
         await this.userRepository.save(user);
 
-        // Criar token de convite
         const token = uuidv4();
         const tokenHash = await bcrypt.hash(token, 10);
+
         await this.redisClient.set(`invite:${email}`, tokenHash, 'EX', 60 * 60 * 24);
 
         // Enviar e-mail com link de convite
-        // this.eventEmitter.emit('user.invite', { email, token });
+        // this.eventEmitter.emit(
+        //     'user.inviteToOrg',
+        //     { email, token, organizationName: organization.name }
+        // );
 
-        return { message: 'Convite enviado' };
+        console.log(`Invitation token for ${email}: ${token}`); // For development
+
+        return { message: 'Invitation sent successfully' };
+    }
+
+    async completeInvitedUserRegistration(
+        email: string,
+        token: string,
+        userData: { first_name: string; last_name: string; password: string }
+    ): Promise<User> {
+        const user = await this.userRepository.findOne({ where: { email } });
+        if (!user) {
+            throw new NotFoundException(`No invitation found for email ${email}`);
+        }
+
+        const storedTokenHash = await this.redisClient.get(`invite:${email}`);
+        if (!storedTokenHash) {
+            throw new UnauthorizedException('Invitation expired or invalid');
+        }
+
+        const isValidToken = await bcrypt.compare(token, storedTokenHash);
+        if (!isValidToken) {
+            throw new UnauthorizedException('Invalid invitation token');
+        }
+
+        const hashedPassword = await bcrypt.hash(userData.password, 10);
+
+        user.first_name = userData.first_name;
+        user.last_name = userData.last_name;
+        user.password = hashedPassword;
+        user.is_verified = true;
+
+        await this.userRepository.save(user);
+
+        await this.redisClient.del(`invite:${email}`);
+
+        return user;
     }
 
 
-    async findAll(): Promise<User[]> {
-        return this.userRepository.find();
+    async findAll(organizationId: string): Promise<User[]> {
+        return this.userRepository.find({ where: { organization: { id: organizationId } } });
     }
 
-    async findOne(id: string): Promise<User> {
-        const user = await this.userRepository.findOne({ where: { id } });
+    async findOne(id: string, organizationId?: string): Promise<User> {
+        const user = await this.userRepository.findOne({ where: { id, organization: { id: organizationId } } });
         if (!user) {
             throw new NotFoundException(`User with id ${id} not found`);
         }
         return user;
     }
 
-    async findByOrg(organizationId: string): Promise<User[]> {
-        return this.userRepository.find({ where: { organization: { id: organizationId } } });
-    }
-
-    async findByEmail(email: string): Promise<User> {
-        const user = await this.userRepository.findOne({ where: { email } });
-        if (!user) {
-            throw new NotFoundException(`User with email ${email} not found`);
-        }
-        return user;
-    }
-
-    async update(id: string, data: UpdateUserDto): Promise<User> {
-        const user = await this.findOne(id);
+    async update(id: string, data: UpdateUserDto, organizationId: string): Promise<User> {
+        const user = await this.findOne(id, organizationId);
         Object.assign(user, data);
         return this.userRepository.save(user);
     }
 
-    async attachUserToOrg(user: User, organization: Organization): Promise<User> {
-        const existingUser = await this.findOne(user.id);
+    async attachUserToOrg(userId: string, organizationId: string): Promise<User> {
+        const existingUser = await this.userRepository.findOne({ where: { id: userId } });
+        if (!existingUser) {
+            throw new NotFoundException(`User with id ${userId} not found`);
+        }
+
+        const organization = await this.organizationRepository.findOne({ where: { id: organizationId } });
+        if (!organization) {
+            throw new NotFoundException(`Organization with id ${organizationId} not found`);
+        }
+
         existingUser.organization = organization;
+
         return this.userRepository.save(existingUser);
     }
 
-    async setAsVerified(id: string): Promise<User> {
-        const user = await this.findOne(id);
-        user.is_verified = true;
-        return this.userRepository.save(user);
-    }
-
     // Deletar um usuário
-    async remove(id: string): Promise<void> {
-        const user = await this.findOne(id);
+    async remove(id: string, organizationId: string): Promise<void> {
+        const user = await this.findOne(id, organizationId);
         await this.userRepository.remove(user);
     }
 }

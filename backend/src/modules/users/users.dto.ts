@@ -2,10 +2,6 @@ import { IsUUID, IsDate, IsString, IsIn, IsObject, IsOptional, IsEmail, IsStrong
 import { Type } from 'class-transformer';
 
 export class CreateUserDto {
-    @IsObject()
-    @IsOptional()
-    organization: Record<string, any>;
-
     @IsString()
     @IsEmail()
     email: string;

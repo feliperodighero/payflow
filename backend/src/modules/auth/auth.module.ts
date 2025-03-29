@@ -1,6 +1,6 @@
 import 'dotenv/config';
 
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module';
@@ -22,6 +22,7 @@ import { EmailService } from 'src/modules/emails/emails.service';
 
 @Module({
     imports: [
+        forwardRef(() => UsersModule),
         TypeOrmModule.forFeature([User]),
         JwtModule.registerAsync({
             imports: [ConfigModule],
@@ -31,7 +32,6 @@ import { EmailService } from 'src/modules/emails/emails.service';
                 signOptions: { expiresIn: '60m' },
             }),
         }),
-        UsersModule,
         ListenersModule,
         EventsModule,
         ConfigModule.forRoot(),

@@ -1,41 +1,68 @@
-import { Controller, Get, Post, Body, Param, Patch, Delete, Inject, Query, NotFoundException, HttpException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, UseGuards, Req, Put, Res } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto, UpdateUserDto } from './users.dto';
-import Redis from 'ioredis';
+import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
+import { JwtAuthGuard } from 'src/common/guards/JwtAuthGuard';
+import { OrganizationScopeGuard } from 'src/common/guards/OrganizationScopeGuard';
+import { PermissionGuard } from 'src/common/guards/PermissionGuard';
+import { Public } from 'src/common/decorators/public.decorator';
+import { Action, RequirePermission } from 'src/common/decorators/rolePermission.decorator';
+import { Response } from 'express';
+
+const AuthGuard = process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
 
 @Controller('users')
+@UseGuards(AuthGuard, OrganizationScopeGuard, PermissionGuard)
 export class UsersController {
     constructor(
         private readonly usersService: UsersService,
     ) { }
 
-    @Post()
-    create(@Body() dto: CreateUserDto) {
-        return this.usersService.create(dto);
+    @RequirePermission(Action.CREATE)
+    @Post('invite')
+    inviteUser(@Req() req, @Body() dto: { email: string; role: string }) {
+        return this.usersService.inviteUser(
+            dto.email,
+            dto.role,
+            req.user.organizationId
+        );
     }
 
+    @Public()
+    @Post('accept-invitation')
+    async acceptInvitation(@Body() dto: { user: CreateUserDto, token: string }) {
+        return this.usersService.completeInvitedUserRegistration(
+            dto.user.email, dto.token,
+            {
+                first_name: dto.user.first_name,
+                last_name: dto.user.last_name,
+                password: dto.user.password
+            }
+        );
+    }
+
+    @RequirePermission(Action.READ)
     @Get()
-    findAll() {
-        return this.usersService.findAll();
+    findAll(@Req() req) {
+        return this.usersService.findAll(req.user.organizationId);
     }
 
+    @RequirePermission(Action.READ)
     @Get(':id')
-    findOne(@Param('id') id: string) {
-        return this.usersService.findOne(id);
+    findOne(@Req() req, @Param('id') id: string) {
+        return this.usersService.findOne(id, req.user.organizationId);
     }
 
-    @Get(':id')
-    findByOrg(@Param('organizationId') id: string) {
-        return this.usersService.findByOrg(id);
+    @RequirePermission(Action.UPDATE)
+    @Put(':id')
+    update(@Req() req, @Param('id') id: string, @Body() dto: UpdateUserDto) {
+        return this.usersService.update(id, dto, req.user.organizationId);
     }
 
-    @Patch(':id')
-    update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
-        return this.usersService.update(id, dto);
-    }
-
+    @RequirePermission(Action.DELETE)
     @Delete(':id')
-    remove(@Param('id') id: string) {
-        return this.usersService.remove(id);
+    async remove(@Req() req, @Param('id') id: string, @Res() res: Response): Promise<Response> {
+        await this.usersService.remove(id, req.user.organizationId);
+        return res.status(204).send();
     }
 }
