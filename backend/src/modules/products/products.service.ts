@@ -12,14 +12,16 @@ export class ProductsService {
     ) { }
 
     // Criar um produto
-    async create(data: CreateProductDto): Promise<Product> {
-        const product = this.productRepository.create(data);
+    async create(data: CreateProductDto, organizationId: string): Promise<Product> {
+        const newProduct = { ...data, organization: { id: organizationId } };
+        const product = this.productRepository.create(newProduct);
         return this.productRepository.save(product);
     }
 
     // Buscar todos os produtos
-    async findAll(): Promise<Product[]> {
+    async findAll(organizationId: string): Promise<Product[]> {
         return this.productRepository.find({
+            where: { organization: { id: organizationId } },
             relations: ['organization'],
             select: {
                 organization: {
@@ -30,9 +32,9 @@ export class ProductsService {
     }
 
     // Buscar um produto por id
-    async findOne(id: string): Promise<Product> {
+    async findOne(id: string, organizationId?: string): Promise<Product> {
         const product = await this.productRepository.findOne({
-            where: { id },
+            where: { id, organization: { id: organizationId } },
             relations: ['organization'],
             select: {
                 organization: {
@@ -47,15 +49,15 @@ export class ProductsService {
     }
 
     // Atualizar um produto
-    async update(id: string, data: CreateProductDto): Promise<Product> {
-        const product = await this.findOne(id);
+    async update(id: string, data: CreateProductDto, organizationId: string): Promise<Product> {
+        const product = await this.findOne(id, organizationId);
         Object.assign(product, data);
         return this.productRepository.save(product);
     }
 
     // Deletar um produto
-    async remove(id: string): Promise<void> {
-        const product = await this.findOne(id);
+    async remove(id: string, organizationId: string): Promise<void> {
+        const product = await this.findOne(id, organizationId);
         await this.productRepository.remove(product);
     }
 }

@@ -2,9 +2,6 @@ import { IsString, IsUUID, IsPositive, IsIn, IsObject, IsNumber } from 'class-va
 import { Type } from 'class-transformer';
 
 export class CreateProductDto {
-    @IsObject()
-    organization: Record<string, any>;
-
     @IsString()
     name: string;
 

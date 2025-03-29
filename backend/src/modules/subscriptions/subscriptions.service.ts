@@ -11,12 +11,16 @@ export class SubscriptionsService {
         private readonly subscriptionRepository: Repository<Subscription>,
     ) { }
 
-    // Criar um produto
-    async create(data: CreateSubscriptionDto): Promise<Subscription> {
-        const subscription = this.subscriptionRepository.create(data);
-        const savedSubscription = await this.subscriptionRepository.save(subscription);
+    // Criar um assinatura
+    async create(data: CreateSubscriptionDto, organizationId: string): Promise<Subscription> {
+        const newSubscription = this.subscriptionRepository.create({
+            ...data,
+            organization: { id: organizationId }
+        });
 
-        const completeSubscription = await this.subscriptionRepository.findOne({
+        const savedSubscription = await this.subscriptionRepository.save(newSubscription);
+
+        const subscription = await this.subscriptionRepository.findOne({
             where: { id: savedSubscription.id },
             relations: ['organization', 'customer', 'product'],
             select: {
@@ -30,16 +34,17 @@ export class SubscriptionsService {
             },
         });
 
-        if (!completeSubscription) {
-            throw new Error('Subscription not found after creation');
+        if (!subscription) {
+            throw new NotFoundException(`Subscription with id ${savedSubscription.id} not found`);
         }
 
-        return completeSubscription;
+        return subscription;
     }
 
-    // Buscar todos os produtos
-    async findAll(): Promise<Subscription[]> {
+    // Buscar todos os assinaturas
+    async findAll(organizationId: string): Promise<Subscription[]> {
         return this.subscriptionRepository.find({
+            where: { organization: { id: organizationId } },
             relations: ['organization', 'customer', 'product'],
             select: {
                 organization: {
@@ -57,10 +62,10 @@ export class SubscriptionsService {
         });
     }
 
-    // Buscar um produto por id
-    async findOne(id: string): Promise<Subscription> {
+    // Buscar um assinatura por id
+    async findOne(id: string, organizationId: string): Promise<Subscription> {
         const subscription = await this.subscriptionRepository.findOne({
-            where: { id },
+            where: { id, organization: { id: organizationId } },
             relations: ['organization', 'customer', 'product'],
             select: {
                 organization: {
@@ -82,9 +87,10 @@ export class SubscriptionsService {
         return subscription;
     }
 
-    async findExpiringSubscriptions(targetDate: Date): Promise<Subscription[]> {
+    async findExpiringSubscriptions(targetDate: Date, organizationId?: string): Promise<Subscription[]> {
         return this.subscriptionRepository.find({
             where: {
+                organization: { id: organizationId },
                 expiresAt: targetDate,
             },
             relations: ['organization', 'customer', 'product'],
@@ -94,16 +100,16 @@ export class SubscriptionsService {
         });
     }
 
-    // Atualizar um produto
-    async update(id: string, data: UpdateSubscriptionDto): Promise<Subscription> {
-        const subscription = await this.findOne(id);
+    // Atualizar um assinatura
+    async update(id: string, data: UpdateSubscriptionDto, organizationId: string): Promise<Subscription> {
+        const subscription = await this.findOne(id, organizationId);
         Object.assign(subscription, data);
         return this.subscriptionRepository.save(subscription);
     }
 
-    // Deletar um produto
-    async remove(id: string): Promise<void> {
-        const subscription = await this.findOne(id);
+    // Deletar um assinatura
+    async remove(id: string, organizationId: string): Promise<void> {
+        const subscription = await this.findOne(id, organizationId);
         await this.subscriptionRepository.remove(subscription);
     }
 }

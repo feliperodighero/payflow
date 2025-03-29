@@ -3,9 +3,6 @@ import { Type } from 'class-transformer';
 
 export class CreateSubscriptionDto {
     @IsObject()
-    organization: Record<string, any>;
-
-    @IsObject()
     customer: Record<string, any>;
 
     @IsObject()
