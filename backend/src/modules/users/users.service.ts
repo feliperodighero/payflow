@@ -8,6 +8,7 @@ import { v4 as uuidv4 } from 'uuid';
 import Redis from 'ioredis';
 import { Organization } from 'src/database/entities/organization.entity';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { UserInviteToOrgEvent } from 'src/events/user.events';
 
 @Injectable()
 export class UsersService {
@@ -54,11 +55,7 @@ export class UsersService {
 
         await this.redisClient.set(`invite:${email}`, tokenHash, 'EX', 60 * 60 * 24);
 
-        // Enviar e-mail com link de convite
-        // this.eventEmitter.emit(
-        //     'user.inviteToOrg',
-        //     { email, token, organizationName: organization.name }
-        // );
+        this.eventEmitter.emit('user.inviteToOrg', new UserInviteToOrgEvent(email, token, organizationId));
 
         console.log(`Invitation token for ${email}: ${token}`); // For development
 
