@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmação de Conta</title>
+  <style>
+      #email-container {
+        display: flex;
+        flex-direction: column;
+        text-align: center;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+        border-radius: 5px;
+        background-color: #2563EB;
+      }
+
+      img {
+        width: 30%;
+        height: auto;
+        display: block;
+        margin: 0 auto 10px;
+      }
+
+      #email-content {
+        padding: 20px;
+        background-color: #ffffff;
+        border-radius: 5px;
+      }
+
+      h1 {
+        color: #343131;
+        margin-top: 0;
+      }
+
+      p {
+        color: #6B7280;
+      }
+
+      a {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #343131;
+        color: #ffffff;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+        font-size: 16px;
+      }
+
+      a:hover {
+        background-color: #3C3D37;
+      }
+  </style>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+  <div id="email-container">
+    <img src="../assets/images/logo-payflow.svg" alt="Logo PayFlow">
+    <div id="email-content">
+      <h1>Confirmação de Conta</h1>
+      <p>Olá! Seja bem-vindo {{first_name}}</p>
+      <p>Para confirmar sua conta, clique no botão abaixo</p>
+      <div id="button-link">
+        <a href="{{confirmationUrl}}">Confirmar Conta</a>
+      </div>
+      <p>Atenciosamente equipe PayFlow</p>
+    </div>
+  </div>
+</body>
+</html>
