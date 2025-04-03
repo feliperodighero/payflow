@@ -38,20 +38,9 @@ Diante desse problema, o projeto PayFlow surge como uma solução inovadora para
 
 \section{Desenvolvimento} \label{sec:firstpage}
 
-The first page must display the paper title, the name and address of the
-authors, the abstract in English and ``resumo'' in Portuguese (``resumos'' are
-required only for papers written in Portuguese). The title must be centered
-over the whole page, in 16 point boldface font and with 12 points of space
-before itself. Author names must be centered in 12 point font, bold, all of
-them disposed in the same line, separated by commas and with 12 points of
-space after the title. Addresses must be centered in 12 point font, also with
-12 points of space after the authors' names. E-mail addresses should be
-written using font Courier New, 10 point nominal size, with 6 points of space
-before and 6 points of space after.
+O projeto PayFlow adota uma arquitetura moderna e escalável, construida com modularidade para assegurar flexibilidade e facilidade de manutenção. A aplicação é estruturada em três camadas principais: frontend, backend e banco de dados. A interface do usuário é desenvolvida com React.js, proporcionando uma experiência responsiva e intuitiva. O backend utiliza o Nest.js, um framework Node.js que facilita a criação de APIs robustas e escaláveis. Para armazenamento de dados, optou-se pelo PostgreSQL, reconhecido por sua confiabilidade e suporte a transações complexas. A modularidade do sistema permite a adição simplificada de novas funcionalidades no futuro. Cada módulo é responsável por uma função específica, como gerenciamento de usuários, processamento de pagamentos, envio de notificações e emails. Essa abordagem não apenas facilita a manutenção, mas também possibilita que diferentes equipes trabalhem simultaneamente em distintas partes do sistema.
 
-The abstract and ``resumo'' (if is the case) must be in 12 point Times font,
-indented 0.8cm on both sides. The word \textbf{Abstract} and \textbf{Resumo},
-should be written in boldface and must precede the text.
+A integração contínua entre as camadas segue os princípios de sistemas distribuídos apresentados por \cite{KUROSE2013}, garantindo consistência eventual e tolerância a falhas.
 
 \section{CD-ROMs and Printed Proceedings}
 
