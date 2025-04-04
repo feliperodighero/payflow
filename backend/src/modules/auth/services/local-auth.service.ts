@@ -132,8 +132,10 @@ export class LocalAuthService implements IAuthService {
     }
   }
 
-  async validateUserEmail(email: string, token: string): Promise<any> {
-    const user = await this.userRepository.findOne({ where: { email } });
+  async validateEmail(email: string, token: string): Promise<any> {
+    const user = await this.userRepository.findOne({
+      where: { email },
+    });
 
     if (!user) {
       throw new NotFoundException(`User with email ${email} not found`);
@@ -143,29 +145,68 @@ export class LocalAuthService implements IAuthService {
       throw new HttpException('User already verified', 400);
     }
 
-    // Busca todos os tokens armazenados para este email
-    const tokens = await this.redisClient.hgetall(`confirmation:${email}`);
+    try {
+      // Verifica o tipo da chave para evitar erro WRONGTYPE
+      const keyType = await this.redisClient.type(`confirmation:${email}`);
 
-    if (Object.keys(tokens).length === 0) {
-      throw new UnauthorizedException('Token inválido ou expirado');
-    }
+      if (keyType === 'hash') {
+        // Busca todos os tokens armazenados para este email se for um hash
+        const tokens = await this.redisClient.hgetall(`confirmation:${email}`);
 
-    // Verifica cada token armazenado
-    for (const [timestamp, storedTokenHash] of Object.entries(tokens)) {
-      const isValid = await bcrypt.compare(token, storedTokenHash);
-      if (isValid) {
-        // Token válido encontrado, verifica se está dentro do período de graça
-        const tokenTime = parseInt(timestamp);
-        const now = Date.now();
-        const fiveMinutesAgo = now - 5 * 60 * 1000;
+        if (Object.keys(tokens).length === 0) {
+          throw new UnauthorizedException('Token inválido ou expirado');
+        }
 
-        if (tokenTime >= fiveMinutesAgo) {
-          // Token válido e dentro do período de graça
+        // Verifica cada token armazenado
+        for (const [timestamp, storedTokenHash] of Object.entries(tokens)) {
+          const isValid = await bcrypt.compare(token, storedTokenHash);
+          if (isValid) {
+            // Token válido encontrado, verifica se está dentro do período de graça
+            const tokenTime = parseInt(timestamp);
+            const now = Date.now();
+            const fiveMinutesAgo = now - 5 * 60 * 1000;
+
+            if (tokenTime >= fiveMinutesAgo) {
+              // Token válido e dentro do período de graça
+              await this.userRepository.update(user.id, { is_verified: true });
+              await this.redisClient.del(`confirmation:${email}`);
+              return { message: 'E-mail confirmado com sucesso!' };
+            }
+          }
+        }
+      } else if (keyType === 'string') {
+        // Se for uma string, tenta usar o formato antigo
+        const storedTokenHash = await this.redisClient.get(
+          `confirmation:${email}`,
+        );
+
+        if (!storedTokenHash) {
+          throw new UnauthorizedException('Token inválido ou expirado');
+        }
+
+        const isValid = await bcrypt.compare(token, storedTokenHash);
+        if (isValid) {
+          // Token válido
           await this.userRepository.update(user.id, { is_verified: true });
           await this.redisClient.del(`confirmation:${email}`);
           return { message: 'E-mail confirmado com sucesso!' };
         }
+      } else if (keyType === 'none') {
+        // Chave não existe
+        throw new UnauthorizedException('Token inválido ou expirado');
+      } else {
+        // Tipo incompatível, deletar e informar erro
+        await this.redisClient.del(`confirmation:${email}`);
+        throw new UnauthorizedException(
+          'Dados de confirmação em formato inválido',
+        );
       }
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
+      console.error('Erro ao validar email:', error);
+      throw new UnauthorizedException('Erro ao validar token');
     }
 
     throw new UnauthorizedException('Token inválido ou expirado');

@@ -28,7 +28,8 @@ interface CustomerContextData {
 	hasOrganizationAccess: boolean;
 }
 
-const CustomerContext = createContext<CustomerContextData>(
+// Mudando para exportação nomeada para compatibilidade com Fast Refresh
+export const CustomerContext = createContext<CustomerContextData>(
 	{} as CustomerContextData
 );
 
@@ -126,5 +127,3 @@ export function useCustomerContext(): CustomerContextData {
 
 	return context;
 }
-
-export default CustomerContext;

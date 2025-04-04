@@ -75,8 +75,9 @@ export class SupabaseAuthService implements IAuthService {
     return { user: data.user.id, isAuthenticated: true };
   }
 
-  async validateUserEmail(email: string, token?: string): Promise<any> {
-    // busca o usuário por email e se ele confirmou o email, define o is_verified no banco como true
+  async validateEmail(email: string, token?: string): Promise<any> {
+    // Implementação específica do Supabase para validação de email
+    // ...
   }
 
   async resendVerificationEmail(email: string): Promise<void> {

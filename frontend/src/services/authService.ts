@@ -317,10 +317,13 @@ class AuthService {
 	/**
 	 * Verifica e tenta renovar o token especificamente para operações que exigem organizationId
 	 * Este método é especialmente útil para rotas que exigem que o usuário esteja vinculado a uma organização
+	 * @param response Objeto contendo flags de controle
+	 * @param shouldRedirect Se verdadeiro, redireciona para a página de escolha de organização se não tiver acesso
 	 */
-	async checkOrganizationAccess(response: {
-		needsOrganization: boolean;
-	}): Promise<boolean> {
+	async checkOrganizationAccess(
+		response: { needsOrganization: boolean },
+		shouldRedirect: boolean = true
+	): Promise<boolean> {
 		console.log("[authService] Verificando acesso à organização");
 
 		// Verificar se há token
@@ -332,22 +335,46 @@ class AuthService {
 
 		// Decodificar token para verificar organizationId
 		const decodedToken = this.decodeToken();
-		if (decodedToken?.organizationId) {
+		const hasValidOrgId =
+			decodedToken?.organizationId &&
+			decodedToken.organizationId !== "null" &&
+			decodedToken.organizationId !== "undefined" &&
+			decodedToken.organizationId !== undefined &&
+			decodedToken.organizationId !== null;
+
+		if (hasValidOrgId) {
 			console.log(
-				"[authService] Token já contém organizationId:",
+				"[authService] Token já contém organizationId válido:",
 				decodedToken.organizationId
 			);
 			return true;
 		}
 
-		if (response.needsOrganization) {
-			console.log(
-				"[authService] Token não contém organizationId, enviando para criar organização"
-			);
-			console.log(
-				"[authService] Redirecionando para a página de criação de organização"
-			);
-			window.location.href = "/organization/create"; // Redireciona para a página de criação de organização
+		// Verificar se precisa redirecionar
+		const needsRedirect =
+			response.needsOrganization ||
+			decodedToken?.organizationId === "null" ||
+			decodedToken?.organizationId === "undefined" ||
+			decodedToken?.organizationId === null ||
+			decodedToken?.organizationId === undefined;
+
+		if (needsRedirect && shouldRedirect) {
+			// Evitar redirecionamento em loop verificando a URL atual
+			const currentPath = window.location.pathname;
+			if (
+				currentPath !== "/organization/choose" &&
+				currentPath !== "/organization/create" &&
+				currentPath !== "/organization/join"
+			) {
+				console.log(
+					"[authService] Token não contém organizationId válido, enviando para escolher opções de organização"
+				);
+				console.log(
+					"[authService] Redirecionando para a página de escolha de organização"
+				);
+				window.location.href = "/organization/choose"; // Redireciona para a página de escolha de organização
+				return false;
+			}
 		}
 
 		console.log(
@@ -381,15 +408,19 @@ class AuthService {
 
 						// Verifica se o novo token tem organizationId
 						const newToken = this.decodeToken();
-						if (newToken?.organizationId) {
+						if (
+							newToken?.organizationId &&
+							newToken.organizationId !== "null" &&
+							newToken.organizationId !== "undefined"
+						) {
 							console.log(
-								"[authService] Novo token obtido com organizationId:",
+								"[authService] Novo token obtido com organizationId válido:",
 								newToken.organizationId
 							);
 							return true;
 						} else {
 							console.log(
-								"[authService] Novo token obtido mas ainda sem organizationId"
+								"[authService] Novo token obtido mas sem organizationId válido"
 							);
 						}
 					}
@@ -409,15 +440,19 @@ class AuthService {
 				if (isValidSession) {
 					// Verifica novamente se o token agora tem organizationId
 					const updatedToken = this.decodeToken();
-					if (updatedToken?.organizationId) {
+					if (
+						updatedToken?.organizationId &&
+						updatedToken.organizationId !== "null" &&
+						updatedToken.organizationId !== "undefined"
+					) {
 						console.log(
-							"[authService] Novo token após checkSession contém organizationId:",
+							"[authService] Novo token após checkSession contém organizationId válido:",
 							updatedToken.organizationId
 						);
 						return true;
 					} else {
 						console.log(
-							"[authService] Token verificado, mas ainda sem organizationId"
+							"[authService] Token verificado, mas sem organizationId válido"
 						);
 					}
 				} else {
@@ -437,9 +472,13 @@ class AuthService {
 			}
 
 			const currentUser = this.getUser() as UserWithOrganization;
-			if (currentUser?.organization?.id) {
+			if (
+				currentUser?.organization?.id &&
+				currentUser.organization.id !== "null" &&
+				currentUser.organization.id !== "undefined"
+			) {
 				console.log(
-					"[authService] Usando organização dos dados locais do usuário:",
+					"[authService] Usando organização válida dos dados locais do usuário:",
 					currentUser.organization.id
 				);
 				return true;

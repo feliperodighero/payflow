@@ -7,18 +7,17 @@ import {
   UseGuards,
   UnauthorizedException,
   Query,
-  NotFoundException,
   HttpException,
   Inject,
+  Res,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthDto } from './dtos/auth.dto';
 import { JwtAuthGuard } from '../../common/guards/JwtAuthGuard';
 import { Public } from '../../common/decorators/public.decorator'; // Decorador para permitir acesso sem autenticação, como no signup
 import { UsersService } from '../users/users.service';
-import Redis from 'ioredis';
-import * as bcrypt from 'bcrypt';
 import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
+import { Response } from 'express';
 
 const AuthGuard =
   process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
@@ -60,9 +59,14 @@ export class AuthController {
   async validateEmail(
     @Query('email') email: string,
     @Query('token') token: string,
+    @Res() res: Response,
   ) {
-    await this.authService.validateUserEmail(email, token);
-    return { message: 'E-mail successfully validated!' };
+    try {
+      const result = await this.authService.validateEmail(email, token);
+      return res.status(200).json(result);
+    } catch (error) {
+      throw new HttpException(error.message, error.status || 500);
+    }
   }
 
   @Public()

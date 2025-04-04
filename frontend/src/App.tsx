@@ -13,6 +13,8 @@ import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import EmailVerificationPage from "./pages/EmailVerificationPage";
+import OrganizationCreatePage from "./pages/organization/create";
+import OrganizationChoosePage from "./pages/organization/choose";
 
 // Layouts
 import { Sidebar } from "./components/layout/Sidebar";
@@ -77,6 +79,14 @@ function App() {
 						<Route path="/reset-password" element={<ResetPasswordPage />} />
 						<Route path="/verify-email" element={<EmailVerificationPage />} />
 						<Route path="/auth/validate" element={<EmailVerificationPage />} />
+						<Route
+							path="/organization/create"
+							element={<OrganizationCreatePage />}
+						/>
+						<Route
+							path="/organization/choose"
+							element={<OrganizationChoosePage />}
+						/>
 
 						{/* Layout autenticado com rotas protegidas */}
 						<Route

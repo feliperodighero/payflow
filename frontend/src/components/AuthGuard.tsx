@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import authService from "../services/authService";
@@ -11,11 +11,48 @@ interface AuthGuardProps {
 /**
  * Componente que protege rotas que exigem autenticação.
  * Redireciona para a página de login se o usuário não estiver autenticado.
+ * Redireciona para a página de escolha de organização se o usuário não tiver uma organização.
  */
 export function AuthGuard({ children, redirectTo = "/login" }: AuthGuardProps) {
 	const { isAuthenticated, loading, user, tokenInfo, debugAuthState } =
 		useAuth();
 	const location = useLocation();
+	const [checkingOrganization, setCheckingOrganization] = useState(false);
+	const [hasOrganization, setHasOrganization] = useState(true);
+
+	useEffect(() => {
+		async function checkOrganization() {
+			if (isAuthenticated && !loading) {
+				setCheckingOrganization(true);
+				// Verificar se o usuário tem uma organização válida
+				const token = authService.getToken();
+				if (token) {
+					const decodedToken = authService.decodeToken();
+					if (
+						!decodedToken?.organizationId ||
+						decodedToken.organizationId === "null" ||
+						decodedToken.organizationId === "undefined"
+					) {
+						console.log("[AuthGuard] Usuário sem organização válida");
+						// Tenta verificar se há uma resposta que indica necessidade de organização
+						const hasOrgAccess = await authService.checkOrganizationAccess({
+							needsOrganization: true,
+						});
+						setHasOrganization(hasOrgAccess);
+					} else {
+						console.log(
+							"[AuthGuard] Usuário com organizationId válido:",
+							decodedToken.organizationId
+						);
+						setHasOrganization(true);
+					}
+				}
+				setCheckingOrganization(false);
+			}
+		}
+
+		checkOrganization();
+	}, [isAuthenticated, loading]);
 
 	useEffect(() => {
 		console.log("[AuthGuard] Rota acessada:", location.pathname);
@@ -56,7 +93,7 @@ export function AuthGuard({ children, redirectTo = "/login" }: AuthGuardProps) {
 	]);
 
 	// Se ainda está carregando, exibe um indicador de carregamento
-	if (loading) {
+	if (loading || checkingOrganization) {
 		console.log("[AuthGuard] Exibindo tela de carregamento");
 		return (
 			<div className="flex justify-center items-center h-screen">
@@ -86,9 +123,29 @@ export function AuthGuard({ children, redirectTo = "/login" }: AuthGuardProps) {
 		return <Navigate to={redirectTo} state={{ from: location }} replace />;
 	}
 
-	// Se estiver autenticado, renderiza o conteúdo protegido
+	// Se estiver autenticado mas não tem organização, redireciona para a página de escolha
+	if (isAuthenticated && !hasOrganization) {
+		if (
+			location.pathname !== "/organization/choose" &&
+			location.pathname !== "/organization/create" &&
+			location.pathname !== "/organization/join"
+		) {
+			console.log(
+				"[AuthGuard] Usuário autenticado, mas sem organização. Redirecionando para página de escolha."
+			);
+			return (
+				<Navigate
+					to="/organization/choose"
+					state={{ from: location }}
+					replace
+				/>
+			);
+		}
+	}
+
+	// Se estiver autenticado e tem organização, renderiza o conteúdo protegido
 	console.log(
-		"[AuthGuard] Usuário autenticado, renderizando conteúdo protegido"
+		"[AuthGuard] Usuário autenticado com organização válida, renderizando conteúdo protegido"
 	);
 	return <>{children}</>;
 }

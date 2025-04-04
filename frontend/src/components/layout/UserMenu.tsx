@@ -2,14 +2,69 @@ import React, { useState, useRef, useEffect } from "react";
 import useAuth from "../../hooks/useAuth";
 import { LogOut } from "lucide-react";
 import md5 from "md5";
+import api from "@/services/api";
+import { useQuery } from "@tanstack/react-query";
+
+// Tipo para a resposta da organização
+interface Organization {
+	id: string;
+	name: string;
+	email: string;
+	status: string;
+	// Outros campos podem ser adicionados conforme necessário
+}
+
+// Tipo para a resposta do usuário
+interface UserProfile {
+	id: string;
+	email: string;
+	first_name: string;
+	last_name: string;
+	is_verified: boolean;
+	role: string;
+	// Outros campos conforme necessário
+}
 
 const UserMenu: React.FC = () => {
 	const { user, logout, tokenInfo } = useAuth();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const menuRef = useRef<HTMLDivElement>(null);
 
-	// Obtém o email do usuário do objeto user ou do token
+	// Obtém o ID e email do usuário do token
+	const userId = tokenInfo?.sub || "";
 	const userEmail = user?.email || tokenInfo?.email || "";
+
+	// Obtém o ID da organização do token
+	const organizationId = tokenInfo?.organizationId || "";
+
+	// Buscar dados completos do usuário
+	const { data: userProfile } = useQuery<UserProfile>({
+		queryKey: ["user", userId],
+		queryFn: async () => {
+			if (!userId) {
+				throw new Error("ID do usuário não disponível");
+			}
+			const response = await api.get(`/users/${userId}`);
+			return response.data;
+		},
+		enabled: !!userId && userId !== "null" && userId !== "undefined",
+	});
+
+	// Buscar dados da organização usando react-query
+	const { data: organization } = useQuery<Organization>({
+		queryKey: ["organization", organizationId],
+		queryFn: async () => {
+			if (!organizationId) {
+				throw new Error("ID da organização não disponível");
+			}
+			const response = await api.get(`/organizations/${organizationId}`);
+			return response.data;
+		},
+		enabled:
+			!!organizationId &&
+			organizationId !== "null" &&
+			organizationId !== "undefined",
+	});
 
 	// Função para gerar URL do Gravatar
 	const getGravatarUrl = (email: string) => {
@@ -21,8 +76,11 @@ const UserMenu: React.FC = () => {
 		await logout();
 	};
 
-	// Determinar o nome a ser exibido a partir do email
-	const displayName = user
+	// Determinar o nome a ser exibido, priorizando os dados completos do perfil
+	const displayName = userProfile
+		? `${userProfile.first_name || ""} ${userProfile.last_name || ""}`.trim() ||
+		  (userEmail ? userEmail.split("@")[0] : "Usuário")
+		: user
 		? `${user.first_name || ""} ${user.last_name || ""}`.trim() ||
 		  (userEmail ? userEmail.split("@")[0] : "Usuário")
 		: userEmail
@@ -46,11 +104,9 @@ const UserMenu: React.FC = () => {
 		};
 	}, [menuOpen]);
 
-	// Obter informações da organização do token
-	const organizationId = tokenInfo?.organizationId || "";
-	// TODO: Substituir por informações reais da organização quando disponíveis
-	const organizationName = "Suporte";
-	const organizationPlan = "Profissional";
+	// Obter nome da organização e plano
+	const organizationName = organization?.name || "Carregando...";
+	const organizationPlan = "Profissional"; // Pode ser obtido da API no futuro
 
 	return (
 		<div className="relative" ref={menuRef}>
@@ -75,9 +131,14 @@ const UserMenu: React.FC = () => {
 							{displayName}
 						</p>
 						<p className="text-xs text-gray-500 truncate">{userEmail}</p>
+						{userProfile?.role && (
+							<p className="text-xs text-gray-600 mt-1">
+								Função: <span className="font-medium">{userProfile.role}</span>
+							</p>
+						)}
 					</div>
 
-					{/* Organização atual - usando dados do token */}
+					{/* Organização atual - usando dados da API */}
 					<div className="px-4 py-2 border-b border-gray-100">
 						<p className="text-xs text-gray-600">Organização atual</p>
 						<div className="flex w-full justify-between items-center">
