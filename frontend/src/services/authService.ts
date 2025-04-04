@@ -63,7 +63,8 @@ class AuthService {
 		console.log("[authService] Iniciando login com email:", credentials.email);
 
 		const response = await api.post<AuthResponse>("/auth/login", credentials);
-		const { access_token, needsOrganization } = response.data;
+		const { access_token, needsOrganization, refresh_token, user } =
+			response.data;
 
 		console.log(
 			"[authService] Resposta de login completa:",
@@ -217,6 +218,16 @@ class AuthService {
 	}
 
 	/**
+	 * Reenvia o email de verificação para um usuário
+	 */
+	async resendVerificationEmail(email: string): Promise<ApiResponse> {
+		const response = await api.post<ApiResponse>("/auth/resend-verification", {
+			email,
+		});
+		return response.data;
+	}
+
+	/**
 	 * Solicita recuperação de senha
 	 */
 	async forgotPassword(email: string): Promise<ApiResponse> {
@@ -288,97 +299,16 @@ class AuthService {
 					JSON.stringify(user, null, 2)
 				);
 
-				// Caso 1: Se o user for uma string (apenas ID), tentamos usar dados salvos anteriormente
-				if (typeof user === "string") {
-					console.log("[authService] Recebemos apenas ID do usuário:", user);
-
-					// Verifica se já temos um usuário armazenado com o mesmo ID
-					const storedUser = this.getUser();
-					if (storedUser && storedUser.id === user) {
-						console.log(
-							"[authService] Usando dados armazenados para usuário:",
-							storedUser
-						);
-						return true; // Mantém os dados já salvos
-					} else {
-						// Cria um objeto de usuário mínimo com apenas ID
-						// O restante da aplicação pode verificar se precisa de mais dados
-						const minimumUser: User = {
-							id: user,
-							email: "", // Email em branco pois não temos a informação
-						};
-						console.log("[authService] Salvando usuário mínimo:", minimumUser);
-						this.setUser(minimumUser);
-					}
-				}
-				// Caso 2: Se recebemos um objeto de usuário completo
-				else {
-					// Normaliza os dados do usuário antes de salvar
-					const normalizedUser = this.normalizeUser(user);
-					console.log(
-						"[authService] Usuário normalizado:",
-						JSON.stringify(normalizedUser, null, 2)
-					);
-					this.setUser(normalizedUser);
-				}
-			} else {
-				console.log(
-					"[authService] Dados de usuário incompletos ou sessão inválida"
-				);
+				// Salva os dados do usuário no localStorage
+				localStorage.setItem(USER_KEY, JSON.stringify(user));
+				return true;
 			}
 
-			return isAuthenticated;
-		} catch (error: unknown) {
+			// Se não houver usuário ou não estiver autenticado, limpa os dados
+			this.clearAuth();
+			return false;
+		} catch (error) {
 			console.error("[authService] Erro ao verificar sessão:", error);
-
-			// Verificar tipo de erro
-			if (error && typeof error === "object") {
-				const axiosError = error as {
-					response?: {
-						status: number;
-						data: unknown;
-						headers: Record<string, string>;
-					};
-				};
-				if (axiosError.response) {
-					console.error("[authService] Resposta de erro:", {
-						status: axiosError.response.status,
-						data: axiosError.response.data,
-						headers: axiosError.response.headers,
-					});
-
-					// Se recebemos 401 (não autorizado), o token é inválido
-					if (axiosError.response.status === 401) {
-						console.log("[authService] Token rejeitado pelo servidor (401)");
-						this.clearAuth();
-						return false;
-					}
-				}
-			}
-
-			// Não limpar os tokens em caso de erro 404 (pode ser devido ao endpoint não existir)
-			if (
-				error &&
-				typeof error === "object" &&
-				"response" in error &&
-				error.response &&
-				typeof error.response === "object" &&
-				"status" in error.response &&
-				error.response.status === 404
-			) {
-				console.log(
-					"[authService] Endpoint não encontrado, mas mantendo autenticação"
-				);
-				return !!getToken(); // Retorna true se tiver token
-			}
-
-			// Se token inválido mas temos refresh token, o interceptor
-			// já deve ter cuidado da renovação
-			if (refreshToken) {
-				console.log("[authService] Usando refresh token para renovar a sessão");
-				return !!getToken();
-			}
-
 			this.clearAuth();
 			return false;
 		}

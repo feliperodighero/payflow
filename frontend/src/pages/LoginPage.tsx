@@ -11,6 +11,7 @@ export function LoginPage() {
 	const [isUnverified, setIsUnverified] = useState(false);
 	const [resendingEmail, setResendingEmail] = useState(false);
 	const [loginSuccess, setLoginSuccess] = useState(false);
+	const [success, setSuccess] = useState<string | null>(null);
 	const { login, loading, user, isAuthenticated, debugAuthState } = useAuth();
 	const navigate = useNavigate();
 
@@ -166,10 +167,11 @@ export function LoginPage() {
 
 		setResendingEmail(true);
 		setError(null);
+		setSuccess(null);
 
 		try {
 			const response = await authService.resendVerificationEmail(email);
-			setError(
+			setSuccess(
 				response.message ||
 					"Email de verificação reenviado com sucesso. Por favor, verifique sua caixa de entrada."
 			);
@@ -265,6 +267,12 @@ export function LoginPage() {
 												</button>
 											</div>
 										)}
+									</div>
+								)}
+
+								{success && (
+									<div className="p-3 bg-green-50 text-green-700 border border-green-200 rounded text-sm">
+										{success}
 									</div>
 								)}
 

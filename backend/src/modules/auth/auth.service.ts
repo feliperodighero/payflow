@@ -48,6 +48,10 @@ export class AuthService {
     return valid;
   }
 
+  async resendVerificationEmail(email: string): Promise<void> {
+    await this.authService.resendVerificationEmail(email);
+  }
+
   async logout(access_token: string): Promise<void> {
     await this.authService.logout(access_token);
   }

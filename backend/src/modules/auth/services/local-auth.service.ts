@@ -143,20 +143,66 @@ export class LocalAuthService implements IAuthService {
       throw new HttpException('User already verified', 400);
     }
 
-    const storedTokenHash = await this.redisClient.get(`confirmation:${email}`);
-    if (!storedTokenHash) {
+    // Busca todos os tokens armazenados para este email
+    const tokens = await this.redisClient.hgetall(`confirmation:${email}`);
+
+    if (Object.keys(tokens).length === 0) {
       throw new UnauthorizedException('Token inválido ou expirado');
     }
 
-    const isValid = await bcrypt.compare(token, storedTokenHash);
-    if (!isValid) {
-      throw new UnauthorizedException('Token inválido');
+    // Verifica cada token armazenado
+    for (const [timestamp, storedTokenHash] of Object.entries(tokens)) {
+      const isValid = await bcrypt.compare(token, storedTokenHash);
+      if (isValid) {
+        // Token válido encontrado, verifica se está dentro do período de graça
+        const tokenTime = parseInt(timestamp);
+        const now = Date.now();
+        const fiveMinutesAgo = now - 5 * 60 * 1000;
+
+        if (tokenTime >= fiveMinutesAgo) {
+          // Token válido e dentro do período de graça
+          await this.userRepository.update(user.id, { is_verified: true });
+          await this.redisClient.del(`confirmation:${email}`);
+          return { message: 'E-mail confirmado com sucesso!' };
+        }
+      }
     }
 
-    await this.userRepository.update(user.id, { is_verified: true });
+    throw new UnauthorizedException('Token inválido ou expirado');
+  }
+
+  async resendVerificationEmail(email: string): Promise<void> {
+    const user = await this.userRepository.findOne({ where: { email } });
+
+    if (!user) {
+      throw new NotFoundException(`User with email ${email} not found`);
+    }
+
+    if (user.is_verified) {
+      throw new HttpException('User already verified', 400);
+    }
+
+    const token = uuidv4();
+    const tokenHash = await bcrypt.hash(token, 10);
+    const timestamp = Date.now();
+
+    // Limpa a chave antiga se existir
     await this.redisClient.del(`confirmation:${email}`);
 
-    return { message: 'E-mail confirmado com sucesso!' };
+    // Armazena o novo token com timestamp
+    await this.redisClient.hset(
+      `confirmation:${email}`,
+      timestamp.toString(),
+      tokenHash,
+    );
+
+    // Define expiração de 24 horas para o conjunto de tokens
+    await this.redisClient.expire(`confirmation:${email}`, 60 * 60 * 24);
+
+    this.eventEmitter.emit(
+      'auth.emailConfirmation',
+      new AuthEmailConfirmationEvent(user.email, user.first_name, token),
+    );
   }
 
   async logout(access_token: string): Promise<void> {

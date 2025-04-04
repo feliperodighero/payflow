@@ -65,6 +65,13 @@ export class AuthController {
     return { message: 'E-mail successfully validated!' };
   }
 
+  @Public()
+  @Post('resend-verification')
+  async resendVerificationEmail(@Body('email') email: string) {
+    await this.authService.resendVerificationEmail(email);
+    return { message: 'Email de verificação reenviado com sucesso!' };
+  }
+
   @UseGuards(AuthGuard)
   @Get('verify')
   async validateUser(@Request() req) {

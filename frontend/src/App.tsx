@@ -76,6 +76,7 @@ function App() {
 						<Route path="/forgot-password" element={<ForgotPasswordPage />} />
 						<Route path="/reset-password" element={<ResetPasswordPage />} />
 						<Route path="/verify-email" element={<EmailVerificationPage />} />
+						<Route path="/auth/validate" element={<EmailVerificationPage />} />
 
 						{/* Layout autenticado com rotas protegidas */}
 						<Route

@@ -3,7 +3,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/database/entities/user.entity';
 import { Repository } from 'typeorm';
 import { createClient } from '@supabase/supabase-js';
-import { UnauthorizedException } from '@nestjs/common';
+import {
+  UnauthorizedException,
+  NotFoundException,
+  HttpException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
 export class SupabaseAuthService implements IAuthService {
@@ -73,6 +77,33 @@ export class SupabaseAuthService implements IAuthService {
 
   async validateUserEmail(email: string, token?: string): Promise<any> {
     // busca o usuário por email e se ele confirmou o email, define o is_verified no banco como true
+  }
+
+  async resendVerificationEmail(email: string): Promise<void> {
+    const { data: user, error } = await this.supabase
+      .from('users')
+      .select('*')
+      .eq('email', email)
+      .single();
+
+    if (error) {
+      throw new NotFoundException(`User with email ${email} not found`);
+    }
+
+    if (user.is_verified) {
+      throw new HttpException('User already verified', 400);
+    }
+
+    const { error: signInError } = await this.supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: `${process.env.FRONTEND_URL}/auth/validate`,
+      },
+    });
+
+    if (signInError) {
+      throw new HttpException('Error sending verification email', 500);
+    }
   }
 
   async logout(access_token: string): Promise<void> {
