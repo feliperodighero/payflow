@@ -1,3 +1,33 @@
+import {
+	UserRole,
+	OrganizationStatus,
+	TaxIdType,
+	InvoiceStatus,
+	PaymentMethodType,
+	SubscriptionStatus,
+	SubscriptionFrequency,
+} from "./enums";
+
+// Tipos utilitários para relacionamentos
+export type EntityId = { id: string };
+
+export type WithTimestamps = {
+	created_at: Date;
+	updated_at: Date;
+};
+
+export type WithOrganization = {
+	organization: EntityId;
+};
+
+export type WithCustomer = {
+	customer: EntityId;
+};
+
+export type WithSubscription = {
+	subscription?: EntityId;
+};
+
 export interface Client {
 	id: string;
 	name: string;
@@ -11,40 +41,42 @@ export interface Client {
 	notes?: string;
 }
 
-export interface Customer {
+export interface Customer extends WithTimestamps, WithOrganization {
 	id: string;
 	name: string;
 	email: string;
-	phone: string;
-	document: string;
-	docType: string;
+	phone?: string;
 	country: string;
-	createdAt: string;
-	updatedAt: string;
-	organization: {
-		id: string;
-	};
+	taxIdType: TaxIdType;
+	taxId: string;
+	subscriptions?: Subscription[];
+	invoices?: Invoice[];
 }
 
-export interface Invoice {
+export interface Notification {
+	id: string;
+	organization: { id: string };
+	customer: { id: string };
+	subscription?: { id: string };
+	message: string;
+	type: string;
+	scheduleAt: string;
+	sentAt: string;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface Invoice
+	extends WithTimestamps,
+		WithOrganization,
+		WithCustomer,
+		WithSubscription {
 	id: string;
 	amount: number;
-	dueDate: string;
-	status: "pending" | "paid" | "overdue" | "canceled";
-	paymentMethod: "boleto" | "pix" | "cartão";
+	dueDate: Date;
+	status: InvoiceStatus;
+	paymentMethod: PaymentMethodType;
 	gatewayReference?: string;
-	createdAt: string;
-	updatedAt?: string;
-	paidAt?: string;
-	organization: {
-		id: string;
-	};
-	customer: {
-		id: string;
-	};
-	subscription?: {
-		id: string;
-	};
 }
 
 export interface PaymentMethod {
@@ -59,22 +91,58 @@ export interface PaymentMethod {
 	createdAt: string;
 }
 
-export interface Subscription {
+export interface Subscription
+	extends WithTimestamps,
+		WithOrganization,
+		WithCustomer {
 	id: string;
-	clientId: string;
 	name: string;
-	status: "active" | "inactive" | "canceled" | "paused";
+	status: SubscriptionStatus;
 	price: number;
-	frequency: "monthly" | "yearly" | "quarterly";
-	nextBillingDate: string;
-	createdAt: string;
+	frequency: SubscriptionFrequency;
+	nextBillingDate: Date;
+	invoices?: Invoice[];
 }
 
-export interface User {
+export interface User extends WithTimestamps {
+	id: string;
+	email: string;
+	password?: string;
+	first_name: string;
+	last_name: string;
+	is_verified: boolean;
+	role: UserRole;
+	organization?: Organization;
+}
+
+export interface Organization extends WithTimestamps {
 	id: string;
 	name: string;
 	email: string;
-	role: "admin" | "user";
+	phone: string;
+	taxIdType: TaxIdType;
+	taxId: string;
+	country: string;
+	status: OrganizationStatus;
+	customers?: Customer[];
+	products?: Product[];
+	subscriptions?: Subscription[];
+	invoices?: Invoice[];
+}
+
+export interface Product {
+	id: string;
+	name: string;
+	description: string;
+	price: number;
+	gateway: string;
+	currency: string;
+	paymentMethod: string;
+	billingCycle: string;
+	createdAt: string;
+	updatedAt: string;
+	organization: Organization;
+	subscription: Organization[];
 }
 
 export interface ApiError {

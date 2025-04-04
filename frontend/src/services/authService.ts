@@ -21,6 +21,7 @@ export interface SignupData extends AuthCredentials {
 
 export interface AuthResponse {
 	access_token: string;
+	needsOrganization: boolean;
 	refresh_token?: string;
 	user?: User;
 }
@@ -62,7 +63,7 @@ class AuthService {
 		console.log("[authService] Iniciando login com email:", credentials.email);
 
 		const response = await api.post<AuthResponse>("/auth/login", credentials);
-		const { access_token, refresh_token, user } = response.data;
+		const { access_token, needsOrganization } = response.data;
 
 		console.log(
 			"[authService] Resposta de login completa:",
@@ -213,24 +214,6 @@ class AuthService {
 			`/auth/validate?email=${email}&token=${token}`
 		);
 		return response.data;
-	}
-
-	/**
-	 * Solicita reenvio do email de verificação
-	 */
-	async resendVerificationEmail(email: string): Promise<ApiResponse> {
-		// TODO: quando o endpoint estiver disponível no backend, implementar a chamada real
-		// const response = await api.post<ApiResponse>("/auth/resend-verification", { email });
-
-		// Por enquanto, retornar uma resposta simulada após um delay
-		await new Promise((resolve) => setTimeout(resolve, 1000));
-
-		console.log(`Simulando reenvio de email para: ${email}`);
-
-		return {
-			message:
-				"Email de verificação reenviado com sucesso. Por favor, verifique sua caixa de entrada.",
-		};
 	}
 
 	/**
@@ -405,7 +388,9 @@ class AuthService {
 	 * Verifica e tenta renovar o token especificamente para operações que exigem organizationId
 	 * Este método é especialmente útil para rotas que exigem que o usuário esteja vinculado a uma organização
 	 */
-	async checkOrganizationAccess(): Promise<boolean> {
+	async checkOrganizationAccess(response: {
+		needsOrganization: boolean;
+	}): Promise<boolean> {
 		console.log("[authService] Verificando acesso à organização");
 
 		// Verificar se há token
@@ -423,6 +408,16 @@ class AuthService {
 				decodedToken.organizationId
 			);
 			return true;
+		}
+
+		if (response.needsOrganization) {
+			console.log(
+				"[authService] Token não contém organizationId, enviando para criar organização"
+			);
+			console.log(
+				"[authService] Redirecionando para a página de criação de organização"
+			);
+			window.location.href = "/organization/create"; // Redireciona para a página de criação de organização
 		}
 
 		console.log(

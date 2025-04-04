@@ -12,9 +12,6 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
-import AuthTestPage from "./pages/AuthTest";
-import ProtectedPage from "./pages/ProtectedPage";
-import TokenTestPage from "./pages/TokenTestPage";
 import EmailVerificationPage from "./pages/EmailVerificationPage";
 
 // Layouts
@@ -107,11 +104,6 @@ function App() {
 
 							{/* Rotas de configurações */}
 							<Route path="settings" element={<SettingsPage />} />
-
-							{/* Rotas adicionais protegidas */}
-							<Route path="protegido" element={<ProtectedPage />} />
-							<Route path="token-test" element={<TokenTestPage />} />
-							<Route path="auth-test" element={<AuthTestPage />} />
 
 							{/* Página 404 para rotas não encontradas */}
 							<Route path="*" element={<NotFoundPage />} />

@@ -40,38 +40,6 @@ export function TokenTestPage() {
 		};
 	}, []);
 
-	// Fazer uma requisição autenticada
-	const makeAuthenticatedRequest = async () => {
-		try {
-			const now = new Date();
-			const timeString = now.toLocaleTimeString();
-
-			const response: AxiosResponse = await api.get("/auth/me");
-
-			// Adicionar resultado
-			setRequestResults((prev) => [
-				{
-					success: true,
-					message: `Requisição bem-sucedida: ${JSON.stringify(response.data)}`,
-					time: timeString,
-				},
-				...prev,
-			]);
-		} catch (error) {
-			const now = new Date();
-			const timeString = now.toLocaleTimeString();
-
-			setRequestResults((prev) => [
-				{
-					success: false,
-					message: `Erro: ${(error as Error).message}`,
-					time: timeString,
-				},
-				...prev,
-			]);
-		}
-	};
-
 	// Simular um token inválido para forçar refresh
 	const forceRefreshToken = async () => {
 		try {

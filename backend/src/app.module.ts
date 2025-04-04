@@ -12,6 +12,7 @@ import { SubscriptionsModule } from './modules/subscriptions/subscriptions.modul
 import { InvoicesModule } from './modules/invoices/invoices.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AuthModule } from './modules/auth/auth.module';
+import { ListenersModule } from './listeners/listeners.module';
 
 // Entities
 import { Organization } from './database/entities/organization.entity';
@@ -40,11 +41,26 @@ import { SeedService } from './database/seed/seed.service';
         return {
           type: 'postgres',
           host: isSupabase ? process.env.SUPABASE_HOST : process.env.DB_HOST,
-          port: Number(isSupabase ? process.env.SUPABASE_PORT : process.env.DB_PORT),
-          username: isSupabase ? process.env.SUPABASE_USER : process.env.DB_USER,
-          password: isSupabase ? process.env.SUPABASE_PASS : process.env.DB_PASS,
-          database: isSupabase ? process.env.SUPABASE_NAME : process.env.DB_NAME,
-          entities: [Organization, Customer, Product, Subscription, Invoice, User],
+          port: Number(
+            isSupabase ? process.env.SUPABASE_PORT : process.env.DB_PORT,
+          ),
+          username: isSupabase
+            ? process.env.SUPABASE_USER
+            : process.env.DB_USER,
+          password: isSupabase
+            ? process.env.SUPABASE_PASS
+            : process.env.DB_PASS,
+          database: isSupabase
+            ? process.env.SUPABASE_NAME
+            : process.env.DB_NAME,
+          entities: [
+            Organization,
+            Customer,
+            Product,
+            Subscription,
+            Invoice,
+            User,
+          ],
           autoLoadEntities: true,
           synchronize: true, // Em produção, usar migrations
         };
@@ -59,8 +75,9 @@ import { SeedService } from './database/seed/seed.service';
     ProductsModule,
     SubscriptionsModule,
     InvoicesModule,
+    ListenersModule,
   ],
   controllers: [AppController],
   providers: [AppService, SeedService],
 })
-export class AppModule { }
+export class AppModule {}

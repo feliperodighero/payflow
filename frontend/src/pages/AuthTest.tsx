@@ -144,7 +144,7 @@ export function AuthTestPage() {
 	const testarRequisicaoAutenticada = async () => {
 		try {
 			setError(null);
-			const response: AxiosResponse = await api.get("/auth/me");
+			const response: AxiosResponse = await api.get("/auth/");
 			setApiResponse(response.data);
 			setTestResults({ ...testResults, authenticatedRequest: true });
 			console.log("Requisição autenticada bem-sucedida:", response.data);
@@ -162,8 +162,6 @@ export function AuthTestPage() {
 	const testarRefreshToken = async () => {
 		try {
 			setError(null);
-			// Forçar uma situação que exige refresh token
-			// Modificando o token atual para um inválido temporariamente
 			const originalToken = localStorage.getItem("@payflow:token");
 			localStorage.setItem("@payflow:token", "invalid_token_to_force_refresh");
 

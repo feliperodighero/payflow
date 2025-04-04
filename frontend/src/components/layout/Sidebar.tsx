@@ -178,14 +178,6 @@ export function Sidebar({ items }: SidebarProps) {
 									<Plus size={20} className="mr-2" />
 									<span>Nova Fatura</span>
 								</Link>
-							) : activeItem.name === "Documentos" ? (
-								<Link
-									to="/documents/new"
-									className="flex items-center justify-center w-full px-4 py-2 bg-[--n-active] text-white rounded-lg transition-colors"
-								>
-									<Plus size={20} className="mr-2" />
-									<span>Novo Documento</span>
-								</Link>
 							) : null}
 						</div>
 
