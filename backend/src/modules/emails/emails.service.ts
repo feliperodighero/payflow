@@ -12,6 +12,11 @@ export class EmailService {
   }
 
   async sendEmail(to: string, subject: string, template: string): Promise<void> {
+
+    console.log('Enviando e-mail para:', to);
+    console.log('Assunto do e-mail:', subject);
+    console.log('Template do e-mail:', template);
+
     try {
       await this.resendClient.emails.send({
         from: this.configService.get<string>('TRANSACTIONAL_EMAIL') || '',
