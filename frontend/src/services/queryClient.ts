@@ -40,4 +40,8 @@ export const queryKeys = {
 		detail: (id: string) => ["subscriptions", id],
 		customer: (customerId: string) => ["subscriptions", "customer", customerId],
 	},
+	organizations: {
+		all: ["organizations"],
+		detail: (id: string) => ["organizations", id],
+	},
 } as const;

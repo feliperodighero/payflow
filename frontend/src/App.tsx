@@ -29,7 +29,7 @@ import NewInvoicePage from "./pages/invoices/new";
 import InvoiceReportsPage from "./pages/invoices/reports";
 import SubscriptionsPage from "./pages/subscriptions";
 import PlansPage from "./pages/plans";
-import SettingsPage from "./pages/settings";
+import { OrganizationsPage } from "./pages/organization";
 import NotFoundPage from "./pages/NotFound";
 
 // Error handling
@@ -49,7 +49,7 @@ const AuthenticatedLayout = () => {
 		},
 		{
 			name: "Configurações",
-			path: "/settings",
+			path: "/organization",
 		},
 	];
 
@@ -114,7 +114,8 @@ function App() {
 							<Route path="plans" element={<PlansPage />} />
 
 							{/* Rotas de configurações */}
-							<Route path="settings" element={<SettingsPage />} />
+							<Route path="/organization" element={<OrganizationsPage />} />
+							<Route path="/profile" element={<div>Perfil</div>} />
 
 							{/* Página 404 para rotas não encontradas */}
 							<Route path="*" element={<NotFoundPage />} />

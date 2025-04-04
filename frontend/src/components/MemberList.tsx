@@ -8,12 +8,12 @@ import { PlusCircle } from "lucide-react";
 import { useMembers } from "@/hooks/useMembers";
 import { useAuth } from "@/hooks/useAuth";
 import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "./ui/dialog";
+	Sheet,
+	SheetContent,
+	SheetHeader,
+	SheetTitle,
+	SheetTrigger,
+} from "./ui/sheet";
 import { AddMemberForm } from "./members/AddMemberForm";
 
 export function MemberList() {
@@ -40,25 +40,25 @@ export function MemberList() {
 						Gerencie os membros da sua organização e suas permissões
 					</p>
 				</div>
-				<Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-					<DialogTrigger asChild>
+				<Sheet open={isModalOpen} onOpenChange={setIsModalOpen}>
+					<SheetTrigger asChild>
 						<Button>
 							<PlusCircle className="mr-2 h-4 w-4" />
 							Adicionar Membro
 						</Button>
-					</DialogTrigger>
-					<DialogContent>
-						<DialogHeader>
-							<DialogTitle>Adicionar Novo Membro</DialogTitle>
-						</DialogHeader>
+					</SheetTrigger>
+					<SheetContent className="animate-slideIn">
+						<SheetHeader>
+							<SheetTitle>Adicionar Novo Membro</SheetTitle>
+						</SheetHeader>
 						<AddMemberForm
 							onSubmit={async (data) => {
 								await createMember.mutateAsync(data);
 								setIsModalOpen(false);
 							}}
 						/>
-					</DialogContent>
-				</Dialog>
+					</SheetContent>
+				</Sheet>
 			</div>
 			<DataTable columns={columns} data={members} />
 		</div>

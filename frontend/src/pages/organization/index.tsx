@@ -1,30 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import authService from "@/services/authService";
-import { User, Organization } from "@/types";
-import { Input } from "@/components/ui/input";
 import { MemberList } from "@/components/MemberList";
-import { useQuery } from "@tanstack/react-query";
+import { OrganizationInfo } from "@/components/organization/OrganizationInfo";
+import { useAuth } from "@/hooks/useAuth";
 
 export function OrganizationsPage() {
 	const navigate = useNavigate();
+	const { organizationId } = useAuth();
 
-	//fetch users from organization
-
-	// Funções necessárias:
-	// listar informações da org
-	// listar membros da org e suas roles
-	// convidar membros
+	useEffect(() => {
+		// Verificar permissões para acessar esta página
+		if (!organizationId) {
+			navigate("/");
+		}
+	}, [organizationId, navigate]);
 
 	return (
-		<div>
-			<div className=" mx-auto">
-				<div className="flex items-center justify-between mb-8">
-					<div>
-						<h1 className="text-2xl font-semibold">Organização</h1>
-					</div>
-				</div>
-			</div>
+		<div className="container bg-white p-6 space-y-10">
 			<OrganizationInfo />
 			<MemberList />
 		</div>

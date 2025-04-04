@@ -5,14 +5,13 @@ import {
 	LayoutDashboard,
 	CreditCard,
 	Settings,
-	FileText,
 	Plus,
 	Receipt,
 	Repeat,
 	Package,
-	File,
-	UsersRound,
 	Building,
+	UserRound,
+	CreditCard as CardIcon,
 } from "lucide-react";
 import UserMenu from "./UserMenu";
 
@@ -49,6 +48,8 @@ const sidebarStyles = `
 const routeParentMap: Record<string, string> = {
 	"/subscriptions": "/invoices",
 	"/plans": "/invoices",
+	"/profile": "/organization",
+	"/billing": "/organization",
 };
 
 interface SidebarItem {
@@ -226,6 +227,40 @@ export function Sidebar({ items }: SidebarProps) {
 									>
 										<Package size={18} className="mr-2" />
 										Planos
+									</Link>
+								</>
+							)}
+
+							{/* Links específicos para Configurações */}
+							{activeItem.name === "Configurações" && (
+								<>
+									<Link
+										to="/organization"
+										className={`
+											flex items-center px-4 py-2 mb-1 rounded-md transition-colors
+											${
+												location.pathname.startsWith("/organization")
+													? "bg-white text-[--n-active] font-medium"
+													: "text-[--texto-nivel-2] hover:bg-white hover:text-[--texto]"
+											}
+										`}
+									>
+										<Building size={18} className="mr-2" />
+										Organização
+									</Link>
+									<Link
+										to="/profile"
+										className={`
+											flex items-center px-4 py-2 mb-1 rounded-md transition-colors
+											${
+												location.pathname.startsWith("/profile")
+													? "bg-white text-[--n-active] font-medium"
+													: "text-[--texto-nivel-2] hover:bg-white hover:text-[--texto]"
+											}
+										`}
+									>
+										<UserRound size={18} className="mr-2" />
+										Perfil
 									</Link>
 								</>
 							)}
