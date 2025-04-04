@@ -53,7 +53,7 @@ export class LocalAuthService implements IAuthService {
     await this.redisClient.set(`confirmation:${user.email}`, tokenHash, 'EX', 60 * 60 * 24);
 
     // Emitir evento de envio de e-mail
-    // this.eventEmitter.emit('auth.emailConfirmation', new AuthEmailConfirmationEvent(user.email, token));
+    //this.eventEmitter.emit('auth.emailConfirmation', new AuthEmailConfirmationEvent(user.email, user.first_name, token));
 
     console.log('User created:', user);
 
