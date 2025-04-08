@@ -60,22 +60,40 @@ export class LocalAuthService implements IAuthService {
     console.log(token);
 
     const tokenHash = await bcrypt.hash(token, 10);
-    await this.redisClient.set(
-      `confirmation:${user.email}`,
-      tokenHash,
-      'EX',
-      60 * 60 * 24,
-    );
+    await this.redisClient.set(`confirmation:${user.email}`, tokenHash, 'EX', 60 * 60 * 24); // Valido por 24 horas
 
     // Emitir evento de envio de e-mail
-    this.eventEmitter.emit(
-      'auth.emailConfirmation',
-      new AuthEmailConfirmationEvent(user.email, first_name, token),
-    );
+    this.eventEmitter.emit('auth.emailConfirmation', new AuthEmailConfirmationEvent(user.email, user.first_name, token));
 
     console.log('User created:', user);
 
     return user;
+  }
+
+  async resendConfirmationEmail(email: string) {
+    const user = await this.userRepository.findOne({ where: { email } });
+
+    console.log(user);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (user.is_verified) {
+      throw new HttpException('User already verified', 400);
+    }
+
+    const token = uuidv4();
+    console.log(token);
+
+    const tokenHash = await bcrypt.hash(token, 10);
+    await this.redisClient.set(`confirmation:${user.email}`, tokenHash, 'EX', 60 * 60 * 24);
+
+    // Emitir evento de envio de e-mail
+    this.eventEmitter.emit('auth.emailConfirmation', new AuthEmailConfirmationEvent(user.email, user.first_name, token));
+
+    return { message: 'E-mail de confirmação reenviado com sucesso!' };
+
   }
 
   async login(email: string, password: string) {
@@ -133,9 +151,7 @@ export class LocalAuthService implements IAuthService {
   }
 
   async validateEmail(email: string, token: string): Promise<any> {
-    const user = await this.userRepository.findOne({
-      where: { email },
-    });
+    const user = await this.userRepository.findOne({ where: { email } });
 
     if (!user) {
       throw new NotFoundException(`User with email ${email} not found`);
@@ -145,71 +161,20 @@ export class LocalAuthService implements IAuthService {
       throw new HttpException('User already verified', 400);
     }
 
-    try {
-      // Verifica o tipo da chave para evitar erro WRONGTYPE
-      const keyType = await this.redisClient.type(`confirmation:${email}`);
-
-      if (keyType === 'hash') {
-        // Busca todos os tokens armazenados para este email se for um hash
-        const tokens = await this.redisClient.hgetall(`confirmation:${email}`);
-
-        if (Object.keys(tokens).length === 0) {
-          throw new UnauthorizedException('Token inválido ou expirado');
-        }
-
-        // Verifica cada token armazenado
-        for (const [timestamp, storedTokenHash] of Object.entries(tokens)) {
-          const isValid = await bcrypt.compare(token, storedTokenHash);
-          if (isValid) {
-            // Token válido encontrado, verifica se está dentro do período de graça
-            const tokenTime = parseInt(timestamp);
-            const now = Date.now();
-            const fiveMinutesAgo = now - 5 * 60 * 1000;
-
-            if (tokenTime >= fiveMinutesAgo) {
-              // Token válido e dentro do período de graça
-              await this.userRepository.update(user.id, { is_verified: true });
-              await this.redisClient.del(`confirmation:${email}`);
-              return { message: 'E-mail confirmado com sucesso!' };
-            }
-          }
-        }
-      } else if (keyType === 'string') {
-        // Se for uma string, tenta usar o formato antigo
-        const storedTokenHash = await this.redisClient.get(
-          `confirmation:${email}`,
-        );
-
-        if (!storedTokenHash) {
-          throw new UnauthorizedException('Token inválido ou expirado');
-        }
-
-        const isValid = await bcrypt.compare(token, storedTokenHash);
-        if (isValid) {
-          // Token válido
-          await this.userRepository.update(user.id, { is_verified: true });
-          await this.redisClient.del(`confirmation:${email}`);
-          return { message: 'E-mail confirmado com sucesso!' };
-        }
-      } else if (keyType === 'none') {
-        // Chave não existe
-        throw new UnauthorizedException('Token inválido ou expirado');
-      } else {
-        // Tipo incompatível, deletar e informar erro
-        await this.redisClient.del(`confirmation:${email}`);
-        throw new UnauthorizedException(
-          'Dados de confirmação em formato inválido',
-        );
-      }
-    } catch (error) {
-      if (error instanceof UnauthorizedException) {
-        throw error;
-      }
-      console.error('Erro ao validar email:', error);
-      throw new UnauthorizedException('Erro ao validar token');
+    const storedTokenHash = await this.redisClient.get(`confirmation:${email}`);
+    if (!storedTokenHash) {
+      throw new UnauthorizedException('Invalid or expired token');
     }
 
-    throw new UnauthorizedException('Token inválido ou expirado');
+    const isValid = await bcrypt.compare(token, storedTokenHash);
+    if (!isValid) {
+      throw new UnauthorizedException('Invalid token');
+    }
+
+    await this.userRepository.update(user.id, { is_verified: true });
+    await this.redisClient.del(`confirmation:${email}`);
+
+    return { message: 'E-mail successfully confirmed!' };
   }
 
   async resendVerificationEmail(email: string): Promise<void> {

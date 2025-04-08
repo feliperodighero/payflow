@@ -1,4 +1,4 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { User } from '../../database/entities/user.entity';
 import { AuthDto } from './dtos/auth.dto';
 import { IAuthService } from './interfaces/auth.service.interface';
@@ -7,7 +7,7 @@ import { IAuthService } from './interfaces/auth.service.interface';
 export class AuthService {
   constructor(
     @Inject('IAuthService') private readonly authService: IAuthService,
-  ) {}
+  ) { }
 
   async signUp(data: AuthDto): Promise<User> {
     const { email, password, first_name, last_name } = data;
@@ -22,6 +22,14 @@ export class AuthService {
       throw new UnauthorizedException('Sign up failed');
     }
     return user;
+  }
+
+  async resendConfirmationEmail(email: string): Promise<void> {
+    const user = await this.authService.resendConfirmationEmail(email);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
   }
 
   async signIn(data: AuthDto): Promise<{ access_token: string }> {
@@ -46,10 +54,6 @@ export class AuthService {
   async validateEmail(email: string, token?: string): Promise<boolean> {
     const valid = await this.authService.validateEmail(email, token);
     return valid;
-  }
-
-  async resendVerificationEmail(email: string): Promise<void> {
-    await this.authService.resendVerificationEmail(email);
   }
 
   async logout(access_token: string): Promise<void> {

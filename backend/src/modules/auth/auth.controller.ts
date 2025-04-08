@@ -27,12 +27,21 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly usersService: UsersService,
-  ) {}
+  ) { }
 
   @Public()
   @Post('signup')
   async signUp(@Body() data: AuthDto) {
     return this.authService.signUp(data);
+  }
+
+  @Public()
+  @Post('resend-verification')
+  async resendConfirmationEmail(@Body() { email }) {
+    console.log('Resending confirmation email to:', email);
+
+    await this.authService.resendConfirmationEmail(email);
+    return { message: 'Confirmation email resent' };
   }
 
   @Public()
@@ -67,13 +76,6 @@ export class AuthController {
     } catch (error) {
       throw new HttpException(error.message, error.status || 500);
     }
-  }
-
-  @Public()
-  @Post('resend-verification')
-  async resendVerificationEmail(@Body('email') email: string) {
-    await this.authService.resendVerificationEmail(email);
-    return { message: 'Email de verificação reenviado com sucesso!' };
   }
 
   @UseGuards(AuthGuard)

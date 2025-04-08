@@ -3,12 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/database/entities/user.entity';
 import { Repository } from 'typeorm';
 import { createClient } from '@supabase/supabase-js';
-import {
-  UnauthorizedException,
-  NotFoundException,
-  HttpException,
-} from '@nestjs/common';
+import { HttpException, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
+import { v4 as uuidv4 } from 'uuid';
 
 export class SupabaseAuthService implements IAuthService {
   private supabase = createClient(
@@ -19,23 +16,20 @@ export class SupabaseAuthService implements IAuthService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
-  ) {}
+  ) { }
 
-  async signup(
-    email: string,
-    password: string,
-    first_name: string,
-    last_name: string,
+  async signup(email: string, password: string, first_name: string, last_name: string,
   ) {
-    const { data, error } = await this.supabase.auth.signUp({
-      email,
-      password,
-    });
+    const existingUser = await this.userRepository.findOne({ where: { email } });
+    if (existingUser) {
+      throw new HttpException('User already exists', 400);
+    }
+
+    const { data, error } = await this.supabase.auth.signUp({ email, password });
+
     if (error) {
       throw new Error(error.message);
     }
-
-    console.log(data);
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -51,6 +45,36 @@ export class SupabaseAuthService implements IAuthService {
     await this.userRepository.save(newUser);
 
     return newUser;
+  }
+
+  async resendConfirmationEmail(email: string): Promise<void> {
+    const { data: user, error } = await this.supabase
+      .from('users')
+      .select('*')
+      .eq('email', email)
+      .single();
+
+    if (error) {
+      throw new NotFoundException(`User with email ${email} not found`);
+    }
+
+    if (user.is_verified) {
+      throw new HttpException('User already verified', 400);
+    }
+
+    const { error: resendError } = await this.supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: {
+        emailRedirectTo: `${process.env.FRONTEND_URL}/auth/validate`,
+      },
+    });
+
+    if (resendError) {
+      console.log(resendError);
+      throw new HttpException('Error resending confirmation email', 500);
+
+    }
   }
 
   async login(email: string, password: string) {
@@ -78,33 +102,6 @@ export class SupabaseAuthService implements IAuthService {
   async validateEmail(email: string, token?: string): Promise<any> {
     // Implementação específica do Supabase para validação de email
     // ...
-  }
-
-  async resendVerificationEmail(email: string): Promise<void> {
-    const { data: user, error } = await this.supabase
-      .from('users')
-      .select('*')
-      .eq('email', email)
-      .single();
-
-    if (error) {
-      throw new NotFoundException(`User with email ${email} not found`);
-    }
-
-    if (user.is_verified) {
-      throw new HttpException('User already verified', 400);
-    }
-
-    const { error: signInError } = await this.supabase.auth.signInWithOtp({
-      email,
-      options: {
-        emailRedirectTo: `${process.env.FRONTEND_URL}/auth/validate`,
-      },
-    });
-
-    if (signInError) {
-      throw new HttpException('Error sending verification email', 500);
-    }
   }
 
   async logout(access_token: string): Promise<void> {
