@@ -45,7 +45,7 @@ export function useMembers(
 	const createMember = useMutation({
 		mutationFn: async (newMember: CreateMemberData) => {
 			const response = await api.post(
-				`/organizations/${organizationId}/users`,
+				`/users/invite`,
 				newMember
 			);
 			return response.data;
