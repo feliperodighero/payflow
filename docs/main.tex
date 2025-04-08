@@ -22,96 +22,30 @@
 \maketitle
 
 \begin{resumo}
- O presente projeto consiste em um motor de cobranças desenvolvido para facilitar a gestão de pagamentos recorrentes. Ele atua como uma ferramenta intermediária entre empresas e diferentes gateways de pagamento, oferecendo uma solução centralizada e simplificada para a emissão e controle de cobranças. Por meio de uma API unificada, permite que empresas integrem seus sistemas, automatizando processos como verificação de vencimentos, notificações e confirmação de pagamentos. Dessa forma, busca reduzir a complexidade operacional e melhorar a experiência de cobrança para negócios de diferentes segmentos.
+Este projeto apresenta o desenvolvimento do Payflow, um motor de cobranças voltado à gestão de pagamentos recorrentes. A solução atua como intermediária entre empresas e múltiplos gateways de pagamento, centralizando e automatizando processos como emissão de faturas, controle de vencimentos e notificações. Por meio de uma API unificada, o sistema facilita a integração com diferentes plataformas, reduzindo a complexidade operacional e contribuindo para a eficiência na gestão financeira de negócios baseados em assinaturas.
 \end{resumo}
 
 \begin{abstract}
-  This project consists of a billing engine designed to simplify the management of recurring payments. It serves as an intermediary tool between businesses and various payment gateways, providing a centralized and streamlined solution for issuing and managing charges. Through a unified API, it enables companies to integrate their systems, automating processes such as due date verification, notifications, and payment confirmation. In this way, it aims to reduce operational complexity and enhance the billing experience for businesses across different sectors.
+This project presents the development of Payflow, a billing engine focused on managing recurring payments. The solution acts as an intermediary between companies and multiple payment gateways, centralizing and automating processes such as invoice issuance, due date control, and notifications. Through a unified API, the system facilitates integration with different platforms, reducing operational complexity and contributing to efficiency in the financial management of subscription-based businesses.
 \end{abstract}
 
+\input{chapters/1-introducao.tex}
 
-\section{Introdução}
+\input{chapters/2-objetivos.tex}
 
-No cenário atual, empresas que oferecem serviços por assinatura enfrentam desafios na gestão de cobranças recorrentes, especialmente ao lidar com múltiplos gateways
-de pagamento. A descentralização dessas operações pode levar a atrasos, falhas na cobrança a dificuldades no controle financeiro.
-Diante desse problema, o projeto PayFlow surge como uma solução inovadora para simplificar e centralizar a administração de pagamentos recorrentes. A proposta é desenvolver um motor de cobranças eficiente, permitindo a integração entre empresas por meio de uma API unificada. Dessa forma, buscamos automatizar processos como a emissão e monitoramento de faturas, envio de notificações e confirmação de pagamentos, reduzindo a complexidade operacional e melhorando a experiência tanto para as empresas quanto para seus clientes. Além disso, o sistema oferecerá funcionalidades essenciais, como a categorização e organização de faturas e suporte para múltiplas integrações. Com uma arquitetura moderna baseada em tecnologias como React.js, Nest.js e PostgreSQL, o PayFlow será projetado para garantir segurança, escalabilidade e eficiência na gestão de pagamentos recorrentes.
+\input{chapters/3-justificativa.tex}
 
-\section{Desenvolvimento} \label{sec:firstpage}
+\input{chapters/4-ref_teorico.tex}
 
-O projeto PayFlow adota uma arquitetura moderna e escalável, construida com modularidade para assegurar flexibilidade e facilidade de manutenção. A aplicação é estruturada em três camadas principais: frontend, backend e banco de dados. A interface do usuário é desenvolvida com React.js, proporcionando uma experiência responsiva e intuitiva. O backend utiliza o Nest.js, um framework Node.js que facilita a criação de APIs robustas e escaláveis. Para armazenamento de dados, optou-se pelo PostgreSQL, reconhecido por sua confiabilidade e suporte a transações complexas. A modularidade do sistema permite a adição simplificada de novas funcionalidades no futuro. Cada módulo é responsável por uma função específica, como gerenciamento de usuários, processamento de pagamentos, envio de notificações e emails. Essa abordagem não apenas facilita a manutenção, mas também possibilita que diferentes equipes trabalhem simultaneamente em distintas partes do sistema. A integração contínua entre as camadas segue os princípios de sistemas distribuídos apresentados por \cite{KUROSE:2013}, garantindo consistência eventual e tolerância a falhas.
+\input{chapters/5-metodologia.tex}
 
-A comunicação entre o frontend e o backend é realizada por meio de chamadas RESTful, utilizando JSON como formato de troca de dados. Os emails são enviados através de serviços de terceiros, como o Resend, que disponibiliza métodos para o envio e webhooks para monitoramento. Para garantir a segurança dos dados, implementamos autenticação JWT (JSON Web Token) no backend, assegurando que apenas usuários autorizados possam acessar informações sensíveis. O uso de JWT é uma prática recomendada para autenticação em aplicações web modernas. No entanto, é crucial seguir as melhores práticas de segurança, como o uso de algoritmos de assinatura fortes e a definição de tempos de expiração adequados para os tokens. Conforme destacado por \cite{michaltrojanowski:2024}, "os tokens de acesso devem ser assinados usando algoritmos seguros, como RS256 ou ES256, para garantir a integridade e autenticidade do token".
+\input{chapters/6-desenvolvimento.tex}
 
-A arquitetura do banco de dados é projetada para suportar operações complexas e garantir a integridade dos dados. Utilizamos tabelas normalizadas para evitar redundâncias e assegurar a consistência dos dados. A normalização é um processo fundamental no design de bancos de dados relacionais, pois reduz a redundância e melhora a integridade dos dados.
+\input{chapters/7-resultados_discussoes.tex}
 
-Os wireframes foram elaborados com o objetivo de proporcionar uma visão clara e intuitiva da interface do usuário. Através de ferramentas como Figma e Adobe XD, conseguimos criar protótipos interativos que facilitam a visualização do fluxo de navegação e das funcionalidades do sistema.
+\input{chapters/8-dificuldades.tex}
 
-\section{CD-ROMs and Printed Proceedings}
-
-In some conferences, the papers are published on CD-ROM while only the
-abstract is published in the printed Proceedings. In this case, authors are
-invited to prepare two final versions of the paper. One, complete, to be
-published on the CD and the other, containing only the first page, with
-abstract and ``resumo'' (for papers in Portuguese).
-
-\section{Sections and Paragraphs}
-
-Section titles must be in boldface, 13pt, flush left. There should be an extra
-12 pt of space before each title. Section numbering is optional. The first
-paragraph of each section should not be indented, while the first lines of
-subsequent paragraphs should be indented by 1.27 cm.
-
-\subsection{Subsections}
-
-The subsection titles must be in boldface, 12pt, flush left.
-
-\section{Figures and Captions}\label{sec:figs}
-
-
-% Figure and table captions should be centered if less than one line
-% (Figure~\ref{fig:exampleFig1}), otherwise justified and indented by 0.8cm on
-% both margins, as shown in Figure~\ref{fig:exampleFig2}. The caption font must
-% be Helvetica, 10 point, boldface, with 6 points of space before and after each
-% caption.
-
-% \begin{figure}[ht]
-% \centering
-% \includegraphics[width=.5\textwidth]{fig1.jpg}
-% \caption{A typical figure}
-% \label{fig:exampleFig1}
-% \end{figure}
-
-% \begin{figure}[ht]
-% \centering
-% \includegraphics[width=.3\textwidth]{fig2.jpg}
-% \caption{This figure is an example of a figure caption taking more than one
-%   line and justified considering margins mentioned in Section~\ref{sec:figs}.}
-% \label{fig:exampleFig2}
-% \end{figure}
-
-In tables, try to avoid the use of colored or shaded backgrounds, and avoid
-thick, doubled, or unnecessary framing lines. When reporting empirical data,
-do not use more decimal digits than warranted by their precision and
-reproducibility. Table caption must be placed before the table (see Table 1)
-and the font used must also be Helvetica, 10 point, boldface, with 6 points of
-space before and after each caption.
-
-\begin{table}[ht]
-\centering
-\caption{Variables to be considered on the evaluation of interaction
-  techniques}
-\label{tab:exTable1}
-% \includegraphics[width=.7\textwidth]{table.jpg}
-\end{table}
-
-\section{Images}
-
-All images and illustrations should be in black-and-white, or gray tones,
-excepting for the papers that will be electronically available (on CD-ROMs,
-internet, etc.). The image resolution on paper should be about 600 dpi for
-black-and-white images, and 150-300 dpi for grayscale images.  Do not include
-images with excessive resolution, as they may take hours to print, without any
-visible difference in the result.
+\input{chapters/9-conclusao.tex}
 
 \section{References}
 

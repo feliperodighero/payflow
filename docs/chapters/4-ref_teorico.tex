@@ -1,0 +1,14 @@
+\section{Referencial Teórico}
+
+\subsection{Cobranças Recorrentes e Modelos de Assinatura}
+
+\subsection{Integração com Gateways de Pagamento}
+
+\subsection{Arquitetura de Software}
+O projeto PayFlow adota uma arquitetura moderna e escalável, construída com modularidade para assegurar flexibilidade e facilidade de manutenção. A modularização é uma prática comum em sistemas distribuídos modernos, permitindo que diferentes partes da aplicação sejam desenvolvidas, testadas e implantadas de forma independente, como discutido por [Kurose e Ross, 2013].
+
+\subsection{Autenticação e Segurança em APIs Web}
+A segurança é um fator essencial em aplicações que lidam com dados sensíveis, como informações financeiras. A autenticação por meio de JWT (JSON Web Token) é amplamente adotada em sistemas web modernos por sua leveza e flexibilidade. Contudo, é fundamental que boas práticas sejam seguidas, como o uso de algoritmos robustos de assinatura e a definição de tempos de expiração adequados para os tokens. Segundo [Trojanowski, 2024], tokens de acesso devem ser assinados com algoritmos como RS256 ou ES256, garantindo sua integridade e autenticidade.
+
+\subsection{Bancos de Dados Relacionais}
+O PostgreSQL foi escolhido como sistema gerenciador de banco de dados por sua confiabilidade, escalabilidade e suporte a transações complexas. A modelagem das tabelas segue princípios de normalização, fundamentais para reduzir redundâncias e manter a integridade dos dados em bancos relacionais.
