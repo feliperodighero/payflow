@@ -38,9 +38,13 @@ Diante desse problema, o projeto PayFlow surge como uma solução inovadora para
 
 \section{Desenvolvimento} \label{sec:firstpage}
 
-O projeto PayFlow adota uma arquitetura moderna e escalável, construida com modularidade para assegurar flexibilidade e facilidade de manutenção. A aplicação é estruturada em três camadas principais: frontend, backend e banco de dados. A interface do usuário é desenvolvida com React.js, proporcionando uma experiência responsiva e intuitiva. O backend utiliza o Nest.js, um framework Node.js que facilita a criação de APIs robustas e escaláveis. Para armazenamento de dados, optou-se pelo PostgreSQL, reconhecido por sua confiabilidade e suporte a transações complexas. A modularidade do sistema permite a adição simplificada de novas funcionalidades no futuro. Cada módulo é responsável por uma função específica, como gerenciamento de usuários, processamento de pagamentos, envio de notificações e emails. Essa abordagem não apenas facilita a manutenção, mas também possibilita que diferentes equipes trabalhem simultaneamente em distintas partes do sistema.
+O projeto PayFlow adota uma arquitetura moderna e escalável, construida com modularidade para assegurar flexibilidade e facilidade de manutenção. A aplicação é estruturada em três camadas principais: frontend, backend e banco de dados. A interface do usuário é desenvolvida com React.js, proporcionando uma experiência responsiva e intuitiva. O backend utiliza o Nest.js, um framework Node.js que facilita a criação de APIs robustas e escaláveis. Para armazenamento de dados, optou-se pelo PostgreSQL, reconhecido por sua confiabilidade e suporte a transações complexas. A modularidade do sistema permite a adição simplificada de novas funcionalidades no futuro. Cada módulo é responsável por uma função específica, como gerenciamento de usuários, processamento de pagamentos, envio de notificações e emails. Essa abordagem não apenas facilita a manutenção, mas também possibilita que diferentes equipes trabalhem simultaneamente em distintas partes do sistema. A integração contínua entre as camadas segue os princípios de sistemas distribuídos apresentados por \cite{KUROSE:2013}, garantindo consistência eventual e tolerância a falhas.
 
-A integração contínua entre as camadas segue os princípios de sistemas distribuídos apresentados por \cite{KUROSE2013}, garantindo consistência eventual e tolerância a falhas.
+A comunicação entre o frontend e o backend é realizada por meio de chamadas RESTful, utilizando JSON como formato de troca de dados. Os emails são enviados através de serviços de terceiros, como o Resend, que disponibiliza métodos para o envio e webhooks para monitoramento. Para garantir a segurança dos dados, implementamos autenticação JWT (JSON Web Token) no backend, assegurando que apenas usuários autorizados possam acessar informações sensíveis. O uso de JWT é uma prática recomendada para autenticação em aplicações web modernas. No entanto, é crucial seguir as melhores práticas de segurança, como o uso de algoritmos de assinatura fortes e a definição de tempos de expiração adequados para os tokens. Conforme destacado por \cite{michaltrojanowski:2024}, "os tokens de acesso devem ser assinados usando algoritmos seguros, como RS256 ou ES256, para garantir a integridade e autenticidade do token".
+
+A arquitetura do banco de dados é projetada para suportar operações complexas e garantir a integridade dos dados. Utilizamos tabelas normalizadas para evitar redundâncias e assegurar a consistência dos dados. A normalização é um processo fundamental no design de bancos de dados relacionais, pois reduz a redundância e melhora a integridade dos dados.
+
+Os wireframes foram elaborados com o objetivo de proporcionar uma visão clara e intuitiva da interface do usuário. Através de ferramentas como Figma e Adobe XD, conseguimos criar protótipos interativos que facilitam a visualização do fluxo de navegação e das funcionalidades do sistema.
 
 \section{CD-ROMs and Printed Proceedings}
 
@@ -115,13 +119,7 @@ visible difference in the result.
 % the author names references in brackets, e.g. \cite{knuth:84},
 % \cite{boulic:91}, and \cite{smith:99}.
 
-As an example, Knuth's work on algorithms is widely recognized \cite{knuth:84}.
-
-The references must be listed using 12 point font size, with 6 points of space
-before each reference. The first line of each reference should not be
-indented, while the subsequent should be indented by 0.5 cm.
-
-\bibliographystyle{sbc}
-\bibliography{sbc-template}
+\bibliographystyle{bibliography/sbc}
+\bibliography{bibliography/sbc-template}
 
 \end{document}
