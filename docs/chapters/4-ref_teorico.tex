@@ -1,14 +1,45 @@
 \section{Referencial Teórico}
+A fim de embasar tecnicamente a proposta do projeto, esta seção apresenta os principais conceitos relacionados à área de atuação do projeto. Primeiramente, discutem-se os fundamentos das cobranças recorrentes e dos modelos de assinatura, destacando sua importância no cenário atual e os desafios de sua gestão.
+
+Em seguida, explora-se a integração com gateways de pagamento, evidenciando as complexidades enfrentadas pelas empresas ao lidar com múltiplos provedores. Na sequência, são abordados os aspectos relacionados à arquitetura de software adotada no PayFlow, com foco na modularidade, comunicação entre serviços e uso de tecnologias modernas como RabbitMQ, Redis e Supabase.
+
+Por fim, detalham-se os mecanismos de segurança implementados no sistema, como autenticação baseada em tokens JWT e boas práticas para proteção de dados sensíveis, considerando o alto grau de confiabilidade exigido por aplicações financeiras.
 
 \subsection{Cobranças Recorrentes e Modelos de Assinatura}
+Nos últimos anos, o modelo de negócios baseado em assinaturas tem ganhado espaço em diversos setores, como tecnologia, mídia, saúde e serviços financeiros. Plataformas de streaming, softwares SaaS e até academias adotaram o modelo recorrente por sua previsibilidade de receita e fidelização de clientes. Em contrapartida, esse formato exige mecanismos robustos para gestão de cobranças, vencimentos, renovações, inadimplência e reconciliação financeira.
+
+Cobranças recorrentes diferem de pagamentos únicos por sua natureza automatizada e cíclica. É essencial que o sistema controle datas de renovação, calcule valores ajustados (por exemplo, por promoções ou upgrades de plano) e lide com falhas de pagamento de maneira inteligente — como retentativas ou envio de notificações. Segundo Kleppmann (2017), sistemas que lidam com dados financeiros dinâmicos devem ser especialmente cuidadosos quanto à consistência e integridade das informações.
+
+Apesar da crescente adesão ao modelo de assinaturas, ainda há escassez de motores de cobrança flexíveis e centralizados, especialmente no Brasil. A maioria das empresas recorre a soluções internas complexas e pouco escaláveis, ou depende de integrações manuais com múltiplos gateways de pagamento. Em mercados mais maduros, soluções como Recurly e Chargebee oferecem plataformas completas para gerenciar assinaturas e cobranças, mas são muitas vezes voltadas ao público internacional e com custo elevado para pequenas e médias empresas brasileiras.
+
+Essas plataformas oferecem APIs unificadas para lidar com faturas, planos, prazos e gateways, mas ainda enfrentam limitações de customização profunda ou integração com métodos locais de pagamento, como Pix, boletos e débito em conta. O PayFlow propõe-se a preencher essa lacuna, oferecendo uma alternativa nacional, modular, e com foco em flexibilidade de integração.
 
 \subsection{Integração com Gateways de Pagamento}
+Gateways de pagamento são serviços que intermediam transações financeiras entre clientes e empresas, oferecendo segurança e conveniência nas operações. Cada gateway possui suas próprias APIs, fluxos de autenticação, métodos de pagamento suportados e requisitos de integração. Essa variedade pode gerar complexidade para empresas que desejam operar com múltiplos provedores. Nesse contexto, soluções intermediárias, como motores de cobrança, surgem como facilitadores, promovendo uma integração unificada, automatizando tarefas e centralizando o controle das cobranças.
+
+A comunicação com diferentes gateways de pagamento — como Stripe, Pagar.me, Mercado Pago ou PayPal — é um dos maiores desafios para empresas que adotam cobranças recorrentes. Cada gateway possui regras, formatos de resposta, autenticação e modos de operação distintos. Manter múltiplas integrações é custoso, suscetível a falhas e dificulta a padronização de dados financeiros.
+
+O PayFlow busca simplificar esse cenário ao agir como uma camada intermediária entre empresas e os diversos provedores de pagamento. Por meio de uma API unificada, permite que o cliente configure e utilize múltiplos gateways, sem lidar diretamente com as especificidades técnicas de cada um. Esse modelo segue os princípios de abstração de complexidade descritos por Sommerville (2011) e se alinha a uma arquitetura de serviços desacoplada, na qual o motor de cobrança assume a responsabilidade de orquestrar, validar e monitorar as transações.
 
 \subsection{Arquitetura de Software}
-O projeto PayFlow adota uma arquitetura moderna e escalável, construída com modularidade para assegurar flexibilidade e facilidade de manutenção. A modularização é uma prática comum em sistemas distribuídos modernos, permitindo que diferentes partes da aplicação sejam desenvolvidas, testadas e implantadas de forma independente, como discutido por [Kurose e Ross, 2013].
+A arquitetura de software é um componente central na construção de aplicações robustas, escaláveis e sustentáveis, especialmente em sistemas financeiros. De acordo com \cite{sommerville2011software}, uma boa arquitetura deve promover modularidade, facilidade de manutenção e escalabilidade. O Payflow foi desenvolvido com base em uma arquitetura distribuída e orientada a serviços, o que permite que seus módulos funcionem de forma independente, mas integrados por meio de eventos.
+
+Adotamos uma abordagem baseada em eventos, seguindo os princípios descritos por \cite{hohpe2003enterprise}, que defendem a utilização de mensageria assíncrona para promover desacoplamento e resiliência. Para isso, empregamos o RabbitMQ como mecanismo central de fila de mensagens, garantindo a execução confiável de processos críticos, como notificações, confirmações de pagamento e vencimentos de faturas.
+
+O Redis é utilizado para cache, acelerando o acesso a dados frequentemente consultados e reduzindo a carga sobre o banco principal. O banco de dados é fornecido pelo Supabase, que disponibiliza uma instância gerenciada do PostgreSQL, além de ferramentas integradas para autenticação JWT, buckets para armazenamento de arquivos e edge functions para processamento em tempo real (\textit{supabase\_docs, 2025}).
+
+Segundo \cite{kleppmann2017designing}, a consistência eventual e a comunicação assíncrona são fundamentais para a escalabilidade de sistemas modernos. O Payflow incorpora essas ideias, garantindo que múltiplas operações possam ocorrer de forma isolada e eventualmente convergir para um estado consistente. A separação de responsabilidades em serviços distintos também permite a aplicação dos conceitos de sistemas distribuídos propostos por \cite{tanenbaum2007distributed}. 
+
+A autenticação dos usuários é realizada com tokens JWT, seguindo recomendações da OWASP (2025), que destaca a importância da utilização de algoritmos seguros e gerenciamento adequado do ciclo de vida dos tokens. Com isso, asseguramos que apenas usuários autenticados acessem recursos protegidos do sistema.
+
+Por fim, a combinação entre uma arquitetura orientada a eventos, modularidade de serviços, uso de ferramentas modernas como Supabase e Redis, e boas práticas de segurança resulta em uma solução escalável e confiável para a gestão de cobranças recorrentes, adequada para diferentes portes e segmentos de empresas.
 
 \subsection{Autenticação e Segurança em APIs Web}
-A segurança é um fator essencial em aplicações que lidam com dados sensíveis, como informações financeiras. A autenticação por meio de JWT (JSON Web Token) é amplamente adotada em sistemas web modernos por sua leveza e flexibilidade. Contudo, é fundamental que boas práticas sejam seguidas, como o uso de algoritmos robustos de assinatura e a definição de tempos de expiração adequados para os tokens. Segundo [Trojanowski, 2024], tokens de acesso devem ser assinados com algoritmos como RS256 ou ES256, garantindo sua integridade e autenticidade.
+A segurança em sistemas financeiros exige o cumprimento de práticas rigorosas para proteger dados sensíveis e garantir a integridade das operações. A autenticação via JSON Web Token (JWT) é amplamente utilizada por sua leveza e flexibilidade em aplicações distribuídas. No entanto, sua adoção demanda cuidados específicos: os tokens devem ser assinados com algoritmos robustos como RS256 ou ES256, e é essencial que sejam definidos tempos de expiração curtos para tokens de acesso, além de mecanismos de renovação segura.
+
+Conforme destacado por \cite{michaltrojanowski:2024}, a integridade e autenticidade dos tokens são garantidas pela assinatura criptográfica, e sua exposição indevida pode permitir a execução de ações não autorizadas, caso não haja proteção adequada nos endpoints da API. Além disso, é recomendada a adoção de boas práticas do OWASP, como proteção contra ataques de injeção, armazenamento seguro de senhas (ex: com bcrypt), e uso de HTTPS em todas as requisições.
+
+Outro ponto crucial é a separação de permissões por perfis de usuário, controlando quais recursos cada tipo de usuário pode acessar, evitando acessos indevidos a informações críticas. O Payflow implementa essas práticas como parte do seu núcleo, reforçando o compromisso com segurança e conformidade com padrões modernos para software financeiro.
 
 \subsection{Bancos de Dados Relacionais}
 O PostgreSQL foi escolhido como sistema gerenciador de banco de dados por sua confiabilidade, escalabilidade e suporte a transações complexas. A modelagem das tabelas segue princípios de normalização, fundamentais para reduzir redundâncias e manter a integridade dos dados em bancos relacionais.
