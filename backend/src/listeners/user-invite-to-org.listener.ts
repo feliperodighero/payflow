@@ -7,18 +7,18 @@ import * as path from 'path';
 
 @Injectable()
 export class UserInviteToOrgListener {
-  constructor(private readonly emailService: EmailService) { }
+  constructor(private readonly emailService: EmailService) {}
 
   @OnEvent('user.inviteToOrg')
   async handleUserInviteToOrgEvent(event: UserInviteToOrgEvent) {
     const { email, token, organizationName } = event;
 
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
-    const confirmationUrl = `${frontendUrl}/users/validate?email=${email}&token=${token}`;
+    const confirmationUrl = `${frontendUrl}/auth/accept-invitation?email=${email}&token=${token}`;
 
     const templatePath = path.join(
       process.cwd(),
-      'src/shared/emails/templates/email-invite-user-to-org.template.html'
+      'src/shared/emails/templates/email-invite-user-to-org.template.html',
     );
     let template = fs.readFileSync(templatePath, 'utf8');
 
@@ -28,7 +28,7 @@ export class UserInviteToOrgListener {
     await this.emailService.sendEmail(
       email,
       'Convite para organização',
-      template
+      template,
     );
   }
 }

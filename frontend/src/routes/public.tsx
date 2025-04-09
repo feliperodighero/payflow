@@ -29,8 +29,8 @@ export const PublicRoutes = [
 		element={<EmailVerificationPage />}
 	/>,
 	<Route
-		key="validate-email"
-		path="/auth/validate"
+		key="accept-invitation"
+		path="/auth/accept-invitation"
 		element={<ValidateEmailPage />}
 	/>,
 	<Route

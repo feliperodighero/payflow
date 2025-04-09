@@ -3,7 +3,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/database/entities/user.entity';
 import { Repository } from 'typeorm';
 import { createClient } from '@supabase/supabase-js';
-import { HttpException, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import {
+  HttpException,
+  InternalServerErrorException,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -16,16 +21,25 @@ export class SupabaseAuthService implements IAuthService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
-  ) { }
+  ) {}
 
-  async signup(email: string, password: string, first_name: string, last_name: string,
+  async signup(
+    email: string,
+    password: string,
+    first_name: string,
+    last_name: string,
   ) {
-    const existingUser = await this.userRepository.findOne({ where: { email } });
+    const existingUser = await this.userRepository.findOne({
+      where: { email },
+    });
     if (existingUser) {
       throw new HttpException('User already exists', 400);
     }
 
-    const { data, error } = await this.supabase.auth.signUp({ email, password });
+    const { data, error } = await this.supabase.auth.signUp({
+      email,
+      password,
+    });
 
     if (error) {
       throw new Error(error.message);
@@ -66,14 +80,13 @@ export class SupabaseAuthService implements IAuthService {
       type: 'signup',
       email,
       options: {
-        emailRedirectTo: `${process.env.FRONTEND_URL}/auth/validate`,
+        emailRedirectTo: `${process.env.FRONTEND_URL}/auth/verify-email`,
       },
     });
 
     if (resendError) {
       console.log(resendError);
       throw new HttpException('Error resending confirmation email', 500);
-
     }
   }
 

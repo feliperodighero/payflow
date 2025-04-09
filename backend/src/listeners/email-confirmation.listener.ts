@@ -18,17 +18,13 @@ export class EmailConfirmationListener {
 
     const templatePath = path.join(
       process.cwd(),
-      'src/shared/emails/templates/email-confirmation.template.html'
+      'src/shared/emails/templates/email-confirmation.template.html',
     );
     let template = fs.readFileSync(templatePath, 'utf8');
 
     template = template.replace('{{confirmationUrl}}', confirmationUrl);
     template = template.replace('{{first_name}}', first_name);
 
-    await this.emailService.sendEmail(
-      email,
-      'Confirmação de Conta',
-      template
-    );
+    await this.emailService.sendEmail(email, 'Confirmação de Conta', template);
   }
 }
