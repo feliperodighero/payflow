@@ -65,20 +65,20 @@ export class OrganizationsController {
 
     @RequirePermission(Action.READ)
     @Get(':id')
-    async findOne(@Param('id') id: string): Promise<Organization> {
-        return this.service.findOne(id);
+    async findOne(@Req() req): Promise<Organization> {
+        return this.service.findOne(req.user.organizationId);
     }
 
     @RequirePermission(Action.UPDATE)
     @Put(':id')
-    async update(@Param('id') id: string, @Body() dto: UpdateOrganizationDto): Promise<Organization> {
-        return this.service.update(id, dto);
+    async update(@Req() req, @Body() dto: UpdateOrganizationDto): Promise<Organization> {
+        return this.service.update(req.user.organizationId, dto);
     }
 
     @RequirePermission(Action.DELETE)
     @Delete(':id')
-    async remove(@Param('id') id: string, @Res() res: Response): Promise<Response> {
-        await this.service.remove(id);
+    async remove(@Req() req, @Res() res: Response): Promise<Response> {
+        await this.service.remove(req.user.organizationId);
         return res.status(204).send();
     }
 }

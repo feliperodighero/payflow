@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Organization } from '../../database/entities/organization.entity';
@@ -14,6 +14,17 @@ export class OrganizationsService {
 
     // Criar um organizatione
     async create(data: CreateOrganizationDto): Promise<Organization> {
+        const existingOrganization = await this.organizationRepository.findOne({
+            where: [
+                { email: data.email },
+                { taxId: data.taxId, taxIdType: data.taxIdType }
+            ]
+        });
+
+        if (existingOrganization) {
+            throw new HttpException(`Email or tax id already in use`, 400);
+        }
+
         const organization = this.organizationRepository.create(data);
         organization.status = 'active';
 
@@ -36,14 +47,25 @@ export class OrganizationsService {
 
     // Atualizar um organizatione
     async update(id: string, data: UpdateOrganizationDto): Promise<Organization> {
-        const organization = await this.findOne(id); // Verifica se o organizatione existe
-        Object.assign(organization, data); // Atualiza as propriedades
+        const existingOrganization = await this.organizationRepository.findOne({
+            where: [
+                { email: data.email },
+                { taxId: data.taxId, taxIdType: data.taxIdType }
+            ]
+        });
+
+        if (existingOrganization && existingOrganization.id !== id) {
+            throw new HttpException(`Email or tax id already in use`, 400);
+        }
+
+        const organization = await this.findOne(id);
+        Object.assign(organization, data);
         return this.organizationRepository.save(organization);
     }
 
     // Deletar um organizatione
     async remove(id: string): Promise<void> {
-        const organization = await this.findOne(id); // Verifica se o organizatione existe
+        const organization = await this.findOne(id);
         await this.organizationRepository.remove(organization);
     }
 }
