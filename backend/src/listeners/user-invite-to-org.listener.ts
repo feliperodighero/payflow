@@ -13,8 +13,8 @@ export class UserInviteToOrgListener {
   async handleUserInviteToOrgEvent(event: UserInviteToOrgEvent) {
     const { email, token, organizationName } = event;
 
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
-    const confirmationUrl = `${frontendUrl}/auth/validate?email=${email}&token=${token}`;
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const confirmationUrl = `${frontendUrl}/users/validate?email=${email}&token=${token}`;
 
     const templatePath = path.join(
       process.cwd(),

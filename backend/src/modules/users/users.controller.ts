@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Delete, UseGuards, Req, Put, Res } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, UseGuards, Req, Put, Res, Query, HttpException } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto, UpdateUserDto } from './users.dto';
 import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
@@ -39,6 +39,21 @@ export class UsersController {
                 password: dto.user.password
             }
         );
+    }
+
+    @Public()
+    @Get('validate')
+    async validateEmail(
+        @Query('email') email: string,
+        @Query('token') token: string,
+        @Res() res: Response,
+    ) {
+        try {
+            const result = await this.usersService.validateEmail(email, token);
+            return res.status(200).json(result);
+        } catch (error) {
+            throw new HttpException(error.message, error.status || 500);
+        }
     }
 
     @RequirePermission(Action.READ)

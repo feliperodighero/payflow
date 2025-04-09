@@ -131,6 +131,33 @@ export class UsersService {
         return this.userRepository.save(existingUser);
     }
 
+    async validateEmail(email: string, token: string): Promise<any> {
+        const user = await this.userRepository.findOne({ where: { email } });
+
+        if (!user) {
+            throw new NotFoundException(`User with email ${email} not found`);
+        }
+
+        if (user.is_verified) {
+            throw new HttpException('User already verified', 400);
+        }
+
+        const storedTokenHash = await this.redisClient.get(`invite:${email}`);
+        if (!storedTokenHash) {
+            throw new UnauthorizedException('Invalid or expired token');
+        }
+
+        const isValid = await bcrypt.compare(token, storedTokenHash);
+        if (!isValid) {
+            throw new UnauthorizedException('Invalid token');
+        }
+
+        await this.userRepository.update(user.id, { is_verified: true });
+        await this.redisClient.del(`invite:${email}`);
+
+        return { message: 'E-mail successfully confirmed!' };
+    }
+
     // Deletar um usuário
     async remove(id: string, organizationId: string): Promise<void> {
         const user = await this.findOne(id, organizationId);
