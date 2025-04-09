@@ -45,7 +45,7 @@ export default {
 			},
 			animation: {
 				fadeIn: "fadeIn 0.2s ease-in-out forwards",
-				slideIn: "slideIn 0.3s ease-in-out forwards",
+				slideIn: "slideIn 0.2s ease-in forwards",
 			},
 			keyframes: {
 				fadeIn: {

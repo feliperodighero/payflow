@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import useAuth from "../hooks/useAuth";
-import authService from "../services/authService";
+import useAuth from "@/hooks/useAuth";
+import authService from "@/services/authService";
 import { AxiosError } from "axios";
 
 export function RegisterPage() {

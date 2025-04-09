@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import useAuth from "../hooks/useAuth";
+import { useNavigate, Link, useLocation } from "react-router-dom";
+import useAuth from "@/hooks/useAuth";
 import { AxiosError } from "axios";
-import authService from "../services/authService";
+import authService from "@/services/authService";
 
 export function LoginPage() {
 	const [email, setEmail] = useState("");
@@ -14,6 +14,16 @@ export function LoginPage() {
 	const [success, setSuccess] = useState<string | null>(null);
 	const { login, loading, user, isAuthenticated, debugAuthState } = useAuth();
 	const navigate = useNavigate();
+	const location = useLocation();
+
+	// Efeito para verificar se há mensagem na navegação
+	useEffect(() => {
+		if (location.state?.message) {
+			setSuccess(location.state.message);
+			// Limpa o state após usar
+			navigate(location.pathname, { replace: true });
+		}
+	}, [location, navigate]);
 
 	// Efeito para monitorar mudanças no estado de autenticação
 	useEffect(() => {

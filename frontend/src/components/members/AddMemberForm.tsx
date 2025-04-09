@@ -25,8 +25,6 @@ import { UserRole } from "@/types/enums";
 
 const formSchema = z.object({
 	email: z.string().email("Email inválido"),
-	first_name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
-	last_name: z.string().min(2, "Sobrenome deve ter pelo menos 2 caracteres"),
 	role: z.enum([UserRole.ADMIN, UserRole.USER], {
 		required_error: "Selecione uma função",
 	}),
@@ -44,8 +42,6 @@ export function AddMemberForm({ onSubmit }: AddMemberFormProps) {
 		resolver: zodResolver(formSchema),
 		defaultValues: {
 			email: "",
-			first_name: "",
-			last_name: "",
 			role: UserRole.USER,
 		},
 	});
@@ -81,34 +77,6 @@ export function AddMemberForm({ onSubmit }: AddMemberFormProps) {
 
 				<FormField
 					control={form.control}
-					name="first_name"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Nome</FormLabel>
-							<FormControl>
-								<Input placeholder="João" {...field} />
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
-
-				<FormField
-					control={form.control}
-					name="last_name"
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>Sobrenome</FormLabel>
-							<FormControl>
-								<Input placeholder="Silva" {...field} />
-							</FormControl>
-							<FormMessage />
-						</FormItem>
-					)}
-				/>
-
-				<FormField
-					control={form.control}
 					name="role"
 					render={({ field }) => (
 						<FormItem>
@@ -130,7 +98,7 @@ export function AddMemberForm({ onSubmit }: AddMemberFormProps) {
 				/>
 
 				<Button type="submit" disabled={isLoading}>
-					{isLoading ? "Adicionando..." : "Adicionar Membro"}
+					{isLoading ? "Enviando convite..." : "Convidar Membro"}
 				</Button>
 			</form>
 		</Form>

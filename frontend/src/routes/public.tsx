@@ -6,6 +6,7 @@ import RegisterPage from "@/pages/auth/RegisterPage";
 import ForgotPasswordPage from "@/pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/auth/ResetPasswordPage";
 import EmailVerificationPage from "@/pages/auth/EmailVerificationPage";
+import ValidateEmailPage from "@/pages/auth/ValidateEmailPage";
 import OrganizationCreatePage from "@/pages/organization/create";
 import OrganizationChoosePage from "@/pages/organization/choose";
 
@@ -26,6 +27,11 @@ export const PublicRoutes = [
 		key="verify-email"
 		path="/auth/verify-email"
 		element={<EmailVerificationPage />}
+	/>,
+	<Route
+		key="validate-email"
+		path="/auth/validate"
+		element={<ValidateEmailPage />}
 	/>,
 	<Route
 		key="org-create"

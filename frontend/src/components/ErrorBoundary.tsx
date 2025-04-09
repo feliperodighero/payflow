@@ -61,7 +61,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
 			// Erro genérico para outros casos
 			return (
-				<div className="flex flex-col items-center justify-center h-screen bg-[--n-background]">
+				<div className="flex flex-col items-center justify-center h-screen ">
 					<div className="text-center max-w-md p-8 bg-white rounded-lg shadow-md">
 						<h2 className="text-2xl font-semibold text-red-600 mb-4">
 							Ocorreu um erro

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import authService from "../services/authService";
+import authService from "@/services/authService";
 
 export function EmailVerificationPage() {
 	const [searchParams] = useSearchParams();
