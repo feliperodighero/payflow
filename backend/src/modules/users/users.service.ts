@@ -2,7 +2,7 @@ import { HttpException, Inject, Injectable, NotFoundException, UnauthorizedExcep
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../../database/entities/user.entity';
-import { CreateUserDto, UpdateUserDto } from './users.dto';
+import { CreateUserDto, UpdateUserDto } from './dtos/user.dto';
 import * as bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 import Redis from 'ioredis';
@@ -65,7 +65,7 @@ export class UsersService {
     async completeInvitedUserRegistration(
         email: string,
         token: string,
-        userData: { first_name: string; last_name: string; password: string }
+        userData: CreateUserDto
     ): Promise<User> {
         const user = await this.userRepository.findOne({ where: { email } });
         if (!user) {
@@ -96,7 +96,6 @@ export class UsersService {
         return user;
     }
 
-
     async findAll(organizationId: string): Promise<User[]> {
         return this.userRepository.find({ where: { organization: { id: organizationId } } });
     }
@@ -109,8 +108,13 @@ export class UsersService {
         return user;
     }
 
-    async update(id: string, data: UpdateUserDto, organizationId: string): Promise<User> {
+    async update(id: string, data: UpdateUserDto, organizationId: string, reqUser: User): Promise<User> {
         const user = await this.findOne(id, organizationId);
+
+        if (reqUser.role !== 'admin' && data.role === "admin") {
+            throw new UnauthorizedException('Only admins can update user`s role');
+        }
+
         Object.assign(user, data);
         return this.userRepository.save(user);
     }
@@ -127,6 +131,18 @@ export class UsersService {
         }
 
         existingUser.organization = organization;
+
+        return this.userRepository.save(existingUser);
+    }
+
+    async dettachUserFromOrg(userId: string, organizationId: string): Promise<User> {
+        const existingUser = await this.userRepository.findOne({ where: { id: userId, organization: { id: organizationId } } });
+        if (!existingUser) {
+            throw new NotFoundException(`User does not belong to this organization`);
+        }
+
+        existingUser.organization = null;
+        existingUser.role = "admin";
 
         return this.userRepository.save(existingUser);
     }

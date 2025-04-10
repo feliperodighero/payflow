@@ -15,6 +15,22 @@ export class CreateUserDto {
 
     @IsString()
     last_name: string;
+
+    @IsString()
+    @IsOptional()
+    @IsIn(['admin', 'user'])
+    role?: string;
 }
 
-export class UpdateUserDto extends CreateUserDto { }
+export class UpdateUserDto {
+    @IsString()
+    first_name: string;
+
+    @IsString()
+    last_name: string;
+
+    @IsString()
+    @IsOptional()
+    @IsIn(['admin', 'user'])
+    role?: string;
+}

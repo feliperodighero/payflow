@@ -25,8 +25,8 @@ export class PermissionGuard implements CanActivate {
             return true;
         }
 
-        // User comum só pode ler
-        if (user.role === UserRole.USER && action === Action.READ) {
+        // User comum só pode ler ou modificar a si mesmo
+        if (user.role === UserRole.USER && (action === Action.READ || action === Action.UPDATE && user.id === request.params.id)) {
             return true;
         }
 

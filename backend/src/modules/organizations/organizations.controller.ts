@@ -57,6 +57,12 @@ export class OrganizationsController {
         };
     }
 
+    @Post('leave')
+    async leave(@Req() req): Promise<{ message: string }> {
+        await this.usersService.dettachUserFromOrg(req.user.id, req.user.organizationId);
+        return { message: 'You have left the organization' };
+    }
+
     @RequirePermission(Action.READ)
     @Get()
     async findAll(): Promise<Organization[]> {

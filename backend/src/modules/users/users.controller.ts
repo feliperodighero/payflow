@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Param, Delete, UseGuards, Req, Put, Res, Query, HttpException } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { CreateUserDto, UpdateUserDto } from './users.dto';
+import { CreateUserDto, UpdateUserDto } from './dtos/user.dto';
 import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
 import { JwtAuthGuard } from 'src/common/guards/JwtAuthGuard';
 import { OrganizationScopeGuard } from 'src/common/guards/OrganizationScopeGuard';
@@ -34,6 +34,7 @@ export class UsersController {
         return this.usersService.completeInvitedUserRegistration(
             dto.user.email, dto.token,
             {
+                email: dto.user.email,
                 first_name: dto.user.first_name,
                 last_name: dto.user.last_name,
                 password: dto.user.password
@@ -71,7 +72,7 @@ export class UsersController {
     @RequirePermission(Action.UPDATE)
     @Put(':id')
     update(@Req() req, @Param('id') id: string, @Body() dto: UpdateUserDto) {
-        return this.usersService.update(id, dto, req.user.organizationId);
+        return this.usersService.update(id, dto, req.user.organizationId, req.user);
     }
 
     @RequirePermission(Action.DELETE)
