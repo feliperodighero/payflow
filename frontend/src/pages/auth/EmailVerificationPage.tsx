@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import authService from "@/services/authService";
+import { Loader2, CheckCircle2, XCircle, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export function EmailVerificationPage() {
 	const [searchParams] = useSearchParams();
@@ -31,7 +34,6 @@ export function EmailVerificationPage() {
 				);
 			} catch (error: unknown) {
 				console.error("Erro na verificação de email:", error);
-				setStatus("error");
 				const errorMessage =
 					(
 						error as {
@@ -41,7 +43,14 @@ export function EmailVerificationPage() {
 					).response?.data?.message ||
 					(error as Error).message ||
 					"Não foi possível verificar seu email. O link pode ter expirado.";
-				setMessage(errorMessage);
+
+				if (errorMessage === "User already verified") {
+					setStatus("success");
+					setMessage("Seu email já foi verificado! Você pode fazer login.");
+				} else {
+					setStatus("error");
+					setMessage(errorMessage);
+				}
 			}
 		};
 
@@ -49,83 +58,87 @@ export function EmailVerificationPage() {
 	}, [searchParams]);
 
 	return (
-		<div className="flex items-center justify-center min-h-screen bg-gray-100">
-			<div className="w-full max-w-md p-6 bg-white rounded-lg shadow-md">
-				<div className="text-center">
-					<h1 className="text-2xl font-bold mb-4">Verificação de Email</h1>
+		<div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
+			<div className="w-full max-w-md">
+				<div className="bg-card flex flex-col gap-6 p-6 rounded-lg shadow-sm">
+					<div className="flex flex-col items-center gap-4">
+						<Link to="/" className="mb-2">
+							<img
+								src="/logo-payflow.svg"
+								alt="PayFlow Logo"
+								className="h-12"
+							/>
+						</Link>
+						<h1 className="text-2xl font-semibold text-center">
+							Verificação de Email
+						</h1>
+					</div>
 
-					{status === "loading" && (
-						<div className="py-8">
-							<div className="flex justify-center mb-4">
-								<div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-							</div>
-							<p className="text-gray-600">{message}</p>
-						</div>
-					)}
+					<div className="flex flex-col items-center gap-6 py-8">
+						{status === "loading" && (
+							<>
+								<div className="relative">
+									<div className="absolute inset-0 flex items-center justify-center">
+										<div className="h-32 w-32 rounded-full border-4 border-muted"></div>
+									</div>
+									<Loader2 className="h-32 w-32 animate-spin text-primary" />
+								</div>
+								<p className="text-muted-foreground text-center">{message}</p>
+							</>
+						)}
 
-					{status === "success" && (
-						<div className="py-8">
-							<div className="flex justify-center mb-4 text-green-500">
-								<svg
-									xmlns="http://www.w3.org/2000/svg"
-									className="h-16 w-16"
-									fill="none"
-									viewBox="0 0 24 24"
-									stroke="currentColor"
+						{status === "success" && (
+							<>
+								<div className="relative">
+									<div className="absolute inset-0 flex items-center justify-center">
+										<div className="h-32 w-32 rounded-full border-4 border-emerald-100"></div>
+									</div>
+									<CheckCircle2 className="h-32 w-32 text-emerald-500" />
+								</div>
+								<Alert className="bg-emerald-50 text-emerald-700 border-emerald-200">
+									<CheckCircle2 className="h-4 w-4" />
+									<AlertTitle>Sucesso!</AlertTitle>
+									<AlertDescription>{message}</AlertDescription>
+								</Alert>
+								<Button
+									asChild
+									className="w-full bg-primary hover:bg-primary/90"
 								>
-									<path
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										strokeWidth={2}
-										d="M5 13l4 4L19 7"
-									/>
-								</svg>
-							</div>
-							<p className="text-green-600 font-medium mb-6">{message}</p>
-							<Link
-								to="/login"
-								className="inline-block px-6 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-700 transition-colors"
-							>
-								Ir para o Login
-							</Link>
-						</div>
-					)}
+									<Link to="/login">Ir para o Login</Link>
+								</Button>
+							</>
+						)}
 
-					{status === "error" && (
-						<div className="py-8">
-							<div className="flex justify-center mb-4 text-red-500">
-								<svg
-									xmlns="http://www.w3.org/2000/svg"
-									className="h-16 w-16"
-									fill="none"
-									viewBox="0 0 24 24"
-									stroke="currentColor"
-								>
-									<path
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										strokeWidth={2}
-										d="M6 18L18 6M6 6l12 12"
-									/>
-								</svg>
-							</div>
-							<p className="text-green-600 font-medium mb-6">{message}</p>
-							<div className="flex flex-col gap-4">
-								<Link
-									to="/login"
-									className="inline-block px-6 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-700 transition-colors"
-								>
-									Voltar para o Login
-								</Link>
-								<button
-									onClick={() => window.location.reload()}
-									className="inline-block px-6 py-2 border border-gray-300 text-gray-700 font-medium rounded hover:bg-gray-50 transition-colors"
-								>
-									Tentar Novamente
-								</button>
-							</div>
-						</div>
-					)}
+						{status === "error" && (
+							<>
+								<div className="relative">
+									<div className="absolute inset-0 flex items-center justify-center">
+										<div className="h-32 w-32 rounded-full border-4 border-destructive/20"></div>
+									</div>
+									<XCircle className="h-32 w-32 text-destructive" />
+								</div>
+								<Alert variant="destructive">
+									<XCircle className="h-4 w-4" />
+									<AlertTitle>Erro na verificação</AlertTitle>
+									<AlertDescription>{message}</AlertDescription>
+								</Alert>
+								<div className="flex flex-col gap-3 w-full">
+									<Button asChild variant="outline">
+										<Link to="/login" className="w-full">
+											<ArrowLeft className="mr-2 h-4 w-4" />
+											Voltar para o Login
+										</Link>
+									</Button>
+									<Button
+										onClick={() => window.location.reload()}
+										variant="default"
+									>
+										Tentar Novamente
+									</Button>
+								</div>
+							</>
+						)}
+					</div>
 				</div>
 			</div>
 		</div>
