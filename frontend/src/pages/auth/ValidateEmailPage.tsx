@@ -4,7 +4,7 @@ import { AcceptInvitationForm } from "@/components/auth/AcceptInvitationForm";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-const ValidateEmailPage: React.FC = () => {
+const AcceptInvitationPage: React.FC = () => {
 	const [searchParams] = useSearchParams();
 	const navigate = useNavigate();
 
@@ -72,4 +72,4 @@ const ValidateEmailPage: React.FC = () => {
 	);
 };
 
-export default ValidateEmailPage;
+export default AcceptInvitationPage;
