@@ -28,6 +28,12 @@ export class UsersController {
         );
     }
 
+    @RequirePermission(Action.CREATE)
+    @Post('generate-invite')
+    generateInvite(@Req() req) {
+        return this.usersService.generateInvite(req.user.organizationId);
+    }
+
     @Public()
     @Post('accept-invitation')
     async acceptInvitation(@Body() dto: { user: CreateUserDto, token: string }) {

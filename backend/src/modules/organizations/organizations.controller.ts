@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, Res, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Res, UseGuards, Req, Query } from '@nestjs/common';
 import { OrganizationsService } from './organizations.service';
 import { CreateOrganizationDto, UpdateOrganizationDto } from './organization.dto';
 import { Organization } from '../../database/entities/organization.entity';
@@ -57,16 +57,18 @@ export class OrganizationsController {
         };
     }
 
+    @RequirePermission(Action.NONE)
+    @Post('join')
+    async join(@Req() req, @Body() body: { token: string }): Promise<{ message: string }> {
+        const { token } = body;
+        return this.usersService.joinOrganization(req.user.id, token);
+    }
+
+    @RequirePermission(Action.NONE)
     @Post('leave')
     async leave(@Req() req): Promise<{ message: string }> {
         await this.usersService.dettachUserFromOrg(req.user.id, req.user.organizationId);
         return { message: 'You have left the organization' };
-    }
-
-    @RequirePermission(Action.READ)
-    @Get()
-    async findAll(): Promise<Organization[]> {
-        return this.service.findAll();
     }
 
     @RequirePermission(Action.READ)

@@ -21,7 +21,7 @@ export class PermissionGuard implements CanActivate {
         }
 
         // Admin tem todas as permissões
-        if (user.role === UserRole.ADMIN) {
+        if (user.role === UserRole.ADMIN || action === Action.NONE) {
             return true;
         }
 

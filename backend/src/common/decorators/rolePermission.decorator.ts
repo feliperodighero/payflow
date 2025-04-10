@@ -5,7 +5,8 @@ export enum Action {
     CREATE = 'create',
     UPDATE = 'update',
     DELETE = 'delete',
-    MANAGE = 'manage'
+    MANAGE = 'manage',
+    NONE = 'none'
 }
 
 export const RequirePermission = (action: Action) => {

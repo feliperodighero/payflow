@@ -7,6 +7,7 @@ import * as bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 import Redis from 'ioredis';
 import { Organization } from 'src/database/entities/organization.entity';
+import * as crypto from 'crypto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { UserInviteToOrgEvent } from 'src/events/user.events';
 
@@ -94,6 +95,46 @@ export class UsersService {
         await this.redisClient.del(`invite:${email}`);
 
         return user;
+    }
+
+    async generateInvite(organizationId: string): Promise<{ invite: string }> {
+        const organization = await this.organizationRepository.findOne({ where: { id: organizationId } });
+        if (!organization) {
+            throw new NotFoundException('Organization not found');
+        }
+
+        const token = crypto.randomBytes(16).toString('hex');
+        await this.redisClient.set(`generated-invite:${token}`, organizationId, 'EX', 604800);
+        console.log(`Stored invite in Redis: generated-invite:${token} -> ${organizationId}`);
+
+        const inviteLink = `${process.env.FRONTEND_URL}/organization/join/${token}`;
+        return { invite: inviteLink };
+    }
+
+    async joinOrganization(userId: string, token: string): Promise<{ message: string }> {
+        const organizationId = await this.redisClient.get(`generated-invite:${token}`);
+        if (!organizationId) {
+            throw new UnauthorizedException('Invalid or expired token');
+        }
+
+        const user = await this.userRepository.findOne({ where: { id: userId } });
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        const organization = await this.organizationRepository.findOne({ where: { id: organizationId } });
+        if (!organization) {
+            throw new NotFoundException('Organization not found');
+        }
+
+        if (user.organization) {
+            throw new HttpException('User already belongs to an organization', 400);
+        }
+
+        user.organization = organization;
+        await this.userRepository.save(user);
+
+        return { message: 'Successfully joined the organization' };
     }
 
     async findAll(organizationId: string): Promise<User[]> {
