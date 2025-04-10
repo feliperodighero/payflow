@@ -24,8 +24,8 @@ export const PublicRoutes = [
 		element={<ResetPasswordPage />}
 	/>,
 	<Route
-		key="verify-email"
-		path="/auth/verify-email"
+		key="validate-email"
+		path="/auth/validate"
 		element={<EmailVerificationPage />}
 	/>,
 	<Route

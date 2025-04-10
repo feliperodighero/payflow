@@ -80,7 +80,7 @@ export class SupabaseAuthService implements IAuthService {
       type: 'signup',
       email,
       options: {
-        emailRedirectTo: `${process.env.FRONTEND_URL}/auth/verify-email`,
+        emailRedirectTo: `${process.env.FRONTEND_URL}/auth/validate`,
       },
     });
 
