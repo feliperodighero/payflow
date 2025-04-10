@@ -120,4 +120,14 @@ export class SupabaseAuthService implements IAuthService {
   async logout(access_token: string): Promise<void> {
     await this.supabase.auth.signOut();
   }
+
+  async changePassword(access_token: string, password: string): Promise<void> {
+    const { error } = await this.supabase.auth.updateUser({
+      password,
+    });
+
+    if (error) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+  }
 }

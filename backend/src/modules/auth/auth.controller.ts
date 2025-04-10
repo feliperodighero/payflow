@@ -3,6 +3,7 @@ import {
   Post,
   Body,
   Get,
+  Put,
   Request,
   UseGuards,
   UnauthorizedException,
@@ -88,5 +89,17 @@ export class AuthController {
     const { user, isAuthenticated } =
       await this.authService.validateToken(access_token);
     return { user, isAuthenticated };
+  }
+
+  @UseGuards(AuthGuard)
+  @Put('change-password')
+  async changePassword(@Request() req, @Body('password') password: string) {
+    const access_token = req.headers['authorization'].split(' ')[1];
+    if (!access_token) {
+      throw new UnauthorizedException('Token not found in headers');
+    }
+
+    const response = await this.authService.changePassword(access_token, password);
+    return response;
   }
 }

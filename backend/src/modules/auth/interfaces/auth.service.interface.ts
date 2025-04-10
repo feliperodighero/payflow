@@ -5,4 +5,5 @@ export interface IAuthService {
   validateToken(access_token: string): Promise<{ user: any, isAuthenticated: boolean }>;
   validateEmail(email: string, token?: string): Promise<any>;
   logout(access_token: string): Promise<void>;
+  changePassword(access_token: string, password: string): Promise<any>;
 }
