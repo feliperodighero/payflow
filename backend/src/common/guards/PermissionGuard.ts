@@ -2,12 +2,16 @@ import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from
 import { Reflector } from "@nestjs/core";
 import { Action } from "../decorators/rolePermission.decorator";
 import { UserRole } from "../enums/user-role.enum";
+import { IS_PUBLIC_KEY } from "../decorators/public.decorator";
 
 @Injectable()
 export class PermissionGuard implements CanActivate {
     constructor(private reflector: Reflector) { }
 
     canActivate(context: ExecutionContext): boolean {
+        const isPublic = this.reflector.get<boolean>(IS_PUBLIC_KEY, context.getHandler());
+        if (isPublic) return true;
+
         const action = this.reflector.get<Action>('action', context.getHandler());
         const request = context.switchToHttp().getRequest();
         const user = request.user;
