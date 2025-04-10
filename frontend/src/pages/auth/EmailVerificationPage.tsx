@@ -42,7 +42,7 @@ export function EmailVerificationPage() {
 				if (errorMessage === "User already verified") {
 					navigate("/login", {
 						state: {
-							success: "Seu email já foi verificado! Você pode fazer login.",
+							success: "Seu email já foi verificado! Você pode fazer login. =D",
 						},
 					});
 				} else {

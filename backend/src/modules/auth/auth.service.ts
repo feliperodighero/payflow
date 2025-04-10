@@ -59,4 +59,10 @@ export class AuthService {
   async logout(access_token: string): Promise<void> {
     await this.authService.logout(access_token);
   }
+
+  async changePassword(access_token: string, newPassword: string): Promise<{ message: string }> {
+    return await this.authService.changePassword(access_token, newPassword);
+  }
 }
+
+

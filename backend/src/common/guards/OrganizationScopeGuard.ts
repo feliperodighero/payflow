@@ -3,6 +3,7 @@ import { Reflector } from "@nestjs/core";
 import { UserRole } from "../enums/user-role.enum";
 import { JwtService } from "@nestjs/jwt";
 import { Request } from "express";
+import { IS_PUBLIC_KEY } from "../decorators/public.decorator";
 
 @Injectable()
 export class OrganizationScopeGuard implements CanActivate {
@@ -12,6 +13,9 @@ export class OrganizationScopeGuard implements CanActivate {
     ) { }
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
+        const isPublic = this.reflector.get<boolean>(IS_PUBLIC_KEY, context.getHandler());
+        if (isPublic) return true;
+
         const request = context.switchToHttp().getRequest();
         const token = this.extractTokenFromHeader(request);
 

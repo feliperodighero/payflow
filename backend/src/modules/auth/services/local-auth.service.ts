@@ -222,4 +222,18 @@ export class LocalAuthService implements IAuthService {
       throw new UnauthorizedException('Invalid token');
     }
   }
+
+  async changePassword(access_token: string, password: string): Promise<any> {
+    try {
+      const decoded = this.jwtService.verify(access_token);
+      const userId = decoded.sub;
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+      await this.userRepository.update(userId, { password: hashedPassword });
+
+      return { message: 'Password changed successfully!' };
+    } catch (error) {
+      throw new UnauthorizedException('Invalid token');
+    }
+  }
 }
