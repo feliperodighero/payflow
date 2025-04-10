@@ -3,6 +3,7 @@ import { useNavigate, Link, useLocation } from "react-router-dom";
 import useAuth from "@/hooks/useAuth";
 import { AxiosError } from "axios";
 import authService from "@/services/authService";
+import { toast } from "sonner";
 
 export function LoginPage() {
 	const [email, setEmail] = useState("");
@@ -18,10 +19,15 @@ export function LoginPage() {
 
 	// Efeito para verificar se há mensagem na navegação
 	useEffect(() => {
-		if (location.state?.message) {
-			setSuccess(location.state.message);
+		if (location.state?.success) {
+			toast.success(location.state.success);
 			// Limpa o state após usar
-			navigate(location.pathname, { replace: true });
+			navigate(location.pathname, { replace: true, state: {} });
+		}
+		if (location.state?.error) {
+			toast.error(location.state.error);
+			// Limpa o state após usar
+			navigate(location.pathname, { replace: true, state: {} });
 		}
 	}, [location, navigate]);
 
