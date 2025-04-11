@@ -25,6 +25,43 @@ services:
           cpus: '1'
           memory: 1G
 
+  redis:
+    image: redis:alpine
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    restart: always
+    ports:
+      - "5672:5672" 
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=admin
+    networks:
+      - backend-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
   app:
     build:
       context: .
@@ -34,6 +71,10 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     environment:
       - NODE_ENV=production
       - DB_HOST=postgres
@@ -42,6 +83,12 @@ services:
       - DB_PASS=${DB_PASS:-123123123}
       - DB_NAME=${DB_NAME:-dev}
       - PORT=${PORT:-3000}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=admin
+      - RABBITMQ_PASS=admin
     ports:
       - "${PORT:-3000}:3000"
     command: node dist/main
@@ -62,6 +109,8 @@ services:
 volumes:
   pgdata:
     name: backend-postgres-data-prod
+  rabbitmq_data:
+    name: backend-rabbitmq-data-prod
 
 networks:
   backend-network:
