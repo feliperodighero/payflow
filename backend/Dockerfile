@@ -34,16 +34,18 @@ WORKDIR /app
 
 # Copia apenas os arquivos necessários para produção
 COPY --from=build /app/package*.json ./
-COPY --from=build /app/dist ./dist
 
-# Instala apenas dependências de produção
-RUN npm ci --only=production && npm cache clean --force
+# Instala todas as dependências (incluindo devDependencies)
+RUN npm ci && npm cache clean --force
+
+# Copia os arquivos compilados
+COPY --from=build /app/dist ./dist
 
 # Usuário não-root para melhor segurança
 USER node
 
 # Comando para iniciar a aplicação
-CMD ["node", "dist/main"]
+CMD ["node", "dist/src/main"]
 
 # Expõe a porta configurada no .env
 EXPOSE 3000 

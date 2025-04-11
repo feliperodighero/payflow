@@ -24,10 +24,7 @@ export class OrganizationsController {
         private readonly usersService: UsersService,
         private readonly jwtService: JwtService
     ) {
-        this.redisClient = new Redis({
-            host: process.env.REDIS_HOST || '127.0.0.1',
-            port: Number(process.env.REDIS_PORT) || 6379,
-        });
+        this.redisClient = new Redis(process.env.REDIS_URL || 'redis://redis:6379');
     }
 
     @RequirePermission(Action.CREATE)

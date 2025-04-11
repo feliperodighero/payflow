@@ -22,10 +22,7 @@ export class UsersService {
         private readonly organizationRepository: Repository<Organization>,
         private readonly eventEmitter: EventEmitter2
     ) {
-        this.redisClient = new Redis({
-            host: process.env.REDIS_HOST || '127.0.0.1',
-            port: Number(process.env.REDIS_PORT) || 6379,
-        });
+        this.redisClient = new Redis(process.env.REDIS_URL || 'redis://redis:6379');
     }
 
     async inviteUser(email: string, role: string, organizationId: string) {
