@@ -7,7 +7,7 @@ import * as path from 'path';
 
 @Injectable()
 export class EmailConfirmationListener {
-  constructor(private readonly emailService: EmailService) {}
+  constructor(private readonly emailService: EmailService) { }
 
   @OnEvent('auth.emailConfirmation')
   async handleEmailConfirmationEvent(event: AuthEmailConfirmationEvent) {
@@ -17,8 +17,7 @@ export class EmailConfirmationListener {
     const confirmationUrl = `${frontendUrl}/auth/validate?email=${email}&token=${token}`;
 
     const templatePath = path.join(
-      process.cwd(),
-      'src/shared/emails/templates/email-confirmation.template.html',
+      __dirname, '..', 'shared', 'emails', 'templates', 'email-confirmation.template.html'
     );
     let template = fs.readFileSync(templatePath, 'utf8');
 

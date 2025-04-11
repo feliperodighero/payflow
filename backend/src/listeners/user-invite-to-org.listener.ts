@@ -7,7 +7,7 @@ import * as path from 'path';
 
 @Injectable()
 export class UserInviteToOrgListener {
-  constructor(private readonly emailService: EmailService) {}
+  constructor(private readonly emailService: EmailService) { }
 
   @OnEvent('user.inviteToOrg')
   async handleUserInviteToOrgEvent(event: UserInviteToOrgEvent) {
@@ -17,8 +17,7 @@ export class UserInviteToOrgListener {
     const confirmationUrl = `${frontendUrl}/auth/accept-invitation?email=${email}&token=${token}`;
 
     const templatePath = path.join(
-      process.cwd(),
-      'src/shared/emails/templates/email-invite-user-to-org.template.html',
+      __dirname, '..', 'shared', 'emails', 'templates', 'email-invite-user-to-org.template.html',
     );
     let template = fs.readFileSync(templatePath, 'utf8');
 
