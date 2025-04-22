@@ -102,4 +102,20 @@ export class AuthController {
     const response = await this.authService.changePassword(access_token, password);
     return response;
   }
+
+  @Public()
+  @Post('forgot-password')
+  async forgotPassword(@Body('email') email: string) {
+    return await this.authService.forgotPassword(email);
+  }
+
+  @Public()
+  @Post('reset-password')
+  async resetPassword(
+    @Body('email') email: string,
+    @Body('token') token: string,
+    @Body('password') password: string,
+  ) {
+    return await this.authService.resetPassword(email, token, password);
+  }
 }

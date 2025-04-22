@@ -130,4 +130,17 @@ export class SupabaseAuthService implements IAuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
   }
+
+  async forgotPassword(email: string): Promise<any> {
+    const { error } = await this.supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${process.env.FRONTEND_URL}/auth/reset-password`,
+    });
+  }
+
+  async resetPassword(email: string, token: string, newPassword: string): Promise<any> {
+    const { error } = await this.supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${process.env.FRONTEND_URL}/auth/reset-password`,
+    });
+  }
+
 }

@@ -63,6 +63,14 @@ export class AuthService {
   async changePassword(access_token: string, newPassword: string): Promise<{ message: string }> {
     return await this.authService.changePassword(access_token, newPassword);
   }
+
+  async forgotPassword(email: string): Promise<{ message: string }> {
+    return await this.authService.forgotPassword(email);
+  }
+
+  async resetPassword(email: string, token: string, newPassword: string): Promise<{ message: string }> {
+    return await this.authService.resetPassword(email, token, newPassword);
+  }
 }
 
 

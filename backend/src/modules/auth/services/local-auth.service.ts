@@ -15,7 +15,7 @@ import Redis from 'ioredis';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from 'src/modules/users/users.service';
 import { AuthEmailConfirmationEvent } from 'src/events/auth.events';
-
+import { UserChangePasswordEvent } from 'src/events/user.events';
 export class LocalAuthService implements IAuthService {
   private redisClient: Redis;
 
@@ -225,6 +225,11 @@ export class LocalAuthService implements IAuthService {
       const decoded = this.jwtService.verify(access_token);
       const userId = decoded.sub;
 
+      const user = await this.userRepository.findOne({ where: { id: userId } });
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+
       const hashedPassword = await bcrypt.hash(password, 10);
       await this.userRepository.update(userId, { password: hashedPassword });
 
@@ -232,5 +237,43 @@ export class LocalAuthService implements IAuthService {
     } catch (error) {
       throw new UnauthorizedException('Invalid token');
     }
+  }
+
+  async forgotPassword(email: string): Promise<any> {
+    const user = await this.userRepository.findOne({ where: { email } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const token = uuidv4();
+    const tokenHash = await bcrypt.hash(token, 10);
+    await this.redisClient.set(`reset:${email}`, tokenHash, 'EX', 60 * 60);
+
+    this.eventEmitter.emit('user.changePassword', new UserChangePasswordEvent(user.email, user.first_name, token));
+
+    return { message: 'Password reset instructions sent to your email' };
+  }
+
+  async resetPassword(email: string, token: string, newPassword: string): Promise<any> {
+    const user = await this.userRepository.findOne({ where: { email } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const storedTokenHash = await this.redisClient.get(`reset:${email}`);
+    if (!storedTokenHash) {
+      throw new UnauthorizedException('Invalid or expired token');
+    }
+
+    const isValidToken = await bcrypt.compare(token, storedTokenHash);
+    if (!isValidToken) {
+      throw new UnauthorizedException('Invalid token');
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    await this.userRepository.update(user.id, { password: hashedPassword });
+    await this.redisClient.del(`reset:${email}`);
+
+    return { message: 'Password reset successfully' };
   }
 }
