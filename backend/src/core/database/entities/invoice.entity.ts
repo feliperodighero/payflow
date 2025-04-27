@@ -9,6 +9,8 @@ import {
 import { Organization } from "./organization.entity";
 import { Customer } from "./customer.entity";
 import { Subscription } from "./subscription.entity";
+import { Product } from "./product.entity";
+
 
 @Entity("invoices")
 export class Invoice {
@@ -19,16 +21,37 @@ export class Invoice {
     amount: number;
 
     @Column()
+    currency: string;
+
+    @Column()
     dueDate: Date;
 
     @Column()
-    status: string; // 'pending', 'paid', 'overdue', 'canceled'
+    status: string;
+
+    @Column({ default: 'system' })
+    createdBy: string;
+
+    @Column({ nullable: true })
+    paidAt: Date;
+
+    @Column({ nullable: true })
+    canceledAt: Date;
 
     @Column()
-    paymentMethod: string; // 'boleto', 'pix', 'cartão'
+    paymentMethod: string;
 
     @Column({ nullable: true })
     gatewayReference?: string;
+
+    @Column({ nullable: true })
+    externalInvoiceId?: string;
+
+    @Column({ nullable: true })
+    description?: string;
+
+    @Column({ type: 'jsonb', nullable: true })
+    metadata?: Record<string, any>;
 
     @CreateDateColumn()
     createdAt: Date;
@@ -47,4 +70,7 @@ export class Invoice {
     // Relacionamento com Subscription (opcional) (N Invoices → 1 Subscription)
     @ManyToOne(() => Subscription, (subscription) => subscription.invoices, { onDelete: "SET NULL", nullable: true })
     subscription?: Subscription;
+
+    @ManyToOne(() => Product, (product) => product.invoices, { onDelete: "SET NULL", nullable: true })
+    product?: Product;
 }

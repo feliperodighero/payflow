@@ -10,7 +10,8 @@ import { Customer } from "./customer.entity";
 import { Product } from "./product.entity";
 import { Subscription } from "./subscription.entity";
 import { Invoice } from "./invoice.entity";
-
+import { WebhookEndpoint } from "./webhook_endpoints.entity";
+import { WebhookLog } from "./webhook_log.entity";
 @Entity("organizations")
 export class Organization {
     @PrimaryGeneratedColumn("uuid")
@@ -58,4 +59,12 @@ export class Organization {
     // Relacionamento com Invoices (1 Organization → N Invoices)
     @OneToMany(() => Invoice, (invoice) => invoice.organization)
     invoices: Invoice[];
+
+    // Relacionamento com WebhookEndpoints (1 Organization → N WebhookEndpoints)
+    @OneToMany(() => WebhookEndpoint, (webhookEndpoint) => webhookEndpoint.organization)
+    webhookEndpoints: WebhookEndpoint[];
+
+    // Relacionamento com WebhookLogs (1 Organization → N WebhookLogs)
+    @OneToMany(() => WebhookLog, (webhookLog) => webhookLog.organization)
+    webhookLogs: WebhookLog[];
 }

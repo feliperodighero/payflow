@@ -8,6 +8,7 @@ import {
     OneToMany,
 } from "typeorm";
 import { Organization } from "./organization.entity";
+import { Invoice } from "./invoice.entity";
 
 @Entity("products")
 export class Product {
@@ -48,4 +49,7 @@ export class Product {
     // Relacionamento com Organization (1 Products → N Subscriptions)
     @OneToMany(() => Organization, (organization) => organization.products, { onDelete: "CASCADE" })
     subscription: Organization;
+
+    @OneToMany(() => Invoice, (invoice) => invoice.product, { onDelete: "SET NULL", nullable: true })
+    invoices: Invoice[];
 }

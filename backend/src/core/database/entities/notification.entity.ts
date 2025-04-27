@@ -23,6 +23,18 @@ export class Notification {
     @Column()
     type: string;
 
+    @Column({ default: 'email' })
+    channel: string;
+
+    @Column({ default: 'scheduled' })
+    status: string;
+
+    @Column({ nullable: true })
+    error: string;
+
+    @Column({ default: 0 })
+    retryCount: number;
+
     @Column('date', { nullable: true })
     scheduleAt: Date | null;
 
