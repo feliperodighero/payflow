@@ -3,7 +3,10 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 
 @Module({
   imports: [
-    EventEmitterModule.forRoot(),
+    EventEmitterModule.forRoot({
+      wildcard: false,
+      delimiter: '.'
+    }),
   ],
   exports: [EventEmitterModule],
 })

@@ -29,7 +29,6 @@ import { AuthMiddleware } from './shared/middlewares/auth.middleware';
       envFilePath: '.env',
     }),
 
-    // Feature Modules
     AuthModule,
     UsersModule,
     OrganizationsModule,

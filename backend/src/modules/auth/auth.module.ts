@@ -11,7 +11,6 @@ import { UsersModule } from '../users/users.module';
 
 import { JwtStrategy } from '../../shared/utils/jwt.strategy';
 
-import { ListenersModule } from '../../listeners/listeners.module';
 import { ConfigService } from '@nestjs/config';
 import { CoreModule } from 'src/core/core.module';
 
@@ -27,7 +26,6 @@ import { CoreModule } from 'src/core/core.module';
             global: true,
         }),
         UsersModule,
-        ListenersModule,
     ],
     controllers: [AuthController],
     providers: [
