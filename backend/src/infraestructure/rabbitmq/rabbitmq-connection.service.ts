@@ -12,7 +12,7 @@ export class RabbitMQConnectionService implements OnModuleInit, OnModuleDestroy 
 
     async onModuleInit() {
         const url = this.configService.get<string>('RABBITMQ_URL') || 'amqp://admin:admin@localhost:5672';
-        const queue = this.configService.get<string>('RABBITMQ_QUEUE') || 'default_queue';
+        const queue = this.configService.get<string>('NOTIFICATIONS_QUEUE') || 'notifications.queue';
 
         this.client = ClientProxyFactory.create({
             transport: Transport.RMQ,

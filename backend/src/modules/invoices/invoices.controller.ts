@@ -2,7 +2,7 @@ import { Controller, Get, Post, Put, Delete, Param, Body, UseGuards, Req, Res } 
 import { Response } from 'express';
 import { Invoice } from '../../core/database/entities/invoice.entity';
 import { InvoicesService } from './invoices.service';
-import { CreateInvoiceDto, UpdateInvoiceDto } from './invoices.dto';
+import { CreateInvoiceDto, UpdateInvoiceDto } from './dtos/invoices.dto';
 import { JwtAuthGuard } from 'src/modules/auth/guards/JwtAuthGuard';
 import { SupabaseAuthGuard } from 'src/modules/auth/guards/SupabaseAuthGuard';
 import { OrganizationScopeGuard } from 'src/modules/auth/guards/OrganizationScopeGuard';

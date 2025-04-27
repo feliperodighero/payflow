@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Notification } from '../../core/database/entities/notification.entity';
-
+import { CreateNotificationDto } from './dtos/notification.dto';
 export interface NotificationInterface {
     message: string;
     type: string;
@@ -33,9 +33,8 @@ export class NotificationsService {
         await this.notificationRepository.save(notification);
     }
 
-
     // Criar um notificacao
-    async create(data: NotificationInterface): Promise<Notification> {
+    async create(data: CreateNotificationDto): Promise<Notification> {
         const notification = this.notificationRepository.create(data);
         return this.notificationRepository.save(notification);
     }

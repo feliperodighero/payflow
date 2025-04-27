@@ -8,10 +8,10 @@ export class NotificationsPublisherService {
     private client: ClientProxy;
 
     constructor(private readonly rabbitMQConnection: RabbitMQConnectionService) {
-        this.client = this.rabbitMQConnection.getClient();
     }
 
     async publishInvoiceCreated(data: any) {
+        this.client = this.rabbitMQConnection.getClient();
         this.client.emit('invoice.created', data);
     }
 }

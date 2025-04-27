@@ -3,7 +3,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { SubscriptionsService } from './subscriptions.service';
 import { InvoicesService } from '../invoices/invoices.service';
 import { NotificationsService } from '../notifications/notifications.service';
-import { CreateInvoiceDto } from '../invoices/invoices.dto';
+import { CreateInvoiceDto } from '../invoices/dtos/invoices.dto';
 
 @Injectable()
 export class SubscriptionCronService {

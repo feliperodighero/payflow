@@ -3,12 +3,15 @@ import { InvoicesService } from './invoices.service';
 import { InvoicesController } from './invoices.controller';
 import { AuthModule } from '../auth/auth.module';
 import { CoreModule } from 'src/core/core.module';
+import { InvoiceListener } from './invoice.listener';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
     CoreModule,
+    NotificationsModule
   ],
-  providers: [InvoicesService],
+  providers: [InvoicesService, InvoiceListener],
   controllers: [InvoicesController],
   exports: [InvoicesService]
 })

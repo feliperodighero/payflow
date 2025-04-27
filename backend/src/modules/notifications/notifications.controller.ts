@@ -3,7 +3,7 @@ import { Notification } from '../../core/database/entities/notification.entity';
 import { NotificationsService } from './notifications.service';
 import { JwtAuthGuard } from 'src/modules/auth/guards/JwtAuthGuard';
 import { SupabaseAuthGuard } from 'src/modules/auth/guards/SupabaseAuthGuard';
-
+import { CreateNotificationDto } from './dtos/notification.dto';
 const AuthGuard = process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
 
 export interface NotificationInterface {
@@ -22,7 +22,7 @@ export class NotificationsController {
 
     @UseGuards(AuthGuard)
     @Post()
-    async create(@Body() notification: NotificationInterface): Promise<Notification> {
+    async create(@Body() notification: CreateNotificationDto): Promise<Notification> {
         return this.service.create(notification);
     }
 

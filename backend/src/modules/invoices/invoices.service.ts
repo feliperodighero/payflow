@@ -2,22 +2,29 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Invoice } from '../../core/database/entities/invoice.entity';
-import { CreateInvoiceDto, UpdateInvoiceDto } from './invoices.dto';
+import { CreateInvoiceDto, UpdateInvoiceDto } from './dtos/invoices.dto';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { InvoiceCreatedBy } from 'src/shared/enums/invoice-created-by.enum';
+import { InvoiceCreatedEvent } from 'src/events/invoice.events';
 
 @Injectable()
 export class InvoicesService {
     constructor(
         @InjectRepository(Invoice)
         private readonly invoiceRepository: Repository<Invoice>,
+        private readonly eventEmitter: EventEmitter2
     ) { }
 
     // Criar um fatura
-    async create(data: CreateInvoiceDto, organizationId: string): Promise<Invoice> {
-        console.log(data);
-        console.log(organizationId);
-
+    async create(
+        data: CreateInvoiceDto,
+        organizationId: string,
+        createdBy: InvoiceCreatedBy = InvoiceCreatedBy.ORGANIZATION
+    ): Promise<Invoice> {
         const newInvoice = this.invoiceRepository.create({
-            ...data, organization: { id: organizationId }
+            ...data,
+            createdBy,
+            organization: { id: organizationId }
         });
 
         const savedInvoice = await this.invoiceRepository.save(newInvoice);
@@ -41,6 +48,8 @@ export class InvoicesService {
         if (!invoice) {
             throw new NotFoundException(`Invoice with id ${savedInvoice.id} not found`);
         }
+
+        this.eventEmitter.emit('invoice.created', new InvoiceCreatedEvent(invoice));
 
         return invoice;
     }
