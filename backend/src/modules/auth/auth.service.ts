@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
-import { User } from '../../database/entities/user.entity';
+import { User } from '../../core/database/entities/user.entity';
 import { AuthDto } from './dtos/auth.dto';
 import { IAuthService } from './interfaces/auth.service.interface';
 

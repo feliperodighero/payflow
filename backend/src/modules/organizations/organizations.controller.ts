@@ -1,14 +1,14 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, Res, UseGuards, Req, Query } from '@nestjs/common';
 import { OrganizationsService } from './organizations.service';
 import { CreateOrganizationDto, UpdateOrganizationDto } from './organization.dto';
-import { Organization } from '../../database/entities/organization.entity';
+import { Organization } from '../../core/database/entities/organization.entity';
 import { Response } from 'express';
-import { JwtAuthGuard } from 'src/common/guards/JwtAuthGuard';
-import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
-import { OrganizationScopeGuard } from 'src/common/guards/OrganizationScopeGuard';
-import { PermissionGuard } from 'src/common/guards/PermissionGuard';
+import { JwtAuthGuard } from 'src/modules/auth/guards/JwtAuthGuard';
+import { SupabaseAuthGuard } from 'src/modules/auth/guards/SupabaseAuthGuard';
+import { OrganizationScopeGuard } from 'src/modules/auth/guards/OrganizationScopeGuard';
+import { PermissionGuard } from 'src/modules/auth/guards/PermissionGuard';
 import { UsersService } from '../users/users.service';
-import { Action, RequirePermission } from 'src/common/decorators/rolePermission.decorator';
+import { Action, RequirePermission } from 'src/shared/decorators/rolePermission.decorator';
 import { JwtService } from '@nestjs/jwt';
 import Redis from 'ioredis';
 

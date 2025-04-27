@@ -2,12 +2,12 @@ import { Controller, Get, Post, Put, Delete, Param, Body, Res, HttpStatus, UseGu
 import { Response } from 'express';
 import { CustomersService } from './customers.service';
 import { CreateCustomerDto, UpdateCustomerDto } from './customer.dto';
-import { Customer } from '../../database/entities/customer.entity';
-import { JwtAuthGuard } from 'src/common/guards/JwtAuthGuard';
-import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
-import { Action, RequirePermission } from 'src/common/decorators/rolePermission.decorator';
-import { OrganizationScopeGuard } from 'src/common/guards/OrganizationScopeGuard';
-import { PermissionGuard } from 'src/common/guards/PermissionGuard';
+import { Customer } from '../../core/database/entities/customer.entity';
+import { JwtAuthGuard } from 'src/modules/auth/guards/JwtAuthGuard';
+import { SupabaseAuthGuard } from 'src/modules/auth/guards/SupabaseAuthGuard';
+import { Action, RequirePermission } from 'src/shared/decorators/rolePermission.decorator';
+import { OrganizationScopeGuard } from 'src/modules/auth/guards/OrganizationScopeGuard';
+import { PermissionGuard } from 'src/modules/auth/guards/PermissionGuard';
 
 const AuthGuard = process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
 

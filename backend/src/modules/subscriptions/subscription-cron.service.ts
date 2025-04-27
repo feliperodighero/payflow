@@ -11,8 +11,8 @@ export class SubscriptionCronService {
 
     constructor(
         private readonly subscriptionService: SubscriptionsService,
-        private readonly invoiceService: InvoicesService,
-        private readonly notificationService: NotificationsService,
+        // private readonly invoiceService: InvoicesService,
+        // private readonly notificationService: NotificationsService,
     ) { }
 
     // Roda todo dia às 2h da manhã
@@ -26,37 +26,37 @@ export class SubscriptionCronService {
 
         const expiringSubscriptions = await this.subscriptionService.findExpiringSubscriptions(fiveDaysFromNow);
 
-        for (const subscription of expiringSubscriptions) {
-            // Cria invoice com vencimento 10 dias após expiresAt
-            const invoiceDueDate = new Date(subscription.expiresAt);
-            invoiceDueDate.setDate(invoiceDueDate.getDate() + 10);
+        // for (const subscription of expiringSubscriptions) {
+        //     // Cria invoice com vencimento 10 dias após expiresAt
+        //     const invoiceDueDate = new Date(subscription.expiresAt);
+        //     invoiceDueDate.setDate(invoiceDueDate.getDate() + 10);
 
-            const invoice = await this.invoiceService.create(
-                {
-                    amount: subscription.product.price,
-                    dueDate: invoiceDueDate,
-                    status: 'pending',
-                    paymentMethod: 'card',
-                    gatewayReference: '123456',
-                    customer: subscription.customer,
-                    subscription: subscription,
-                } as CreateInvoiceDto,
-                subscription.organization.id
-            );
+        //     const invoice = await this.invoiceService.create(
+        //         {
+        //             amount: subscription.product.price,
+        //             dueDate: invoiceDueDate,
+        //             status: 'pending',
+        //             paymentMethod: 'card',
+        //             gatewayReference: '123456',
+        //             customer: subscription.customer,
+        //             subscription: subscription,
+        //         } as CreateInvoiceDto,
+        //         subscription.organization.id
+        //     );
 
-            this.logger.log(`Invoice criada para subscription ${subscription.id}: ${invoice.id}`);
+        //     this.logger.log(`Invoice criada para subscription ${subscription.id}: ${invoice.id}`);
 
-            // Preparar evento para notificação do organizatione
-            await this.notificationService.scheduleNotification({
-                customer: subscription.customer,
-                organization: subscription.organization,
-                subscription: subscription,
-                type: 'invoice_due',
-                message: `Sua assinatura expira em breve. A nova fatura já foi gerada e vence em ${invoiceDueDate.toLocaleDateString()}`,
-                scheduleAt: new Date(), // Notifica imediatamente
-            });
+        //     // Preparar evento para notificação do organizatione
+        //     await this.notificationService.scheduleNotification({
+        //         customer: subscription.customer,
+        //         organization: subscription.organization,
+        //         subscription: subscription,
+        //         type: 'invoice_due',
+        //         message: `Sua assinatura expira em breve. A nova fatura já foi gerada e vence em ${invoiceDueDate.toLocaleDateString()}`,
+        //         scheduleAt: new Date(), // Notifica imediatamente
+        //     });
 
-            this.logger.log(`Notificação agendada para organizatione ${subscription.customer}`);
-        }
+        //     this.logger.log(`Notificação agendada para organizatione ${subscription.customer}`);
+        // }
     }
 }

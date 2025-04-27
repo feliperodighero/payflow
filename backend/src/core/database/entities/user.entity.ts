@@ -1,6 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne } from 'typeorm';
 import { Organization } from './organization.entity';
-import { UserRole } from 'src/common/enums/user-role.enum';
 
 @Entity('users')
 export class User {

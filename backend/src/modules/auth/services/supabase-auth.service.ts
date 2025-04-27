@@ -1,6 +1,6 @@
 import { IAuthService } from '../interfaces/auth.service.interface';
 import { InjectRepository } from '@nestjs/typeorm';
-import { User } from 'src/database/entities/user.entity';
+import { User } from 'src/core/database/entities/user.entity';
 import { Repository } from 'typeorm';
 import { createClient } from '@supabase/supabase-js';
 import {
@@ -21,7 +21,7 @@ export class SupabaseAuthService implements IAuthService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
-  ) {}
+  ) { }
 
   async signup(
     email: string,

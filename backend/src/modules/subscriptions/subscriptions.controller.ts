@@ -1,12 +1,13 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, UseGuards, Req, Res } from '@nestjs/common';
+import { Response } from 'express';
 import { SubscriptionsService } from './subscriptions.service';
 import { CreateSubscriptionDto, UpdateSubscriptionDto } from './subscription.dto';
-import { Subscription } from '../../database/entities/subscription.entity';
-import { JwtAuthGuard } from 'src/common/guards/JwtAuthGuard';
-import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
-import { OrganizationScopeGuard } from 'src/common/guards/OrganizationScopeGuard';
-import { PermissionGuard } from 'src/common/guards/PermissionGuard';
-import { Action, RequirePermission } from 'src/common/decorators/rolePermission.decorator';
+import { Subscription } from '../../core/database/entities/subscription.entity';
+import { JwtAuthGuard } from 'src/modules/auth/guards/JwtAuthGuard';
+import { SupabaseAuthGuard } from 'src/modules/auth/guards/SupabaseAuthGuard';
+import { OrganizationScopeGuard } from 'src/modules/auth/guards/OrganizationScopeGuard';
+import { PermissionGuard } from 'src/modules/auth/guards/PermissionGuard';
+import { Action, RequirePermission } from 'src/shared/decorators/rolePermission.decorator';
 
 const AuthGuard = process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
 
@@ -41,7 +42,8 @@ export class SubscriptionsController {
 
     @RequirePermission(Action.DELETE)
     @Delete(':id')
-    async remove(@Req() req, @Param('id') id: string): Promise<void> {
-        return this.service.remove(id, req.user.organizationId);
+    async remove(@Req() req, @Param('id') id: string, @Res() res: Response): Promise<Response> {
+        await this.service.remove(id, req.user.organizationId);
+        return res.status(204).send();
     }
 }

@@ -1,26 +1,5 @@
 // Modules
-import { Module } from '@nestjs/common';
-import { EventEmitterModule } from '@nestjs/event-emitter';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { ConfigModule } from '@nestjs/config';
-import { EmailModule } from './modules/emails/emails.module';
-import { OrganizationsModule } from './modules/organizations/organizations.module';
-import { CustomersModule } from './modules/customers/customers.module';
-import { PaymentsModule } from './modules/payments/payments.module';
-import { ProductsModule } from './modules/products/products.module';
-import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
-import { InvoicesModule } from './modules/invoices/invoices.module';
-import { ScheduleModule } from '@nestjs/schedule';
-import { AuthModule } from './modules/auth/auth.module';
-import { ListenersModule } from './listeners/listeners.module';
-
-// Entities
-import { Organization } from './database/entities/organization.entity';
-import { Invoice } from './database/entities/invoice.entity';
-import { Product } from './database/entities/product.entity';
-import { Subscription } from './database/entities/subscription.entity';
-import { Customer } from './database/entities/customer.entity';
-import { User } from './database/entities/user.entity';
+import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 
 // Controllers
 import { AppController } from './app.controller';
@@ -29,55 +8,47 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
 // Seed
-import { SeedService } from './database/seed/seed.service';
+import { CoreModule } from './core/core.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { ProductsModule } from './modules/products/products.module';
+import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
+import { InvoicesModule } from './modules/invoices/invoices.module';
+import { UsersModule } from './modules/users/users.module';
+import { OrganizationsModule } from './modules/organizations/organizations.module';
+import { CustomersModule } from './modules/customers/customers.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { ConfigModule } from '@nestjs/config';
+import { AuthMiddleware } from './shared/middlewares/auth.middleware';
 
 @Module({
   imports: [
-    ConfigModule.forRoot(),
-    EventEmitterModule.forRoot(),
-    TypeOrmModule.forRootAsync({
-      useFactory: () => {
-        const isSupabase = process.env.USE_SUPABASE === 'true';
-        return {
-          type: 'postgres',
-          host: isSupabase ? process.env.SUPABASE_HOST : process.env.DB_HOST,
-          port: Number(
-            isSupabase ? process.env.SUPABASE_PORT : process.env.DB_PORT,
-          ),
-          username: isSupabase
-            ? process.env.SUPABASE_USER
-            : process.env.DB_USER,
-          password: isSupabase
-            ? process.env.SUPABASE_PASS
-            : process.env.DB_PASS,
-          database: isSupabase
-            ? process.env.SUPABASE_NAME
-            : process.env.DB_NAME,
-          entities: [
-            Organization,
-            Customer,
-            Product,
-            Subscription,
-            Invoice,
-            User,
-          ],
-          autoLoadEntities: true,
-          synchronize: true, // Em produção, usar migrations
-        };
-      },
+    CoreModule,
+
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '.env',
     }),
-    ScheduleModule.forRoot(),
+
+    // Feature Modules
     AuthModule,
-    EmailModule,
+    UsersModule,
     OrganizationsModule,
-    CustomersModule,
-    PaymentsModule,
-    ProductsModule,
+    NotificationsModule,
     SubscriptionsModule,
     InvoicesModule,
-    ListenersModule,
+    ProductsModule,
+    CustomersModule,
   ],
   controllers: [AppController],
-  providers: [AppService, SeedService],
+  providers: [AppService],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(AuthMiddleware)
+      .exclude(
+        { path: 'auth/*path', method: RequestMethod.ALL },
+      )
+      .forRoutes('*');
+  }
+}

@@ -14,10 +14,10 @@ import {
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthDto } from './dtos/auth.dto';
-import { JwtAuthGuard } from '../../common/guards/JwtAuthGuard';
-import { Public } from '../../common/decorators/public.decorator'; // Decorador para permitir acesso sem autenticação, como no signup
+import { JwtAuthGuard } from './guards/JwtAuthGuard';
+import { Public } from '../../shared/decorators/public.decorator'; // Decorador para permitir acesso sem autenticação, como no signup
 import { UsersService } from '../users/users.service';
-import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
+import { SupabaseAuthGuard } from 'src/modules/auth/guards/SupabaseAuthGuard';
 import { Response } from 'express';
 
 const AuthGuard =

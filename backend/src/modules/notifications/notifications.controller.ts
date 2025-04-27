@@ -1,8 +1,8 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, UseGuards } from '@nestjs/common';
-import { Notification } from '../../database/entities/notification.entity';
+import { Notification } from '../../core/database/entities/notification.entity';
 import { NotificationsService } from './notifications.service';
-import { JwtAuthGuard } from 'src/common/guards/JwtAuthGuard';
-import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
+import { JwtAuthGuard } from 'src/modules/auth/guards/JwtAuthGuard';
+import { SupabaseAuthGuard } from 'src/modules/auth/guards/SupabaseAuthGuard';
 
 const AuthGuard = process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
 

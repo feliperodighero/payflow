@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
-import { DataSource } from "typeorm";
 import { faker } from "@faker-js/faker";
 import { Organization } from "../entities/organization.entity";
 import { Customer } from "../entities/customer.entity";
 import { Product } from "../entities/product.entity";
 import { Subscription } from "../entities/subscription.entity";
 import { Invoice } from "../entities/invoice.entity";
+import { DataSource } from "typeorm";
 
 @Injectable()
 export class SeedService {

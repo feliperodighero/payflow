@@ -1,6 +1,6 @@
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
-import { SeedService } from "./database/seed/seed.service";
+import { SeedService } from "./core/database/seed/seed.service";
 
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);
@@ -9,7 +9,6 @@ async function bootstrap() {
   try {
     console.log("🌱 Iniciando processo de seed...");
 
-    // Usando o novo método seed() que coordena todos os seeds
     await seedService.seed();
 
     console.log("✅ Seed concluído com sucesso!");

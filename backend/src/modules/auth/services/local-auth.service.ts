@@ -1,7 +1,7 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { IAuthService } from '../interfaces/auth.service.interface';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { User } from 'src/database/entities/user.entity';
+import { User } from 'src/core/database/entities/user.entity';
 import { Repository } from 'typeorm';
 import {
   HttpException,
@@ -114,9 +114,7 @@ export class LocalAuthService implements IAuthService {
     }
 
     const payload = {
-      email: user.email,
-      sub: user.id,
-      role: user.role,
+      user: user,
       organizationId: user.organization?.id || null,
     };
 

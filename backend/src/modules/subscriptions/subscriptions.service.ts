@@ -1,18 +1,40 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Subscription } from '../../database/entities/subscription.entity';
+import { Subscription } from '../../core/database/entities/subscription.entity';
 import { CreateSubscriptionDto, UpdateSubscriptionDto } from './subscription.dto';
+import { Customer } from 'src/core/database/entities/customer.entity';
+import { Product } from 'src/core/database/entities/product.entity';
 
 @Injectable()
 export class SubscriptionsService {
     constructor(
         @InjectRepository(Subscription)
         private readonly subscriptionRepository: Repository<Subscription>,
+        @InjectRepository(Customer)
+        private readonly customerRepository: Repository<Customer>,
+        @InjectRepository(Product)
+        private readonly productRepository: Repository<Product>,
     ) { }
 
     // Criar um assinatura
     async create(data: CreateSubscriptionDto, organizationId: string): Promise<Subscription> {
+        const customer = await this.customerRepository.findOne({
+            where: { id: data.customer.id, organization: { id: organizationId } }
+        });
+
+        if (!customer) {
+            throw new NotFoundException('Customer not found');
+        }
+
+        const product = await this.productRepository.findOne({
+            where: { id: data.product.id, organization: { id: organizationId } }
+        });
+
+        if (!product) {
+            throw new NotFoundException('Product not found');
+        }
+
         const newSubscription = this.subscriptionRepository.create({
             ...data,
             organization: { id: organizationId }

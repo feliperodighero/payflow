@@ -1,12 +1,12 @@
 import { Controller, Get, Post, Body, Param, Delete, UseGuards, Req, Put, Res, Query, HttpException } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto, UpdateUserDto } from './dtos/user.dto';
-import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
-import { JwtAuthGuard } from 'src/common/guards/JwtAuthGuard';
-import { OrganizationScopeGuard } from 'src/common/guards/OrganizationScopeGuard';
-import { PermissionGuard } from 'src/common/guards/PermissionGuard';
-import { Public } from 'src/common/decorators/public.decorator';
-import { Action, RequirePermission } from 'src/common/decorators/rolePermission.decorator';
+import { SupabaseAuthGuard } from 'src/modules/auth/guards/SupabaseAuthGuard';
+import { JwtAuthGuard } from 'src/modules/auth/guards/JwtAuthGuard';
+import { OrganizationScopeGuard } from 'src/modules/auth/guards/OrganizationScopeGuard';
+import { PermissionGuard } from 'src/modules/auth/guards/PermissionGuard';
+import { Public } from 'src/shared/decorators/public.decorator';
+import { Action, RequirePermission } from 'src/shared/decorators/rolePermission.decorator';
 import { Response } from 'express';
 
 const AuthGuard = process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;

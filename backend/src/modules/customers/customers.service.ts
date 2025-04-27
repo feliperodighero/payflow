@@ -1,7 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Customer } from '../../database/entities/customer.entity';
+import { Customer } from '../../core/database/entities/customer.entity';
 import { CreateCustomerDto, UpdateCustomerDto } from './customer.dto';
 
 @Injectable()
@@ -13,6 +13,14 @@ export class CustomersService {
 
     // Criar um customer
     async create(data: CreateCustomerDto, organizationId: string): Promise<Customer> {
+        const existingCustomer = await this.customerRepository.findOne({
+            where: { email: data.email, organization: { id: organizationId } }
+        });
+
+        if (existingCustomer) {
+            throw new BadRequestException('Customer email already registered');
+        }
+
         const newCustomer = { ...data, organization: { id: organizationId } };
         const customer = this.customerRepository.create(newCustomer);
         return this.customerRepository.save(customer);

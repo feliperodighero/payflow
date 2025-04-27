@@ -1,17 +1,15 @@
 import { Injectable, ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Reflector } from '@nestjs/core';
-import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
+import { IS_PUBLIC_KEY } from '../../../shared/decorators/public.decorator';
 import { JwtService } from '@nestjs/jwt';
-import Redis from 'ioredis';
-import { UsersService } from 'src/modules/users/users.service';
+
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
     constructor(
         private reflector: Reflector,
         private jwtService: JwtService,
-        private readonly userService: UsersService
     ) {
         super();
     }
@@ -30,7 +28,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 
         try {
             const decoded = this.jwtService.verify(token);
-            const user = await this.userService.findOne(decoded.sub);
+            const user = decoded.user;
 
             if (!user) {
                 throw new UnauthorizedException('User not found');

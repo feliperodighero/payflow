@@ -1,8 +1,8 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { Action } from "../decorators/rolePermission.decorator";
-import { UserRole } from "../enums/user-role.enum";
-import { IS_PUBLIC_KEY } from "../decorators/public.decorator";
+import { Action } from "../../../shared/decorators/rolePermission.decorator";
+import { UserRole } from "../../../shared/enums/user-role.enum";
+import { IS_PUBLIC_KEY } from "../../../shared/decorators/public.decorator";
 
 @Injectable()
 export class PermissionGuard implements CanActivate {

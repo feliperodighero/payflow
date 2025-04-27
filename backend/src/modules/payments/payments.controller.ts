@@ -1,8 +1,8 @@
 import { Controller, Get, Put, Param, Body, UseGuards } from '@nestjs/common';
-import { Invoice } from '../../database/entities/invoice.entity';
+import { Invoice } from '../../core/database/entities/invoice.entity';
 import { PaymentsService } from './payments.service';
-import { JwtAuthGuard } from 'src/common/guards/JwtAuthGuard';
-import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
+import { JwtAuthGuard } from 'src/modules/auth/guards/JwtAuthGuard';
+import { SupabaseAuthGuard } from 'src/modules/auth/guards/SupabaseAuthGuard';
 
 const AuthGuard = process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
 

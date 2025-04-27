@@ -1,12 +1,13 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, UseGuards, Req } from '@nestjs/common';
-import { Invoice } from '../../database/entities/invoice.entity';
+import { Controller, Get, Post, Put, Delete, Param, Body, UseGuards, Req, Res } from '@nestjs/common';
+import { Response } from 'express';
+import { Invoice } from '../../core/database/entities/invoice.entity';
 import { InvoicesService } from './invoices.service';
 import { CreateInvoiceDto, UpdateInvoiceDto } from './invoices.dto';
-import { JwtAuthGuard } from 'src/common/guards/JwtAuthGuard';
-import { SupabaseAuthGuard } from 'src/common/guards/SupabaseAuthGuard';
-import { OrganizationScopeGuard } from 'src/common/guards/OrganizationScopeGuard';
-import { PermissionGuard } from 'src/common/guards/PermissionGuard';
-import { Action, RequirePermission } from 'src/common/decorators/rolePermission.decorator';
+import { JwtAuthGuard } from 'src/modules/auth/guards/JwtAuthGuard';
+import { SupabaseAuthGuard } from 'src/modules/auth/guards/SupabaseAuthGuard';
+import { OrganizationScopeGuard } from 'src/modules/auth/guards/OrganizationScopeGuard';
+import { PermissionGuard } from 'src/modules/auth/guards/PermissionGuard';
+import { Action, RequirePermission } from 'src/shared/decorators/rolePermission.decorator';
 
 const AuthGuard = process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
 
@@ -41,7 +42,8 @@ export class InvoicesController {
 
     @RequirePermission(Action.DELETE)
     @Delete(':id')
-    async remove(@Req() req, @Param('id') id: string): Promise<void> {
-        return this.service.remove(id, req.user.organizationId);
+    async remove(@Req() req, @Param('id') id: string, @Res() res: Response): Promise<Response> {
+        await this.service.remove(id, req.user.organizationId);
+        return res.status(204).send();
     }
 }

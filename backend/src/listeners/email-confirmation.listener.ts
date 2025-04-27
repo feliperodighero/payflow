@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { EmailService } from 'src/modules/emails/emails.service';
+import { EmailService } from 'src/infraestructure/emails/emails.service';
 import { AuthEmailConfirmationEvent } from '../events/auth.events';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -17,7 +17,7 @@ export class EmailConfirmationListener {
     const confirmationUrl = `${frontendUrl}/auth/validate?email=${email}&token=${token}`;
 
     const templatePath = path.join(
-      __dirname, '..', 'shared', 'emails', 'templates', 'email-confirmation.template.html'
+      __dirname, '..', 'shared', 'templates', 'email-confirmation.template.html'
     );
     let template = fs.readFileSync(templatePath, 'utf8');
 

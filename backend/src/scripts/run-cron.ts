@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from '../../../src/app.module';
-import { SubscriptionCronService } from '../../../src/modules/subscriptions/subscription-cron.service';
+import { AppModule } from '../app.module';
+import { SubscriptionCronService } from '../modules/subscriptions/subscription-cron.service';
 
 async function bootstrap() {
     const app = await NestFactory.createApplicationContext(AppModule);

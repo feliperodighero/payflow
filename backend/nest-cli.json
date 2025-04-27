@@ -6,7 +6,7 @@
     "deleteOutDir": true,
     "assets": [
       {
-        "include": "shared/emails/templates/*",
+        "include": "shared/templates/*",
         "watchAssets": true,
         "outDir": "dist/src"
       }

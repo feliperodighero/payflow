@@ -1,12 +1,12 @@
 import { HttpException, Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from '../../database/entities/user.entity';
+import { User } from '../../core/database/entities/user.entity';
 import { CreateUserDto, UpdateUserDto } from './dtos/user.dto';
 import * as bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 import Redis from 'ioredis';
-import { Organization } from 'src/database/entities/organization.entity';
+import { Organization } from 'src/core/database/entities/organization.entity';
 import * as crypto from 'crypto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { UserInviteToOrgEvent } from 'src/events/user.events';

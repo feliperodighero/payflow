@@ -1,7 +1,7 @@
 import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Organization } from '../../database/entities/organization.entity';
+import { Organization } from '../../core/database/entities/organization.entity';
 import { CreateOrganizationDto, UpdateOrganizationDto } from './organization.dto';
 
 

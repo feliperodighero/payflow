@@ -1,9 +1,9 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { UserRole } from "../enums/user-role.enum";
+import { UserRole } from "../../../shared/enums/user-role.enum";
 import { JwtService } from "@nestjs/jwt";
 import { Request } from "express";
-import { IS_PUBLIC_KEY } from "../decorators/public.decorator";
+import { IS_PUBLIC_KEY } from "../../../shared/decorators/public.decorator";
 
 @Injectable()
 export class OrganizationScopeGuard implements CanActivate {
@@ -26,10 +26,8 @@ export class OrganizationScopeGuard implements CanActivate {
         try {
             const decodedToken = this.jwtService.verify(token);
             request.user = {
-                id: decodedToken.sub,
-                email: decodedToken.email,
+                ...decodedToken.user,
                 organizationId: decodedToken.organizationId,
-                role: decodedToken.role
             }
             return true;
         } catch (error) {

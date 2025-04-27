@@ -2,7 +2,7 @@ import { IAuthService } from './interfaces/auth.service.interface';
 import { SupabaseAuthService } from './services/supabase-auth.service';
 import { LocalAuthService } from './services/local-auth.service';
 import { Repository } from 'typeorm';
-import { User } from 'src/database/entities/user.entity';
+import { User } from 'src/core/database/entities/user.entity';
 import { JwtService } from '@nestjs/jwt';
 import { UsersModule } from '../users/users.module';
 import { getRepositoryToken } from '@nestjs/typeorm';

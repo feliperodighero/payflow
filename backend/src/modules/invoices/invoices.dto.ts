@@ -1,8 +1,9 @@
-import { IsUUID, IsDate, IsString, IsOptional, IsNumber, IsPositive, IsIn, IsObject } from 'class-validator';
+import { IsUUID, IsDate, IsString, IsOptional, IsNumber, IsPositive, IsIn, IsObject, IsNotEmpty } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateInvoiceDto {
     @IsObject()
+    @IsNotEmpty()
     customer: Record<string, any>;
 
     @IsObject()

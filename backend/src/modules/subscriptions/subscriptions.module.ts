@@ -2,19 +2,12 @@ import { Module } from '@nestjs/common';
 import { SubscriptionsService } from './subscriptions.service';
 import { SubscriptionCronService } from './subscription-cron.service';
 import { SubscriptionsController } from './subscriptions.controller';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { Subscription } from '../../database/entities/subscription.entity';
-import { InvoicesModule } from '../invoices/invoices.module';
-import { NotificationsModule } from '../notifications/notifications.module';
 import { AuthModule } from '../auth/auth.module';
-
+import { CoreModule } from 'src/core/core.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Subscription]),
-    AuthModule,
-    InvoicesModule,
-    NotificationsModule
+    CoreModule,
   ],
   providers: [
     SubscriptionsService,

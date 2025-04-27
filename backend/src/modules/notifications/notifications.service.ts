@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Notification } from '../../database/entities/notification.entity';
+import { Notification } from '../../core/database/entities/notification.entity';
 
 export interface NotificationInterface {
     message: string;
