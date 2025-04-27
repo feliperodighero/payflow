@@ -39,6 +39,7 @@
     "@nestjsx/crud": "^5.0.0-alpha.3",
     "@nestjsx/crud-typeorm": "^5.0.0-alpha.3",
     "@supabase/supabase-js": "^2.49.1",
+    "amqp-connection-manager": "^4.1.14",
     "amqplib": "^0.10.7",
     "bcrypt": "^5.1.1",
     "dotenv": "^16.4.7",
