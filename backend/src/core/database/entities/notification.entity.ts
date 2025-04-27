@@ -3,7 +3,7 @@ import { Organization } from './organization.entity';
 import { Customer } from './customer.entity';
 import { Subscription } from './subscription.entity';
 
-@Entity()
+@Entity('notifications')
 export class Notification {
     @PrimaryGeneratedColumn('uuid')
     id: string;

@@ -5,9 +5,9 @@ export class IncludeColumnsToInvoicesTable1745768491643 implements MigrationInte
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`
             ALTER TABLE "invoices"
+            ADD "description" character varying,
             ADD "currency" character varying NOT NULL,
-            ADD "productId" character varying,
-            ADD "externalInvoiceId" character varying NOT NULL,
+            ADD "externalInvoiceId" character varying,
             ADD "metadata" jsonb
         `);
     }
@@ -15,8 +15,8 @@ export class IncludeColumnsToInvoicesTable1745768491643 implements MigrationInte
     public async down(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`
             ALTER TABLE "invoices"
+            DROP COLUMN "description",
             DROP COLUMN "currency",
-            DROP COLUMN "productId",
             DROP COLUMN "externalInvoiceId",
             DROP COLUMN "metadata"
         `);

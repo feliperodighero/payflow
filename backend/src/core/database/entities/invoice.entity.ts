@@ -70,7 +70,4 @@ export class Invoice {
     // Relacionamento com Subscription (opcional) (N Invoices → 1 Subscription)
     @ManyToOne(() => Subscription, (subscription) => subscription.invoices, { onDelete: "SET NULL", nullable: true })
     subscription?: Subscription;
-
-    @ManyToOne(() => Product, (product) => product.invoices, { onDelete: "SET NULL", nullable: true })
-    product?: Product;
 }

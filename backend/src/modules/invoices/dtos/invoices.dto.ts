@@ -14,6 +14,18 @@ export class CreateInvoiceDto {
     @IsPositive()
     amount: number;
 
+    @IsString()
+    @IsNotEmpty()
+    currency: string;
+
+    @IsDate()
+    @IsOptional()
+    paidAt?: Date;
+
+    @IsDate()
+    @IsOptional()
+    canceledAt?: Date;
+
     @Type(() => Date)
     @IsDate()
     dueDate: Date;
@@ -27,6 +39,14 @@ export class CreateInvoiceDto {
     @IsString()
     @IsOptional()
     gatewayReference?: string;
+
+    @IsString()
+    @IsOptional()
+    externalInvoiceId?: string;
+
+    @IsString()
+    @IsOptional()
+    metadata?: Record<string, any>;
 }
 
 export class UpdateInvoiceDto extends CreateInvoiceDto { }
