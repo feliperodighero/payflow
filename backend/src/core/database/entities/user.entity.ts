@@ -24,8 +24,8 @@ export class User {
     @Column({ default: "active" })
     role: string;
 
-    @ManyToOne(() => Organization, (organization) => organization.customers, { onDelete: "CASCADE" })
-    organization: Organization | null;
+    @ManyToOne(() => Organization, (organization) => organization.customers, { onDelete: "CASCADE", nullable: true })
+    organization?: Organization | null;
 
     @CreateDateColumn()
     created_at: Date;

@@ -44,7 +44,7 @@ export class CreateUsersTable1742421011999 implements MigrationInterface {
                     {
                         name: "organizationId",
                         type: "uuid",
-                        isNullable: false,
+                        isNullable: true,
                     },
                     {
                         name: 'role',
@@ -57,9 +57,10 @@ export class CreateUsersTable1742421011999 implements MigrationInterface {
                         default: 'CURRENT_TIMESTAMP',
                     },
                     {
-                        name: 'updated_at',
-                        type: 'timestamp',
-                        onUpdate: 'CURRENT_TIMESTAMP',
+                        name: "updated_at",
+                        type: "timestamp",
+                        default: "CURRENT_TIMESTAMP",
+                        onUpdate: "CURRENT_TIMESTAMP",
                     },
                 ],
             })
