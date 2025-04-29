@@ -106,6 +106,22 @@ services:
     networks:
       - payflow-network
 
+  notifications-consumer:
+    build:
+      context: ./backend/consumer
+      dockerfile: Dockerfile
+    volumes:
+      - ./backend/consumer:/app
+      - /app/node_modules
+    depends_on:
+      - rabbitmq
+    environment:
+      RABBITMQ_URL: amqp://admin:admin@rabbitmq:5672
+      RABBITMQ_QUEUE: notifications.queue
+    command: npm run start:dev
+    networks:
+      - payflow-network
+
 volumes:
   pgdata:
     name: payflow-postgres-data
