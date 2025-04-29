@@ -10,5 +10,6 @@ import { CoreModule } from 'src/core/core.module';
   ],
   controllers: [CustomersController],
   providers: [CustomersService],
+  exports: [CustomersService],
 })
 export class CustomersModule { }

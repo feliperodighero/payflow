@@ -6,13 +6,15 @@ import { CreateInvoiceDto, UpdateInvoiceDto } from './dtos/invoices.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InvoiceCreatedBy } from 'src/shared/enums/invoice-created-by.enum';
 import { InvoiceCreatedEvent } from 'src/events/invoice.events';
+import { CustomersService } from '../customers/customers.service';
 
 @Injectable()
 export class InvoicesService {
     constructor(
         @InjectRepository(Invoice)
         private readonly invoiceRepository: Repository<Invoice>,
-        private readonly eventEmitter: EventEmitter2
+        private readonly eventEmitter: EventEmitter2,
+        private readonly customersService: CustomersService
     ) { }
 
     // Criar um fatura
@@ -21,6 +23,11 @@ export class InvoicesService {
         organizationId: string,
         createdBy: InvoiceCreatedBy = InvoiceCreatedBy.ORGANIZATION
     ): Promise<Invoice> {
+        const customer = await this.customersService.findOne(data.customer.id, organizationId);
+        if (!customer) {
+            throw new NotFoundException(`Customer with id ${data.customer.id} not found`);
+        }
+
         const newInvoice = this.invoiceRepository.create({
             ...data,
             createdBy,
