@@ -1,26 +1,30 @@
 {
-  "name": "projeto-teste",
+  "name": "payflow",
   "version": "0.0.1",
   "description": "",
   "author": "",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
-    "build": "nest build",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
-    "seed": "ts-node -r tsconfig-paths/register ./src/seed.ts",
-    "db:migrate": "npx typeorm-ts-node-commonjs migration:run -d ./src/core/database/data-source.ts",
-    "db:migrate:revert": "npx typeorm-ts-node-commonjs migration:revert -d ./src/core/database/data-source.ts",
-    "db:migration:create": "npx typeorm-ts-node-commonjs migration:create -d ./src/core/database/data-source.ts",
+    "build:libs": "tsc -b libs/infra/tsconfig.lib.json libs/domain/tsconfig.lib.json",
+    "build:api": "nest build api",
+    "build:consumer": "nest build consumer",
+    "build": "npm run build:libs && npm run build:api && npm run build:consumer",
+    "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
+    "seed": "ts-node -r tsconfig-paths/register ./apps/api/src/seed.ts",
+    "db:migrate": "npx typeorm-ts-node-commonjs migration:run -d ./libs/infra/src/database/data-source.ts",
+    "db:migrate:revert": "npx typeorm-ts-node-commonjs migration:revert -d ./libs/infra/src/database/data-source.ts",
+    "db:migration:create": "npx typeorm-ts-node-commonjs migration:create",
     "start": "nest start",
-    "start:dev": "nest start --watch",
+    "start:dev": "concurrently \"npm:dev-api\" \"npm:dev-consumer\"",
+    "dev-api": "nest start api --watch",
+    "dev-consumer": "nest start consumer --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/src/main",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json",
     "docker:dev": "docker-compose up -d",
     "docker:prod": "docker-compose -f docker-compose.prod.yml up -d",
     "docker:down": "docker-compose down"
@@ -42,6 +46,7 @@
     "amqp-connection-manager": "^4.1.14",
     "amqplib": "^0.10.7",
     "bcrypt": "^5.1.1",
+    "concurrently": "^9.1.2",
     "dotenv": "^16.4.7",
     "ioredis": "^5.6.0",
     "nestjs-console": "^10.0.0",
@@ -90,7 +95,7 @@
       "json",
       "ts"
     ],
-    "rootDir": "src",
+    "rootDir": ".",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
@@ -98,7 +103,15 @@
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],
-    "coverageDirectory": "../coverage",
-    "testEnvironment": "node"
+    "coverageDirectory": "./coverage",
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/apps/",
+      "<rootDir>/libs/"
+    ],
+    "moduleNameMapper": {
+      "^@app/domain(|/.*)$": "<rootDir>/libs/domain/src/$1",
+      "^@app/infra(|/.*)$": "<rootDir>/libs/infra/src/$1"
+    }
   }
 }

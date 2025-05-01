@@ -23,7 +23,7 @@ services:
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile
+      dockerfile: ./apps/api/Dockerfile
       target: ${NODE_ENV:-development}
     container_name: payflow-backend
     restart: always
@@ -37,7 +37,7 @@ services:
       - "${BACKEND_PORT:-3000}:3000"
     env_file:
       - ./backend/.env
-    command: npm run start:dev
+    command: npm run dev-api
     networks:
       - payflow-network
     healthcheck:
@@ -106,19 +106,20 @@ services:
     networks:
       - payflow-network
 
-  notifications-consumer:
+  consumer:
     build:
-      context: ./backend/consumer
-      dockerfile: Dockerfile
+      context: ./backend
+      dockerfile: ./apps/consumer/Dockerfile
+      target: ${NODE_ENV:-development}
     volumes:
-      - ./backend/consumer:/app
+      - ./backend:/app
       - /app/node_modules
     depends_on:
       - rabbitmq
     environment:
       RABBITMQ_URL: amqp://admin:admin@rabbitmq:5672
       RABBITMQ_QUEUE: notifications.queue
-    command: npm run start:dev
+    command: npm run dev-consumer
     networks:
       - payflow-network
 
