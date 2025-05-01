@@ -1,0 +1,48 @@
+import { Module } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
+
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
+import { AuthProvider } from './auth.provider';
+import { SupabaseAuthService } from './services/supabase-auth.service';
+import { LocalAuthService } from './services/local-auth.service';
+
+import { UsersModule } from '../users/users.module';
+
+import { JwtStrategy } from '@app/domain/shared/utils/jwt.strategy';
+
+import { ConfigService } from '@nestjs/config';
+import { CoreModule } from '@app/domain/core/core.module';
+import { DatabaseModule } from '@app/infra/database/database.module';
+
+@Module({
+    imports: [
+        CoreModule,
+        DatabaseModule,
+        JwtModule.registerAsync({
+            inject: [ConfigService],
+            useFactory: async (config: ConfigService) => ({
+                secret: config.get<string>('JWT_SECRET'),
+                signOptions: { expiresIn: '60m' },
+            }),
+            global: true,
+        }),
+        UsersModule,
+    ],
+    controllers: [AuthController],
+    providers: [
+        AuthService,
+        AuthProvider,
+        SupabaseAuthService,
+        LocalAuthService,
+        JwtStrategy,
+    ],
+    exports: [
+        AuthService,
+        AuthProvider,
+        SupabaseAuthService,
+        LocalAuthService,
+        JwtModule,
+    ],
+})
+export class AuthModule { }
