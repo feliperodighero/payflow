@@ -6,7 +6,9 @@ import { Resend } from 'resend';
 export class EmailService {
   private resendClient: Resend;
 
-  constructor(private readonly configService: ConfigService) {
+  constructor(
+    private readonly configService: ConfigService
+  ) {
     const apiKey = this.configService.get<string>('RESEND_API_KEY');
     this.resendClient = new Resend(apiKey);
   }

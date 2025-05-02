@@ -6,7 +6,6 @@ export * from './core/schedule/schedule.module';
 // Infrastructure modules
 export * from './infraestructure/infraestructure.module';
 export * from './infraestructure/logger/logger.module';
-export * from './infraestructure/emails/emails.module';
 export * from './infraestructure/jobs/jobs.module';
 
 // Feature modules

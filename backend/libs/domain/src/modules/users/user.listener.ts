@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { EmailService } from '@app/domain/infraestructure/emails/emails.service';
+import { EmailService } from '@app/infra/emails/emails.service';
 import { AuthEmailConfirmationEvent } from '../../events/auth.events';
 import * as fs from 'fs';
 import * as path from 'path';
