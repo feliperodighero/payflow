@@ -4,12 +4,12 @@ import { NotificationsService } from './notifications.service';
 import { NotificationsController } from './notifications.controller';
 import { CoreModule } from '@app/domain/core/core.module';
 import { AuthModule } from '../auth/auth.module';
-import { DatabaseModule } from '@app/infra/database/database.module';
+import { InfraModule } from '@app/infra/infra.module';
 
 @Module({
     imports: [
         CoreModule,
-        DatabaseModule,
+        InfraModule,
         AuthModule,
     ],
     providers: [NotificationsService],

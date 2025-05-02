@@ -1,14 +1,13 @@
 import { Module } from '@nestjs/common';
 import { CustomersService } from './customers.service';
 import { CustomersController } from './customers.controller';
-import { AuthModule } from '../auth/auth.module';
 import { CoreModule } from '@app/domain/core/core.module';
-import { DatabaseModule } from '@app/infra/database/database.module';
+import { InfraModule } from '@app/infra/infra.module';
 
 @Module({
   imports: [
     CoreModule,
-    DatabaseModule
+    InfraModule
   ],
   controllers: [CustomersController],
   providers: [CustomersService],

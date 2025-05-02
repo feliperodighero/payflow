@@ -4,7 +4,7 @@ import { InvoiceCreatedEvent } from '../../events/invoice.events';
 import { NotificationsService } from '@app/domain/modules/notifications/notifications.service';
 import { InvoiceCreatedBy } from '@app/domain/shared/enums/invoice-created-by.enum';
 import { Notification } from '@app/infra/database/entities/notification.entity';
-import { NotificationsPublisherService } from '@app/domain/infraestructure/rabbitmq/notifications-publisher.service';
+import { NotificationsPublisherService } from '@app/infra/rabbitmq/notifications-publisher.service';
 
 @Injectable()
 export class InvoiceListener {

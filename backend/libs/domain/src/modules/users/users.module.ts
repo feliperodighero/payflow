@@ -5,12 +5,12 @@ import { UsersController } from './users.controller';
 import { UserListener } from './user.listener';
 
 import { CoreModule } from '@app/domain/core/core.module';
-import { DatabaseModule } from '@app/infra/database/database.module';
+import { InfraModule } from '@app/infra/infra.module';
 
 @Module({
     imports: [
         CoreModule,
-        DatabaseModule
+        InfraModule
     ],
     providers: [UsersService, UserListener],
     controllers: [UsersController],

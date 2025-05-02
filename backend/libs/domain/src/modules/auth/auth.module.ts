@@ -13,12 +13,12 @@ import { JwtStrategy } from '@app/domain/shared/utils/jwt.strategy';
 
 import { ConfigService } from '@nestjs/config';
 import { CoreModule } from '@app/domain/core/core.module';
-import { DatabaseModule } from '@app/infra/database/database.module';
+import { InfraModule } from '@app/infra/infra.module';
 
 @Module({
     imports: [
         CoreModule,
-        DatabaseModule,
+        InfraModule,
         JwtModule.registerAsync({
             inject: [ConfigService],
             useFactory: async (config: ConfigService) => ({

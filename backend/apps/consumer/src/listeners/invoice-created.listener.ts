@@ -13,7 +13,7 @@ export class InvoiceCreatedListener {
 
     @EventPattern('invoice.created')
     async handleInvoiceCreated(@Payload() data: any) {
-        this.logger.log('[Consumer] invoice.created received:', data);
+        this.logger.log('[Consumer] invoice.created received: ' + data.notificationId);
 
         const notification = await this.notificationService.findOne(data.notificationId);
 

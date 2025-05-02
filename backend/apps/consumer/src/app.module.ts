@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { RabbitMQModule } from '@app/domain/infraestructure/rabbitmq/rabbitmq.module';
 import { ListenersModule } from './listeners/listeners.module';
+import { InfraModule } from '@app/infra/infra.module';
 
 @Module({
     imports: [
@@ -10,7 +10,7 @@ import { ListenersModule } from './listeners/listeners.module';
             envFilePath: '.env',
         }),
 
-        RabbitMQModule,
+        InfraModule,
         ListenersModule
     ],
     controllers: [],

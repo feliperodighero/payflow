@@ -19,12 +19,12 @@ import { CustomersModule } from '@app/domain/modules/customers/customers.module'
 import { NotificationsModule } from '@app/domain/modules/notifications/notifications.module';
 import { ConfigModule } from '@nestjs/config';
 import { AuthMiddleware } from '@app/domain/shared/middlewares/auth.middleware';
-import { DatabaseModule } from '@app/infra/database/database.module';
+import { InfraModule } from '@app/infra/infra.module';
 
 @Module({
   imports: [
     CoreModule,
-    DatabaseModule,
+    InfraModule,
 
     ConfigModule.forRoot({
       isGlobal: true,
