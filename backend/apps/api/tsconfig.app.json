@@ -1,0 +1,23 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "src",
+    "types": [
+      "node"
+    ],
+    "outDir": "../../dist/apps/api",
+    "tsBuildInfoFile": "../../dist/apps/api/.tsbuildinfo"
+  },
+  "include": [
+    "src/**/*"
+  ],
+  "references": [
+    {
+      "path": "../../libs/domain/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infra/tsconfig.lib.json"
+    }
+  ]
+}

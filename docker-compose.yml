@@ -23,7 +23,7 @@ services:
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile
+      dockerfile: ./apps/api/Dockerfile
       target: ${NODE_ENV:-development}
     container_name: payflow-backend
     restart: always
@@ -37,7 +37,7 @@ services:
       - "${BACKEND_PORT:-3000}:3000"
     env_file:
       - ./backend/.env
-    command: npm run start:dev
+    command: npm run dev-api
     networks:
       - payflow-network
     healthcheck:
@@ -91,9 +91,43 @@ services:
     networks:
       - payflow-network
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672" 
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=admin
+    restart: always  
+    networks:
+      - payflow-network
+
+  consumer:
+    build:
+      context: ./backend
+      dockerfile: ./apps/consumer/Dockerfile
+      target: ${NODE_ENV:-development}
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      - rabbitmq
+    environment:
+      RABBITMQ_URL: amqp://admin:admin@rabbitmq:5672
+      RABBITMQ_QUEUE: notifications.queue
+    command: npm run dev-consumer
+    networks:
+      - payflow-network
+
 volumes:
   pgdata:
     name: payflow-postgres-data
+  rabbitmq_data:
+    name: payflow-rabbitmq-data
 
 networks:
   payflow-network:

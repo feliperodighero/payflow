@@ -1,0 +1,35 @@
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne } from 'typeorm';
+import { Organization } from './organization.entity';
+
+@Entity('users')
+export class User {
+    @PrimaryGeneratedColumn('uuid')
+    id: string;
+
+    @Column({ type: 'varchar', unique: true })
+    email: string;
+
+    @Column({ type: 'varchar', nullable: true })
+    password: string;
+
+    @Column({ type: 'varchar' })
+    first_name: string;
+
+    @Column({ type: 'varchar' })
+    last_name: string;
+
+    @Column({ type: 'boolean', default: false })
+    is_verified: boolean;
+
+    @Column({ default: "active" })
+    role: string;
+
+    @ManyToOne(() => Organization, (organization) => organization.customers, { onDelete: "CASCADE", nullable: true })
+    organization?: Organization | null;
+
+    @CreateDateColumn()
+    created_at: Date;
+
+    @UpdateDateColumn()
+    updated_at: Date;
+}

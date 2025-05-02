@@ -1,4 +1,24 @@
 {
   "extends": "./tsconfig.json",
-  "exclude": ["node_modules", "test", "dist", "**/*spec.ts"]
+  "files": [],
+  "references": [
+    {
+      "path": "apps/api/tsconfig.app.json"
+    },
+    {
+      "path": "apps/consumer/tsconfig.app.json"
+    },
+    {
+      "path": "libs/domain/tsconfig.lib.json"
+    },
+    {
+      "path": "libs/infra/tsconfig.lib.json"
+    }
+  ],
+  "exclude": [
+    "node_modules",
+    "test",
+    "dist",
+    "**/*spec.ts"
+  ]
 }
