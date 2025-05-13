@@ -56,7 +56,7 @@ export class UsersController {
         @Res() res: Response,
     ) {
         try {
-            const result = await this.usersService.validateEmail(email, token);
+            const result = await this.usersService.validateEmail(email);
             return res.status(200).json(result);
         } catch (error) {
             throw new HttpException(error.message, error.status || 500);
