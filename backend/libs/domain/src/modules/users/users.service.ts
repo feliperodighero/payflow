@@ -166,10 +166,11 @@ export class UsersService {
         return user;
     }
 
-    async findByEmail(email: string): Promise<User> {
+    async findByEmail(email: string): Promise<User | null> {
         const user = await this.userRepository.findOne({ where: { email }, relations: ['organization'] });
         if (!user) {
-            throw new NotFoundException(`User with email ${email} not found`);
+            console.log(`User with email ${email} not found`);
+            // throw new NotFoundException(`User with email ${email} not found`);
         }
         return user;
     }
@@ -213,29 +214,17 @@ export class UsersService {
         return this.userRepository.save(existingUser);
     }
 
-    async validateEmail(email: string, token: string): Promise<any> {
-        const user = await this.userRepository.findOne({ where: { email } });
-
+    async validateEmail(id: string): Promise<any> {
+        const user = await this.userRepository.findOne({ where: { id } });
         if (!user) {
-            throw new NotFoundException(`User with email ${email} not found`);
+            throw new NotFoundException(`User with not found`);
         }
 
         if (user.is_verified) {
             throw new HttpException('User already verified', 400);
         }
 
-        const storedTokenHash = await this.redisClient.get(`invite:${email}`);
-        if (!storedTokenHash) {
-            throw new UnauthorizedException('Invalid or expired token');
-        }
-
-        const isValid = await bcrypt.compare(token, storedTokenHash);
-        if (!isValid) {
-            throw new UnauthorizedException('Invalid token');
-        }
-
         await this.userRepository.update(user.id, { is_verified: true });
-        await this.redisClient.del(`invite:${email}`);
 
         return { message: 'E-mail successfully confirmed!' };
     }

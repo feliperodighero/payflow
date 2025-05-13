@@ -62,8 +62,6 @@ export class LocalAuthService implements IAuthService {
   async resendConfirmationEmail(email: string) {
     const user = await this.usersService.findByEmail(email);
 
-    console.log(user);
-
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -155,7 +153,7 @@ export class LocalAuthService implements IAuthService {
       throw new UnauthorizedException('Invalid token');
     }
 
-    await this.usersService.validateEmail(user.id, token);
+    await this.usersService.validateEmail(user.id);
     await this.redisClient.del(`confirmation:${email}`);
 
     return { message: 'E-mail successfully confirmed!' };

@@ -18,7 +18,7 @@ export class UserListener {
         const confirmationUrl = `${frontendUrl}/auth/validate?email=${email}&token=${token}`;
 
         const templatePath = path.join(
-            __dirname, '..', '..', 'shared', 'templates', 'email-confirmation.template.html'
+            __dirname, '..', '..', 'libs', 'domain', 'shared', 'templates', 'email-confirmation.template.html'
         );
         let template = fs.readFileSync(templatePath, 'utf8');
 
@@ -36,7 +36,7 @@ export class UserListener {
         const confirmationUrl = `${frontendUrl}/auth/accept-invitation?email=${email}&token=${token}`;
 
         const templatePath = path.join(
-            __dirname, '..', '..', 'shared', 'templates', 'email-invite-user-to-org.template.html',
+            __dirname, '..', '..', 'libs', 'domain', 'shared', 'templates', 'email-invite-user-to-org.template.html',
         );
         let template = fs.readFileSync(templatePath, 'utf8');
 
@@ -58,7 +58,7 @@ export class UserListener {
         const confirmationUrl = `${frontendUrl}/auth/validate?email=${email}&token=${token}`;
 
         const templatePath = path.join(
-            __dirname, '..', '..', 'shared', 'templates', 'email-change-password.template.html'
+            __dirname, '..', '..', 'libs', 'domain', 'shared', 'templates', 'email-change-password.template.html'
         );
         let template = fs.readFileSync(templatePath, 'utf8');
 
