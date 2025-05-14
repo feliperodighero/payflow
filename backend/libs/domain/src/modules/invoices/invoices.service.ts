@@ -5,7 +5,7 @@ import { Invoice } from '@app/infra/database/entities/invoice.entity';
 import { CreateInvoiceDto, UpdateInvoiceDto } from './dtos/invoices.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InvoiceCreatedBy } from '@app/domain/shared/enums/invoice-created-by.enum';
-import { InvoiceCreatedEvent } from '../../events/invoice.events';
+import { InvoiceCreatedEvent, InvoiceUpdatedEvent } from '../../events/invoice.events';
 import { CustomersService } from '../customers/customers.service';
 
 @Injectable()
@@ -109,6 +109,9 @@ export class InvoicesService {
     async update(id: string, data: UpdateInvoiceDto, organizationId: string): Promise<Invoice> {
         const invoice = await this.findOne(id, organizationId);
         Object.assign(invoice, data);
+
+        this.eventEmitter.emit('invoice.updated', new InvoiceUpdatedEvent(invoice));
+
         return this.invoiceRepository.save(invoice);
     }
 

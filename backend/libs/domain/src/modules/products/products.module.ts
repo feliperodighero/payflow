@@ -10,6 +10,7 @@ import { InfraModule } from '@app/infra/infra.module';
     InfraModule
   ],
   providers: [ProductsService],
-  controllers: [ProductsController]
+  controllers: [ProductsController],
+  exports: [ProductsService]
 })
 export class ProductsModule { }

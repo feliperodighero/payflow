@@ -14,4 +14,19 @@ export class NotificationsPublisherService {
         this.client = this.rabbitMQConnection.getClient();
         this.client.emit('invoice.created', data);
     }
+
+    async publishInvoiceUpdated(data: any) {
+        this.client = this.rabbitMQConnection.getClient();
+        this.client.emit('invoice.updated', data);
+    }
+
+    async publishInvoicePaid(data: any) {
+        this.client = this.rabbitMQConnection.getClient();
+        this.client.emit('invoice.paid', data);
+    }
+
+    async publishInvoiceCanceled(data: any) {
+        this.client = this.rabbitMQConnection.getClient();
+        this.client.emit('invoice.paid', data);
+    }
 }

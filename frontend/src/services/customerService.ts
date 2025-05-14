@@ -129,39 +129,6 @@ export const customerService = {
 			// Prepara os dados do cliente incluindo a organização
 			const customerData = { ...customer };
 
-			// Se o token tiver organizationId, adiciona ao objeto a ser enviado
-			if (tokenInfo?.organizationId) {
-				console.log(
-					"[customerService] Adicionando organizationId ao novo cliente:",
-					tokenInfo.organizationId
-				);
-				// Usar type assertion para adicionar a propriedade organization
-				(customerData as { organization?: { id: string } }).organization = {
-					id: tokenInfo.organizationId,
-				};
-			} else {
-				console.warn(
-					"[customerService] Token não contém organizationId ao criar cliente mesmo após renovação!"
-				);
-				// Tentar obter a organização do usuário local
-				const currentUser = authService.getUser() as UserWithOrganization;
-				const organizationId = currentUser?.organization?.id;
-
-				if (organizationId) {
-					console.log(
-						"[customerService] Usando organizationId dos dados do usuário:",
-						organizationId
-					);
-					(customerData as { organization?: { id: string } }).organization = {
-						id: organizationId,
-					};
-				} else {
-					throw new Error(
-						"Não foi possível determinar sua organização. Por favor, faça login novamente."
-					);
-				}
-			}
-
 			const response = await api.post("/customers", customerData);
 			return response.data;
 		} catch (error) {
