@@ -1,24 +1,20 @@
+% !TEX root = main.tex
+
 \section{Materiais e Métodos}
 
 \subsection{Tecnologias e Ferramentas}
-A aplicação é estruturada em três camadas principais: frontend, backend e banco de dados. A interface do usuário foi desenvolvida com React.js, proporcionando uma experiência responsiva e intuitiva. O backend foi implementado com NestJS, um framework baseado em Node.js que facilita a criação de APIs robustas e escaláveis. O armazenamento de dados é feito com PostgreSQL.
+A aplicação PayFlow é composta por três camadas principais: frontend, backend e persistência de dados. A interface do usuário foi desenvolvida utilizando React.js, com foco em padronização e usabilidade. O backend foi implementado com NestJS, um framework progressivo baseado em Node.js, que favorece a modularidade e a escalabilidade da aplicação. O banco de dados utilizado é o PostgreSQL, responsável pelo armazenamento relacional das entidades de domínio.
 
-Outras ferramentas utilizadas incluem o Resend, para envio de e-mails transacionais, e Figma/Adobe XD, usados na prototipação das interfaces.
+Adicionalmente, emprega-se o RabbitMQ como sistema de mensageria para suportar uma arquitetura orientada a eventos, garantindo a comunicação assíncrona entre serviços e a desacoplagem de componentes. O serviço Resend é utilizado para o envio de e-mails transacionais de forma programática e confiável. A Supabase é empregada como plataforma Backend-as-a-Service, fornecendo, além do banco de dados PostgreSQL, serviços complementares como armazenamento de arquivos (buckets), autenticação e funções serverless. 
+
+Durante as etapas de prototipação, ferramentas como Figma e Adobe XD foram utilizadas para o desenho das interfaces e validação de fluxos de navegação.
 
 \subsection{Estratégia de Desenvolvimento}
-Abordagem incremental ou em módulos\dots
+O desenvolvimento foi realizado de forma modular e incremental, com foco na separação de responsabilidades entre os componentes do sistema. O versionamento do código-fonte foi gerenciado através do Git, utilizando o GitHub como repositório remoto. A organização e priorização das tarefas de desenvolvimento ocorreram por meio da ferramenta Jira, com estruturação do backlog e acompanhamento de progresso por sprints quinzenais.
 
-Uso de versionamento (Git) e integração contínua\dots
-
-Adicionalmente, adotamos práticas de desenvolvimento ágil organizadas em sprints de duas semanas, com reuniões de planejamento, daily stand-up e retrospectivas. Essa abordagem permitiu uma rápida adaptação às mudanças e uma colaboração eficaz entre os membros da equipe. Implementamos também uma pipeline de integração e deploy contínuo, automatizando testes e validações através de ferramentas como GitHub Actions, garantindo a qualidade do código em cada iteração.
-
-A comunicação entre o frontend e o backend ocorre via chamadas RESTful, utilizando o formato JSON para troca de dados. O uso desse padrão permite uma integração padronizada, facilitando a interoperabilidade entre sistemas distintos.
+A comunicação entre o frontend e o backend ocorre via API RESTful, utilizando o formato JSON para intercâmbio de dados. Essa abordagem garante interoperabilidade entre sistemas e facilita a integração com serviços externos.
 
 \subsection{Padrões e Boas Práticas}
-Design patterns aplicados (Ex: Repository Pattern, Service Layer, Dependency Injection, Dynamic Providers, etc.)\dots
+Foram aplicados diversos padrões de projeto com o objetivo de garantir a manutenibilidade, escalabilidade e clareza do código. Entre os principais, destacam-se o Repository Pattern para abstração da persistência de dados, o uso de Service Layers para encapsular regras de negócio, e a prática de Dependency Injection nativa do NestJS para promover o baixo acoplamento entre os módulos. Além disso, Dynamic Providers foram utilizados para configuração flexível de dependências em tempo de execução.
 
-Boas práticas de segurança e arquitetura de código
-
-\subsection{Autenticação e Segurança em APIs Web}
-
-\subsection{Bancos de Dados Relacionais}
+A arquitetura do sistema adota fortemente os princípios de Domain-Driven Design (DDD), com uma modelagem centrada nas regras e comportamentos do domínio da cobrança. A comunicação entre serviços é baseada em eventos, promovendo um estilo arquitetural Event-Driven, que favorece a extensibilidade e a reatividade da aplicação frente a novas funcionalidades e integrações.

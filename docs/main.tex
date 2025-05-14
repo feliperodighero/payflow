@@ -1,11 +1,11 @@
+% !TEX root = main.tex
 \documentclass[12pt]{article}
-
 \usepackage{styles/sbc-template}
+\usepackage[utf8]{inputenc}
 
 \usepackage{graphicx,url}
-
-%\usepackage[brazil]{babel}
-\usepackage[utf8]{inputenc}
+\usepackage{dirtree}
+\usepackage{float}
 
 
 \sloppy
@@ -41,19 +41,21 @@ This project presents the development of Payflow, a billing engine focused on ma
 
 \input{chapters/6-desenvolvimento.tex}
 
-\input{chapters/7-resultados_discussoes.tex}
+% \input{chapters/7-resultados_discussoes.tex}
 
-\input{chapters/8-dificuldades.tex}
+% \input{chapters/8-dificuldades.tex}
 
-\input{chapters/9-conclusao.tex}
+% \input{chapters/9-conclusao.tex}
 
 \section{References}
 
-% Bibliographic references must be unambiguous and uniform.  We recommend giving
-% the author names references in brackets, e.g. \cite{knuth:84},
-% \cite{boulic:91}, and \cite{smith:99}.
-
 \bibliographystyle{bibliography/sbc}
 \bibliography{bibliography/sbc-template}
+
+\appendix
+\section*{Apêndice}
+\addcontentsline{toc}{section}{Apêndice}
+
+\input{apendices}
 
 \end{document}
