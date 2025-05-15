@@ -19,8 +19,16 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
         if (isPublic) return true;
 
         const request = context.switchToHttp().getRequest();
-        const authHeader = request.headers.authorization;
-        const token = authHeader?.split(' ')[1];
+
+        let token: string | undefined;
+
+        if (request.cookies && request.cookies['access_token']) {
+            token = request.cookies['access_token'];
+        }
+        else {
+            const authHeader = request.headers.authorization;
+            token = authHeader?.split(' ')?.[1];
+        }
 
         if (!token) {
             throw new UnauthorizedException('Token not found');
@@ -28,7 +36,10 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 
         try {
             const decoded = this.jwtService.verify(token);
-            const user = decoded.user;
+            const user = decoded.user || {
+                id: decoded.sub,
+                email: decoded.email,
+            };
 
             if (!user) {
                 throw new UnauthorizedException('User not found');

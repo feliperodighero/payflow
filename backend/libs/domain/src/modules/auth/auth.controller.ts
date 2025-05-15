@@ -9,8 +9,9 @@ import {
   UnauthorizedException,
   Query,
   HttpException,
-  Inject,
   Res,
+  Req,
+  HttpStatus,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthDto } from './dtos/auth.dto';
@@ -18,6 +19,7 @@ import { JwtAuthGuard } from './guards/JwtAuthGuard';
 import { Public } from '@app/domain/shared/decorators/public.decorator'; // Decorador para permitir acesso sem autenticação, como no signup
 import { SupabaseAuthGuard } from '@app/domain/modules/auth/guards/SupabaseAuthGuard';
 import { Response } from 'express';
+import { GoogleOauthGuard } from './guards/GoogleOAuthGuard';
 
 const AuthGuard =
   process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
@@ -48,6 +50,32 @@ export class AuthController {
   async signIn(@Body() data: AuthDto) {
     const result = await this.authService.signIn(data);
     return result;
+  }
+
+  /**
+   * Google OAuth login
+   */
+
+  @UseGuards(GoogleOauthGuard)
+  @Get('google')
+  async auth() { }
+
+  @UseGuards(GoogleOauthGuard)
+  @Get('google/callback')
+  async googleAuthCallback(@Req() req, @Res() res: Response) {
+    const token = await this.authService.signIn(req.user);
+
+    /**
+     * @todo mudar para Redis
+     */
+
+    res.cookie('access_token', token, {
+      maxAge: 2592000000,
+      sameSite: true,
+      secure: false,
+    });
+
+    return res.status(HttpStatus.OK);
   }
 
   @UseGuards(JwtAuthGuard)

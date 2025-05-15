@@ -1,11 +1,6 @@
-import { IAuthService } from './interfaces/auth.service.interface';
 import { SupabaseAuthService } from './services/supabase-auth.service';
 import { LocalAuthService } from './services/local-auth.service';
-import { Repository } from 'typeorm';
-import { User } from '@app/infra/database/entities/user.entity';
 import { JwtService } from '@nestjs/jwt';
-import { UsersModule } from '../users/users.module';
-import { getRepositoryToken } from '@nestjs/typeorm';
 import { UsersService } from '../users/users.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

@@ -2,8 +2,6 @@ import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@n
 import { User } from '@app/infra/database/entities/user.entity';
 import { AuthDto } from './dtos/auth.dto';
 import { IAuthService } from './interfaces/auth.service.interface';
-import { LocalAuthService } from './services/local-auth.service';
-import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {

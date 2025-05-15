@@ -10,6 +10,7 @@ import { LocalAuthService } from './services/local-auth.service';
 import { UsersModule } from '../users/users.module';
 
 import { JwtStrategy } from '@app/domain/shared/utils/jwt.strategy';
+import { GoogleStrategy } from '@app/domain/shared/utils/google.strategy';
 
 import { ConfigService } from '@nestjs/config';
 import { CoreModule } from '@app/domain/core/core.module';
@@ -36,6 +37,7 @@ import { InfraModule } from '@app/infra/infra.module';
         SupabaseAuthService,
         LocalAuthService,
         JwtStrategy,
+        GoogleStrategy
     ],
     exports: [
         AuthService,
