@@ -10,8 +10,7 @@ import {
   Query,
   HttpException,
   Res,
-  Req,
-  HttpStatus,
+  Req
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthDto } from './dtos/auth.dto';
@@ -20,7 +19,6 @@ import { Public } from '@app/domain/shared/decorators/public.decorator'; // Deco
 import { SupabaseAuthGuard } from '@app/domain/modules/auth/guards/SupabaseAuthGuard';
 import { Response } from 'express';
 import { GoogleOauthGuard } from './guards/GoogleOAuthGuard';
-import { UsersService } from '../users/users.service';
 import { GoogleOauthService } from './services/google-oauth.service';
 
 const AuthGuard =
@@ -31,7 +29,6 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly googleOauthService: GoogleOauthService,
-    private readonly usersService: UsersService
   ) { }
 
   @Public()
@@ -78,6 +75,8 @@ export class AuthController {
       sameSite: true,
       secure: false,
     });
+
+    console.log(access_token);
 
     return access_token;
   }

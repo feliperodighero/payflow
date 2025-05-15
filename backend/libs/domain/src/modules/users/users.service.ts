@@ -10,7 +10,6 @@ import { Organization } from '@app/infra/database/entities/organization.entity';
 import * as crypto from 'crypto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { UserInviteToOrgEvent } from '@app/domain/events/user.events';
-import { json } from 'stream/consumers';
 
 @Injectable()
 export class UsersService {

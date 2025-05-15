@@ -1,11 +1,7 @@
-import { InjectRepository } from '@nestjs/typeorm';
 import { IAuthService } from '../interfaces/auth.service.interface';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { User } from '@app/infra/database/entities/user.entity';
-import { Repository } from 'typeorm';
 import {
   HttpException,
-  Inject,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
