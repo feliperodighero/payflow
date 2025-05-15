@@ -5,6 +5,7 @@ export class AuthDto {
     @IsEmail()
     email: string;
 
+    @IsOptional()
     @IsString()
     @IsStrongPassword({
         minLength: 8,

@@ -1,10 +1,7 @@
 
-import { Inject, Injectable } from '@nestjs/common';
-import { ConfigService, ConfigType } from '@nestjs/config';
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { User } from '@app/infra/database/entities/user.entity';
 import { Strategy, VerifyCallback } from 'passport-google-oauth2';
 
 @Injectable()
@@ -26,14 +23,14 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
         profile: any,
         done: VerifyCallback,
     ): Promise<any> {
-        const { id, name, emails, photos } = profile;
+        const { id, given_name, family_name, email } = profile;
 
         const user = {
             provider: 'google',
             providerId: id,
-            email: emails[0].value,
-            name: `${name.givenName} ${name.familyName}`,
-            picture: photos[0].value,
+            email: email,
+            first_name: given_name,
+            last_name: family_name,
         };
 
         done(null, user);

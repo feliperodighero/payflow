@@ -15,6 +15,7 @@ import { GoogleStrategy } from '@app/domain/shared/utils/google.strategy';
 import { ConfigService } from '@nestjs/config';
 import { CoreModule } from '@app/domain/core/core.module';
 import { InfraModule } from '@app/infra/infra.module';
+import { GoogleOauthService } from './services/google-oauth.service';
 
 @Module({
     imports: [
@@ -36,6 +37,7 @@ import { InfraModule } from '@app/infra/infra.module';
         AuthProvider,
         SupabaseAuthService,
         LocalAuthService,
+        GoogleOauthService,
         JwtStrategy,
         GoogleStrategy
     ],
@@ -44,6 +46,7 @@ import { InfraModule } from '@app/infra/infra.module';
         AuthProvider,
         SupabaseAuthService,
         LocalAuthService,
+        GoogleOauthService,
         JwtModule,
     ],
 })

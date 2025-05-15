@@ -2,7 +2,7 @@ import { HttpException, Inject, Injectable, NotFoundException, UnauthorizedExcep
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '@app/infra/database/entities/user.entity';
-import { CreateUserDto, UpdateUserDto } from './dtos/user.dto';
+import { CreateUserDto, GoogleUserDto, UpdateUserDto } from './dtos/user.dto';
 import * as bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 import Redis from 'ioredis';
@@ -10,6 +10,7 @@ import { Organization } from '@app/infra/database/entities/organization.entity';
 import * as crypto from 'crypto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { UserInviteToOrgEvent } from '@app/domain/events/user.events';
+import { json } from 'stream/consumers';
 
 @Injectable()
 export class UsersService {
@@ -43,6 +44,27 @@ export class UsersService {
         await this.userRepository.save(user);
 
         return user;
+    }
+
+    async receiveNewFromGoogle(user: GoogleUserDto): Promise<User> {
+        const existingUser = await this.userRepository.findOne({ where: { email: user.email } });
+        if (existingUser) {
+            return existingUser;
+        }
+
+        console.log(`User data: ${JSON.stringify(user)}`);
+
+        const newUser = this.userRepository.create({
+            email: user.email,
+            first_name: user.first_name,
+            last_name: user.last_name,
+            password: '', // No password yet
+            is_verified: true,
+            role: 'admin',
+        });
+
+        await this.userRepository.save(newUser);
+        return newUser;
     }
 
     async inviteUser(email: string, role: string, organizationId: string) {

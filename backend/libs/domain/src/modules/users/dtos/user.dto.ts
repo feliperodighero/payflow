@@ -1,6 +1,4 @@
-import { IsUUID, IsDate, IsString, IsIn, IsObject, IsOptional, IsEmail, IsStrongPassword } from 'class-validator';
-import { Type } from 'class-transformer';
-
+import { IsString, IsIn, IsOptional, IsEmail, IsStrongPassword } from 'class-validator';
 export class CreateUserDto {
     @IsString()
     @IsEmail()
@@ -33,4 +31,16 @@ export class UpdateUserDto {
     @IsOptional()
     @IsIn(['admin', 'user'])
     role?: string;
+}
+
+export class GoogleUserDto {
+    @IsString()
+    @IsEmail()
+    email: string;
+
+    @IsString()
+    first_name: string;
+
+    @IsString()
+    last_name: string;
 }

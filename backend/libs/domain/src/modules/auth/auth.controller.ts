@@ -20,6 +20,8 @@ import { Public } from '@app/domain/shared/decorators/public.decorator'; // Deco
 import { SupabaseAuthGuard } from '@app/domain/modules/auth/guards/SupabaseAuthGuard';
 import { Response } from 'express';
 import { GoogleOauthGuard } from './guards/GoogleOAuthGuard';
+import { UsersService } from '../users/users.service';
+import { GoogleOauthService } from './services/google-oauth.service';
 
 const AuthGuard =
   process.env.USE_SUPABASE === 'true' ? SupabaseAuthGuard : JwtAuthGuard;
@@ -28,6 +30,8 @@ const AuthGuard =
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
+    private readonly googleOauthService: GoogleOauthService,
+    private readonly usersService: UsersService
   ) { }
 
   @Public()
@@ -63,19 +67,19 @@ export class AuthController {
   @UseGuards(GoogleOauthGuard)
   @Get('google/callback')
   async googleAuthCallback(@Req() req, @Res() res: Response) {
-    const token = await this.authService.signIn(req.user);
+    if (!req.user) {
+      throw new UnauthorizedException('No user from Google');
+    }
 
-    /**
-     * @todo mudar para Redis
-     */
+    const access_token = await this.googleOauthService.signIn(req.user);
 
-    res.cookie('access_token', token, {
+    res.cookie('access_token', access_token, {
       maxAge: 2592000000,
       sameSite: true,
       secure: false,
     });
 
-    return res.status(HttpStatus.OK);
+    return access_token;
   }
 
   @UseGuards(JwtAuthGuard)
