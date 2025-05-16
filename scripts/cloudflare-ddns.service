@@ -1,0 +1,13 @@
+[Unit]
+Description=Atualiza DNS Cloudflare ao boot
+After=network.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/secrets/cloudflare.env
+ExecStart=/usr/local/bin/update-dns.sh
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
