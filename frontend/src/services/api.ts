@@ -7,7 +7,7 @@ export const REFRESH_TOKEN_KEY = "@payflow:refresh_token";
 export const USER_KEY = "@payflow:user";
 
 // URL base da API
-const baseURL = import.meta.env.VITE_API_URL || "http://localhost:3333";
+const baseURL = import.meta.env.VITE_API_URL || "/api";
 
 // Funções de token
 export const getToken = () => localStorage.getItem(TOKEN_KEY);

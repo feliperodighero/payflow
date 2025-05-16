@@ -1,6 +1,6 @@
 import { ApiError, ApiResponse } from "@/types/api";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
 export const apiConfig = {
 	baseURL: API_BASE_URL,
