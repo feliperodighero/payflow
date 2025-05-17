@@ -33,8 +33,8 @@ services:
     volumes:
       - ./backend:/app
       - /app/node_modules
-    expose:
-      - "3000"
+    ports:
+      - "3000:3000"
     env_file:
       - ./backend/.env
     command: npm run dev-api
@@ -58,8 +58,8 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
-    expose:
-      - "5173"
+    ports:
+      - "5173:5173"
     env_file:
       - ./frontend/.env
     command: npm run dev
