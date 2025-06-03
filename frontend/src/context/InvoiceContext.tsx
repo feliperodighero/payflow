@@ -7,7 +7,7 @@ import React, {
 	ReactNode,
 } from "react";
 import { Invoice } from "../types";
-import invoiceService from "../services/invoiceService";
+import { invoiceService } from "../services/invoiceService";
 import useAuth from "../hooks/useAuth";
 
 interface InvoiceContextData {
