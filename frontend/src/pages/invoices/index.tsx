@@ -1,7 +1,7 @@
 import React, { useState, memo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
-import { Plus, ArrowUpDown, MoreHorizontal, Columns2 } from "lucide-react";
+import { Plus, ArrowUpDown, Columns2, Edit, Trash } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import {
 	Table,
@@ -28,54 +28,51 @@ import {
 	DropdownMenu,
 	DropdownMenuCheckboxItem,
 	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
+import { useInvoices } from "../../hooks/useInvoices";
+import { Invoice as BackendInvoice } from "../../types";
 
-// Tipos para as faturas
-type InvoiceStatus = "paid" | "pending" | "cancelled" | "overdue";
+// Tipos adaptados baseados no backend Invoice
+type InvoiceStatus = "paid" | "pending" | "canceled" | "overdue";
+type PaymentMethod = "boleto" | "pix" | "cartão";
 
-interface Invoice {
+// Interface adaptada para usar os dados do Invoice do backend
+interface InvoiceDisplay {
 	id: string;
-	value: number;
+	amount: number; // backend usa 'amount' ao invés de 'value'
 	status: InvoiceStatus;
-	client: string;
-	date: string;
+	customer: string; // exibir email/nome do customer
+	dueDate: string;
+	paymentMethod: PaymentMethod;
+	currency: string;
+	createdAt: string;
+	updatedAt: string;
 }
 
-// Dados mockados
-const mockInvoices: Invoice[] = [
-	{
-		id: "BFNC7JKWEMNY56246",
-		value: 99.0,
-		status: "paid",
-		client: "cassiano@autentique.com.br",
-		date: "12 jun 2019 13:32",
-	},
-	{
-		id: "BFNC7JKWEMNY56246",
-		value: 99.0,
-		status: "pending",
-		client: "cassiano@autentique.com.br",
-		date: "12 jun 2019 13:32",
-	},
-	{
-		id: "BFNC7JKWEMNY56246",
-		value: 99.0,
-		status: "cancelled",
-		client: "cassiano@autentique.com.br",
-		date: "11 jun 2019 13:32",
-	},
-	{
-		id: "BFNC7JKWEMNY56246",
-		value: 90.0,
-		status: "overdue",
-		client: "cassiano@autentique.com.br",
-		date: "12 jun 2019 13:32",
-	},
-];
+// Função para mapear BackendInvoice para InvoiceDisplay
+const mapInvoiceToDisplay = (invoice: BackendInvoice): InvoiceDisplay => {
+	// Extrair informações do customer
+	const customerInfo = invoice.customer
+		? typeof invoice.customer === "string"
+			? invoice.customer
+			: (invoice.customer as { email?: string; name?: string }).email ||
+			  (invoice.customer as { email?: string; name?: string }).name ||
+			  "Cliente"
+		: "N/A";
+
+	return {
+		id: invoice.id,
+		amount: invoice.amount,
+		status: invoice.status as InvoiceStatus,
+		customer: customerInfo,
+		dueDate: new Date(invoice.dueDate).toLocaleDateString("pt-BR"),
+		paymentMethod: invoice.paymentMethod as PaymentMethod,
+		currency: "BRL", // valor fixo para BRL
+		createdAt: new Date(invoice.created_at).toLocaleDateString("pt-BR"),
+		updatedAt: new Date(invoice.updated_at).toLocaleDateString("pt-BR"),
+	};
+};
 
 // Função para obter a cor de fundo baseada no status
 const getStatusBgColor = (status: InvoiceStatus): string => {
@@ -84,7 +81,7 @@ const getStatusBgColor = (status: InvoiceStatus): string => {
 			return "bg-green-100 text-green-800";
 		case "pending":
 			return "bg-yellow-100 text-yellow-800";
-		case "cancelled":
+		case "canceled":
 			return "bg-gray-100 text-gray-800";
 		case "overdue":
 			return "bg-red-100 text-red-800";
@@ -100,7 +97,7 @@ const formatCurrency = (value: number): string => {
 
 // Componente de filtro memorizado para evitar re-renderizações
 interface FilterInputProps {
-	column: Column<Invoice, unknown>;
+	column: Column<InvoiceDisplay, unknown>;
 	placeholder: string;
 }
 
@@ -133,16 +130,53 @@ FilterInput.displayName = "FilterInput";
 export function InvoicesPage() {
 	const navigate = useNavigate();
 
+	// Hook para buscar invoices
+	const {
+		invoices: backendInvoices,
+		loading,
+		error,
+		fetchInvoices,
+		deleteInvoice,
+		markAsPaid,
+	} = useInvoices();
+
 	// Estados para a tabela
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
 	const [rowSelection, setRowSelection] = useState({});
 
+	// Mapear invoices para display (com verificação de segurança)
+	const invoices: InvoiceDisplay[] = (backendInvoices || []).map(
+		mapInvoiceToDisplay
+	);
+
+	// Logs para debug
+	useEffect(() => {
+		console.log("🔍 InvoicesPage - Estado atual:", {
+			loading,
+			error,
+			backendInvoices,
+			backendInvoicesType: typeof backendInvoices,
+			backendInvoicesIsArray: Array.isArray(backendInvoices),
+			backendInvoicesCount: backendInvoices?.length || 0,
+			invoicesCount: invoices?.length || 0,
+			invoices: invoices,
+		});
+
+		if (error) {
+			console.error("❌ InvoicesPage - Erro ao carregar invoices:", error);
+		}
+
+		if (!loading && (!backendInvoices || backendInvoices.length === 0)) {
+			console.warn("⚠️ InvoicesPage - Nenhuma invoice encontrada");
+		}
+	}, [loading, error, backendInvoices, invoices]);
+
 	// Definição das colunas
-	const columns: ColumnDef<Invoice>[] = [
+	const columns: ColumnDef<InvoiceDisplay>[] = [
 		{
-			accessorKey: "value",
+			accessorKey: "amount",
 			header: ({ column }) => (
 				<div className="flex">
 					<FilterInput column={column} placeholder="Valor" />
@@ -156,7 +190,7 @@ export function InvoicesPage() {
 			),
 			cell: ({ row }) => (
 				<div className="font-medium">
-					{formatCurrency(row.getValue("value"))}
+					{formatCurrency(row.getValue("amount"))}
 				</div>
 			),
 		},
@@ -188,7 +222,7 @@ export function InvoicesPage() {
 			},
 		},
 		{
-			accessorKey: "client",
+			accessorKey: "customer",
 			header: ({ column }) => (
 				<div className="flex">
 					<FilterInput column={column} placeholder="Cliente" />
@@ -201,39 +235,54 @@ export function InvoicesPage() {
 					</Button>
 				</div>
 			),
-			cell: ({ row }) => <div>{row.getValue("client")}</div>,
+			cell: ({ row }) => (
+				<div className="font-medium">{row.getValue("customer")}</div>
+			),
 		},
 		{
-			accessorKey: "id",
+			accessorKey: "dueDate",
 			header: ({ column }) => (
 				<div className="flex">
-					<FilterInput column={column} placeholder="ID" />
+					<FilterInput column={column} placeholder="Data de Vencimento" />
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-						className="w-2"
 					>
 						<ArrowUpDown className="h-4 w-4" />
 					</Button>
 				</div>
 			),
-			cell: ({ row }) => <div>{row.getValue("id")}</div>,
+			cell: ({ row }) => <div>{row.getValue("dueDate")}</div>,
 		},
 		{
-			accessorKey: "date",
+			accessorKey: "paymentMethod",
 			header: ({ column }) => (
 				<div className="flex">
-					<FilterInput column={column} placeholder="Data" />
+					<FilterInput column={column} placeholder="Forma de Pagamento" />
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-						className="w-2"
 					>
 						<ArrowUpDown className="h-4 w-4" />
 					</Button>
 				</div>
 			),
-			cell: ({ row }) => <div>{row.getValue("date")}</div>,
+			cell: ({ row }) => {
+				const paymentMethod = row.getValue("paymentMethod") as PaymentMethod;
+				const formatPayment = (method: PaymentMethod) => {
+					switch (method) {
+						case "cartão":
+							return "Cartão";
+						case "boleto":
+							return "Boleto";
+						case "pix":
+							return "PIX";
+						default:
+							return method;
+					}
+				};
+				return <div>{formatPayment(paymentMethod)}</div>;
+			},
 		},
 		{
 			id: "actions",
@@ -243,7 +292,7 @@ export function InvoicesPage() {
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<Button variant="ghost" className="h-8 w-8 p-0">
-								<Columns2 className="h-5 w-5 hover:cursor-pointer " />
+								<Columns2 className="h-5 w-5 hover:cursor-pointer" />
 							</Button>
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end">
@@ -271,34 +320,56 @@ export function InvoicesPage() {
 			cell: ({ row }) => {
 				const invoice = row.original;
 				return (
-					<div className="text-right">
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<Button variant="ghost" className="h-8 w-8 p-0">
-									<span className="sr-only">Abrir menu</span>
-									<MoreHorizontal className="h-4 w-4" />
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end">
-								<DropdownMenuLabel>Ações</DropdownMenuLabel>
-								<DropdownMenuItem
-									onClick={() => navigator.clipboard.writeText(invoice.id)}
-								>
-									Copiar ID da fatura
-								</DropdownMenuItem>
-								<DropdownMenuSeparator />
-								<DropdownMenuItem
-									onClick={() => navigate(`/invoices/${invoice.id}`)}
-								>
-									Ver detalhes da fatura
-								</DropdownMenuItem>
-								<DropdownMenuItem
-									onClick={() => navigate(`/customers/${invoice.client}`)}
-								>
-									Ver cliente
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
+					<div className="text-right flex justify-end gap-2">
+						<Button
+							variant="ghost"
+							size="icon"
+							onClick={(e) => {
+								e.stopPropagation();
+								navigate(`/invoices/edit/${invoice.id}`);
+							}}
+						>
+							<Edit className="h-4 w-4" />
+						</Button>
+						{invoice.status === "pending" && (
+							<Button
+								variant="ghost"
+								size="sm"
+								onClick={async (e) => {
+									e.stopPropagation();
+									try {
+										console.log("💰 Marcando como paga:", invoice.id);
+										await markAsPaid(invoice.id);
+										console.log("✅ Invoice marcada como paga");
+									} catch (err) {
+										console.error("❌ Erro ao marcar como paga:", err);
+									}
+								}}
+							>
+								Marcar como Paga
+							</Button>
+						)}
+						<Button
+							variant="ghost"
+							size="icon"
+							onClick={async (e) => {
+								e.stopPropagation();
+								if (
+									window.confirm("Tem certeza que deseja excluir esta fatura?")
+								) {
+									try {
+										console.log("🗑️ Excluindo invoice:", invoice.id);
+										await deleteInvoice(invoice.id);
+										console.log("✅ Invoice excluída com sucesso");
+									} catch (err) {
+										console.error("❌ Erro ao excluir invoice:", err);
+										alert("Erro ao excluir fatura. Verifique o console.");
+									}
+								}
+							}}
+						>
+							<Trash className="h-4 w-4" />
+						</Button>
 					</div>
 				);
 			},
@@ -306,7 +377,7 @@ export function InvoicesPage() {
 	];
 
 	const table = useReactTable({
-		data: mockInvoices,
+		data: invoices,
 		columns,
 		onSortingChange: setSorting,
 		onColumnFiltersChange: setColumnFilters,
@@ -324,21 +395,67 @@ export function InvoicesPage() {
 		},
 	});
 
+	// Função para criar uma nova fatura
 	const handleCreateInvoice = () => {
 		navigate("/invoices/new");
 	};
 
+	// Mostrar loading
+	if (loading) {
+		return (
+			<div className="flex-1 bg-white p-6">
+				<div className="max-w-[1200px] mx-auto">
+					<div className="flex items-center justify-center h-64">
+						<div className="text-center">
+							<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+							<p className="text-gray-600">Carregando faturas...</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
+	// Mostrar erro
+	if (error) {
+		return (
+			<div className="flex-1 bg-white p-6">
+				<div className="max-w-[1200px] mx-auto">
+					<div className="flex items-center justify-center h-64">
+						<div className="text-center">
+							<p className="text-red-600 mb-4">❌ Erro: {error}</p>
+							<Button
+								onClick={() => {
+									console.log("🔄 Recarregando faturas...");
+									fetchInvoices();
+								}}
+								variant="outline"
+							>
+								Tentar Novamente
+							</Button>
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
 	return (
-		<div className="flex bg-white p-6">
-			<div className=" mx-auto">
+		<div className="flex-1 bg-white p-6">
+			<div className="max-w-[1200px] mx-auto">
 				<div className="flex items-center justify-between mb-8">
-					<div>
-						<h1 className="text-2xl font-semibold">Faturas</h1>
+					<div className="flex items-center gap-2">
+						<h1 className="text-2xl font-semibold text-gray-900">Faturas</h1>
+						{invoices.length > 0 && (
+							<span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">
+								{invoices.length} fatura{invoices.length !== 1 ? "s" : ""}
+							</span>
+						)}
 					</div>
 					<div className="flex items-center gap-2">
 						<Button
 							onClick={handleCreateInvoice}
-							className="bg-blue-600 hover:bg-blue-700 text-white"
+							className="bg-[--n-active] hover:bg-[--n-active]/90 text-white"
 						>
 							<Plus className="h-4 w-4 mr-2" />
 							Nova Fatura
@@ -346,55 +463,74 @@ export function InvoicesPage() {
 					</div>
 				</div>
 
-				<div className="rounded-md border-none">
-					<Table className="mt-4">
-						<TableHeader className="border-b-1 border-b-gray-100  pb-4">
-							{table.getHeaderGroups().map((headerGroup) => (
-								<TableRow key={headerGroup.id} className="border-b-0">
-									{headerGroup.headers.map((header) => (
-										<TableHead key={header.id} className="pb-4">
-											{header.isPlaceholder
-												? null
-												: flexRender(
-														header.column.columnDef.header,
-														header.getContext()
-												  )}
-										</TableHead>
-									))}
-								</TableRow>
-							))}
-						</TableHeader>
-						<TableBody className="pt-4">
-							{table.getRowModel().rows?.length ? (
-								table.getRowModel().rows.map((row, index) => (
-									<TableRow
-										key={row.id}
-										data-state={row.getIsSelected() && "selected"}
-										className={`hover:bg-gray-50 ${index === 0 ? "pt-4" : ""}`}
-									>
-										{row.getVisibleCells().map((cell) => (
-											<TableCell key={cell.id}>
-												{flexRender(
-													cell.column.columnDef.cell,
-													cell.getContext()
-												)}
-											</TableCell>
+				{invoices.length === 0 ? (
+					<div className="text-center py-12">
+						<p className="text-gray-600 mb-4">Nenhuma fatura encontrada</p>
+						<p className="text-sm text-gray-500 mb-6">
+							Crie sua primeira fatura para começar
+						</p>
+						<Button
+							onClick={handleCreateInvoice}
+							className="bg-[--n-active] hover:bg-[--n-active]/90 text-white"
+						>
+							<Plus className="h-4 w-4 mr-2" />
+							Criar Primeira Fatura
+						</Button>
+					</div>
+				) : (
+					<div className="rounded-md border-none">
+						<Table className="mt-4">
+							<TableHeader className="border-b-1 border-b-gray-100 pb-4">
+								{table.getHeaderGroups().map((headerGroup) => (
+									<TableRow key={headerGroup.id} className="border-b-0">
+										{headerGroup.headers.map((header) => (
+											<TableHead key={header.id} className="pb-4">
+												{header.isPlaceholder
+													? null
+													: flexRender(
+															header.column.columnDef.header,
+															header.getContext()
+													  )}
+											</TableHead>
 										))}
 									</TableRow>
-								))
-							) : (
-								<TableRow>
-									<TableCell
-										colSpan={columns.length}
-										className="h-24 text-center"
-									>
-										Nenhum resultado encontrado.
-									</TableCell>
-								</TableRow>
-							)}
-						</TableBody>
-					</Table>
-				</div>
+								))}
+							</TableHeader>
+							<TableBody className="pt-4">
+								{table.getRowModel().rows?.length ? (
+									table.getRowModel().rows.map((row, index) => (
+										<TableRow
+											key={row.id}
+											data-state={row.getIsSelected() && "selected"}
+											className={`hover:bg-gray-50 ${
+												index === 0 ? "pt-4" : ""
+											} cursor-pointer`}
+											onClick={() => navigate(`/invoices/${row.original.id}`)}
+										>
+											{row.getVisibleCells().map((cell) => (
+												<TableCell key={cell.id}>
+													{flexRender(
+														cell.column.columnDef.cell,
+														cell.getContext()
+													)}
+												</TableCell>
+											))}
+										</TableRow>
+									))
+								) : (
+									<TableRow>
+										<TableCell
+											colSpan={columns.length}
+											className="h-24 text-center"
+										>
+											Nenhum resultado encontrado nos filtros.
+										</TableCell>
+									</TableRow>
+								)}
+							</TableBody>
+						</Table>
+					</div>
+				)}
 				<div className="flex items-center justify-end space-x-2 py-4">
 					<div className="flex-1 text-sm text-muted-foreground">
 						{table.getFilteredSelectedRowModel().rows.length} de{" "}
