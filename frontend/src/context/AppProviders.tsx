@@ -4,6 +4,7 @@ import { queryClient } from "../services/queryClient";
 import { CustomerProvider } from "./CustomerContext";
 import { InvoiceProvider } from "./InvoiceContext";
 import { AuthProvider } from "./AuthContext";
+import { PlansProvider } from "./PlansContext";
 
 interface AppProvidersProps {
 	children: ReactNode;
@@ -13,9 +14,11 @@ export const AppProviders: React.FC<AppProvidersProps> = ({ children }) => {
 	return (
 		<QueryClientProvider client={queryClient}>
 			<AuthProvider>
-				<CustomerProvider>
-					<InvoiceProvider>{children}</InvoiceProvider>
-				</CustomerProvider>
+				<PlansProvider>
+					<CustomerProvider>
+						<InvoiceProvider>{children}</InvoiceProvider>
+					</CustomerProvider>
+				</PlansProvider>
 			</AuthProvider>
 		</QueryClientProvider>
 	);

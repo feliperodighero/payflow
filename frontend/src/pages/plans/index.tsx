@@ -1,4 +1,4 @@
-import React, { useState, memo } from "react";
+import React, { useState, memo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
 import { Plus, ArrowUpDown, Columns2, Edit, Trash } from "lucide-react";
@@ -30,86 +30,43 @@ import {
 	DropdownMenuContent,
 	DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
+import { usePlans } from "../../hooks/usePlans";
+import { Product } from "../../types";
 
-// Tipos para os planos
-type BillingCycle = "monthly" | "quarterly" | "semiannual" | "annual";
-
+// Tipos adaptados baseados no backend Product
+type BillingCycle = "monthly" | "yearly" | "one-time";
 type CurrencyType = "BRL" | "USD" | "EUR";
+type PaymentMethod = "cartao" | "boleto" | "pix";
 
+// Interface adaptada para usar os dados do Product do backend
 interface Plan {
 	id: string;
 	name: string;
 	description: string;
-	value: number;
+	price: number; // backend usa 'price' ao invés de 'value'
 	billingCycle: BillingCycle;
 	currency: CurrencyType;
-	features: string[];
-	isActive: boolean;
-	usersCount: number;
+	paymentMethod: PaymentMethod;
+	gateway: string;
 	createdAt: string;
+	updatedAt: string;
 }
 
-// Dados mockados
-const mockPlans: Plan[] = [
-	{
-		id: "PLAN1234567",
-		name: "Plano Básico",
-		description: "Acesso básico às funcionalidades",
-		value: 29.9,
-		billingCycle: "monthly",
-		currency: "BRL",
-		features: ["Faturas ilimitadas", "Até 5 clientes", "Suporte por e-mail"],
-		isActive: true,
-		usersCount: 23,
-		createdAt: "15/01/2023",
-	},
-	{
-		id: "PLAN7654321",
-		name: "Plano Profissional",
-		description: "Para profissionais e pequenas empresas",
-		value: 59.9,
-		billingCycle: "monthly",
-		currency: "BRL",
-		features: [
-			"Faturas ilimitadas",
-			"Clientes ilimitados",
-			"Suporte prioritário",
-			"Relatórios avançados",
-		],
-		isActive: true,
-		usersCount: 56,
-		createdAt: "10/03/2023",
-	},
-	{
-		id: "PLAN9876543",
-		name: "Plano Corporativo",
-		description: "Solução completa para empresas",
-		value: 149.9,
-		billingCycle: "monthly",
-		currency: "BRL",
-		features: [
-			"Todas as funcionalidades",
-			"API acesso",
-			"Gerenciamento de equipe",
-			"Suporte 24/7",
-		],
-		isActive: true,
-		usersCount: 12,
-		createdAt: "22/05/2023",
-	},
-	{
-		id: "PLAN5432109",
-		name: "Plano Legacy",
-		description: "Plano descontinuado",
-		value: 19.9,
-		billingCycle: "monthly",
-		currency: "BRL",
-		features: ["Recursos básicos"],
-		isActive: false,
-		usersCount: 5,
-		createdAt: "01/11/2022",
-	},
-];
+// Função para mapear Product para Plan
+const mapProductToPlan = (product: Product): Plan => {
+	return {
+		id: product.id,
+		name: product.name,
+		description: product.description || "",
+		price: product.price,
+		billingCycle: product.billingCycle as BillingCycle,
+		currency: product.currency as CurrencyType,
+		paymentMethod: product.paymentMethod as PaymentMethod,
+		gateway: product.gateway,
+		createdAt: new Date(product.createdAt).toLocaleDateString("pt-BR"),
+		updatedAt: new Date(product.updatedAt).toLocaleDateString("pt-BR"),
+	};
+};
 
 // Função para formatar o valor para moeda
 const formatCurrency = (value: number, currency: CurrencyType): string => {
@@ -130,12 +87,10 @@ const translateBillingCycle = (cycle: BillingCycle): string => {
 	switch (cycle) {
 		case "monthly":
 			return "Mensal";
-		case "quarterly":
-			return "Trimestral";
-		case "semiannual":
-			return "Semestral";
-		case "annual":
+		case "yearly":
 			return "Anual";
+		case "one-time":
+			return "Único";
 		default:
 			return cycle;
 	}
@@ -177,11 +132,48 @@ const FilterInput = memo(FilterInputComponent) as typeof FilterInputComponent;
 export function PlansPage() {
 	const navigate = useNavigate();
 
+	// Hook para buscar produtos/planos
+	const plansContext = usePlans();
+	console.log("🚀 PlansPage - Hook usePlans retornou:", plansContext);
+
+	const {
+		plans: products,
+		loading,
+		error,
+		fetchPlans,
+		deletePlan,
+	} = plansContext;
+
 	// Estados para a tabela
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
 	const [rowSelection, setRowSelection] = useState({});
+
+	// Mapear produtos para planos e adicionar logs (com verificação de segurança)
+	const plans: Plan[] = (products || []).map(mapProductToPlan);
+
+	// Logs para debug
+	useEffect(() => {
+		console.log("🔍 PlansPage - Estado atual:", {
+			loading,
+			error,
+			products,
+			productsType: typeof products,
+			productsIsArray: Array.isArray(products),
+			productsCount: products?.length || 0,
+			plansCount: plans?.length || 0,
+			plans: plans,
+		});
+
+		if (error) {
+			console.error("❌ PlansPage - Erro ao carregar produtos:", error);
+		}
+
+		if (!loading && (!products || products.length === 0)) {
+			console.warn("⚠️ PlansPage - Nenhum produto encontrado");
+		}
+	}, [loading, error, products, plans]);
 
 	// Definição das colunas
 	const columns: ColumnDef<Plan>[] = [
@@ -203,10 +195,10 @@ export function PlansPage() {
 			),
 		},
 		{
-			accessorKey: "isActive",
+			accessorKey: "price",
 			header: ({ column }) => (
 				<div className="flex">
-					<FilterInput column={column} placeholder="Status" />
+					<FilterInput column={column} placeholder="Preço" />
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
@@ -216,18 +208,42 @@ export function PlansPage() {
 				</div>
 			),
 			cell: ({ row }) => {
-				const isActive = row.getValue("isActive") as boolean;
+				const plan = row.original;
 				return (
-					<span
-						className={`px-2 py-1 rounded-md font-medium ${
-							isActive
-								? "bg-green-100 text-green-800"
-								: "bg-gray-100 text-gray-800"
-						}`}
-					>
-						{isActive ? "Ativo" : "Inativo"}
-					</span>
+					<div className="font-medium">
+						{formatCurrency(plan.price, plan.currency)}
+					</div>
 				);
+			},
+		},
+		{
+			accessorKey: "paymentMethod",
+			header: ({ column }) => (
+				<div className="flex">
+					<FilterInput column={column} placeholder="Forma de Pagamento" />
+					<Button
+						variant="ghost"
+						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+					>
+						<ArrowUpDown className="h-4 w-4" />
+					</Button>
+				</div>
+			),
+			cell: ({ row }) => {
+				const paymentMethod = row.getValue("paymentMethod") as PaymentMethod;
+				const formatPayment = (method: PaymentMethod) => {
+					switch (method) {
+						case "cartao":
+							return "Cartão";
+						case "boleto":
+							return "Boleto";
+						case "pix":
+							return "PIX";
+						default:
+							return method;
+					}
+				};
+				return <div>{formatPayment(paymentMethod)}</div>;
 			},
 		},
 		{
@@ -345,15 +361,22 @@ export function PlansPage() {
 						<Button
 							variant="ghost"
 							size="icon"
-							onClick={(e) => {
+							onClick={async (e) => {
 								e.stopPropagation();
 								if (
 									window.confirm("Tem certeza que deseja excluir este plano?")
 								) {
-									alert("Funcionalidade de excluir plano a implementar");
+									try {
+										console.log("🗑️ Excluindo produto:", plan.id);
+										await deletePlan(plan.id);
+										console.log("✅ Produto excluído com sucesso");
+									} catch (err) {
+										console.error("❌ Erro ao excluir produto:", err);
+										alert("Erro ao excluir produto. Verifique o console.");
+									}
 								}
 							}}
-							disabled={plan.usersCount > 0}
+							disabled={false}
 						>
 							<Trash className="h-4 w-4" />
 						</Button>
@@ -364,7 +387,7 @@ export function PlansPage() {
 	];
 
 	const table = useReactTable({
-		data: mockPlans,
+		data: plans,
 		columns,
 		onSortingChange: setSorting,
 		onColumnFiltersChange: setColumnFilters,
@@ -392,6 +415,46 @@ export function PlansPage() {
 		navigate(`/plans/${plan.id}`);
 	};
 
+	// Mostrar loading
+	if (loading) {
+		return (
+			<div className="flex-1 bg-white p-6">
+				<div className="max-w-[1200px] mx-auto">
+					<div className="flex items-center justify-center h-64">
+						<div className="text-center">
+							<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+							<p className="text-gray-600">Carregando produtos...</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
+	// Mostrar erro
+	if (error) {
+		return (
+			<div className="flex-1 bg-white p-6">
+				<div className="max-w-[1200px] mx-auto">
+					<div className="flex items-center justify-center h-64">
+						<div className="text-center">
+							<p className="text-red-600 mb-4">❌ Erro: {error}</p>
+							<Button
+								onClick={() => {
+									console.log("🔄 Recarregando produtos...");
+									fetchPlans();
+								}}
+								variant="outline"
+							>
+								Tentar Novamente
+							</Button>
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
 	return (
 		<div className="flex-1 bg-white p-6">
 			<div className="max-w-[1200px] mx-auto">
@@ -401,6 +464,11 @@ export function PlansPage() {
 						<span className="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full">
 							Beta
 						</span>
+						{plans.length > 0 && (
+							<span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">
+								{plans.length} produto{plans.length !== 1 ? "s" : ""}
+							</span>
+						)}
 					</div>
 					<div className="flex items-center gap-2">
 						<Button
@@ -413,57 +481,75 @@ export function PlansPage() {
 					</div>
 				</div>
 
-				<div className="rounded-md border-none">
-					<Table className="mt-4">
-						<TableHeader className="border-b-1 border-b-gray-100 pb-4">
-							{table.getHeaderGroups().map((headerGroup) => (
-								<TableRow key={headerGroup.id} className="border-b-0">
-									{headerGroup.headers.map((header) => (
-										<TableHead key={header.id} className="pb-4">
-											{header.isPlaceholder
-												? null
-												: flexRender(
-														header.column.columnDef.header,
-														header.getContext()
-												  )}
-										</TableHead>
-									))}
-								</TableRow>
-							))}
-						</TableHeader>
-						<TableBody className="pt-4">
-							{table.getRowModel().rows?.length ? (
-								table.getRowModel().rows.map((row, index) => (
-									<TableRow
-										key={row.id}
-										data-state={row.getIsSelected() && "selected"}
-										className={`hover:bg-gray-50 ${index === 0 ? "pt-4" : ""}`}
-										onClick={() => handleRowClick(row.original)}
-										style={{ cursor: "pointer" }}
-									>
-										{row.getVisibleCells().map((cell) => (
-											<TableCell key={cell.id}>
-												{flexRender(
-													cell.column.columnDef.cell,
-													cell.getContext()
-												)}
-											</TableCell>
+				{plans.length === 0 ? (
+					<div className="text-center py-12">
+						<p className="text-gray-600 mb-4">Nenhum produto encontrado</p>
+						<p className="text-sm text-gray-500 mb-6">
+							Crie seu primeiro produto para começar
+						</p>
+						<Button
+							onClick={handleNewPlan}
+							className="bg-[--n-active] hover:bg-[--n-active]/90 text-white"
+						>
+							<Plus className="h-4 w-4 mr-2" />
+							Criar Primeiro Produto
+						</Button>
+					</div>
+				) : (
+					<div className="rounded-md border-none">
+						<Table className="mt-4">
+							<TableHeader className="border-b-1 border-b-gray-100 pb-4">
+								{table.getHeaderGroups().map((headerGroup) => (
+									<TableRow key={headerGroup.id} className="border-b-0">
+										{headerGroup.headers.map((header) => (
+											<TableHead key={header.id} className="pb-4">
+												{header.isPlaceholder
+													? null
+													: flexRender(
+															header.column.columnDef.header,
+															header.getContext()
+													  )}
+											</TableHead>
 										))}
 									</TableRow>
-								))
-							) : (
-								<TableRow>
-									<TableCell
-										colSpan={columns.length}
-										className="h-24 text-center"
-									>
-										Nenhum plano encontrado.
-									</TableCell>
-								</TableRow>
-							)}
-						</TableBody>
-					</Table>
-				</div>
+								))}
+							</TableHeader>
+							<TableBody className="pt-4">
+								{table.getRowModel().rows?.length ? (
+									table.getRowModel().rows.map((row, index) => (
+										<TableRow
+											key={row.id}
+											data-state={row.getIsSelected() && "selected"}
+											className={`hover:bg-gray-50 ${
+												index === 0 ? "pt-4" : ""
+											}`}
+											onClick={() => handleRowClick(row.original)}
+											style={{ cursor: "pointer" }}
+										>
+											{row.getVisibleCells().map((cell) => (
+												<TableCell key={cell.id}>
+													{flexRender(
+														cell.column.columnDef.cell,
+														cell.getContext()
+													)}
+												</TableCell>
+											))}
+										</TableRow>
+									))
+								) : (
+									<TableRow>
+										<TableCell
+											colSpan={columns.length}
+											className="h-24 text-center"
+										>
+											Nenhum resultado encontrado nos filtros.
+										</TableCell>
+									</TableRow>
+								)}
+							</TableBody>
+						</Table>
+					</div>
+				)}
 				<div className="flex items-center justify-end space-x-2 py-4">
 					<div className="flex-1 text-sm text-muted-foreground">
 						{table.getFilteredSelectedRowModel().rows.length} de{" "}
