@@ -1,7 +1,7 @@
-import React, { useState, memo } from "react";
+import React, { useState, memo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
-import { Plus, ArrowUpDown, MoreHorizontal, Columns2 } from "lucide-react";
+import { Plus, ArrowUpDown, Columns2, Edit, Trash } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import {
 	Table,
@@ -28,136 +28,81 @@ import {
 	DropdownMenu,
 	DropdownMenuCheckboxItem,
 	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
+import { useSubscriptions } from "../../hooks/useSubscriptions";
+import { Subscription as BackendSubscription } from "../../types";
 
-// Tipos para as assinaturas
-type SubscriptionStatus =
-	| "active"
-	| "inactive"
-	| "paused"
-	| "canceled"
-	| "trial";
+// Tipos adaptados baseados no backend Subscription
+type SubscriptionStatus = "active" | "canceled" | "overdue";
+type PaymentMethod = "boleto" | "pix" | "cartão";
 
-type RecurrencyType = "1 month" | "3 months" | "6 months" | "1 year";
-
-interface Subscription {
+// Interface adaptada para usar os dados do Subscription do backend
+interface SubscriptionDisplay {
 	id: string;
-	planName: string;
-	value: number;
-	status: SubscriptionStatus;
-	client: string;
+	customer: string; // exibir email/nome do customer
+	product: string; // exibir nome do product
 	startDate: string;
-	recurrency: RecurrencyType;
+	expiresAt: string;
+	status: SubscriptionStatus;
+	paymentMethod: PaymentMethod;
+	createdAt: string;
+	updatedAt: string;
 }
 
-// Dados mockados
-const mockSubscriptions: Subscription[] = [
-	{
-		id: "SUB123456789",
-		planName: "Plano Básico",
-		value: 29.9,
-		status: "active",
-		client: "cassiano@autentique.com.br",
-		startDate: "15 mar 2023",
-		recurrency: "1 month",
-	},
-	{
-		id: "SUB987654321",
-		planName: "Plano Profissional",
-		value: 59.9,
-		status: "paused",
-		client: "andre@exemplo.com",
-		startDate: "10 jan 2023",
-		recurrency: "3 months",
-	},
-	{
-		id: "SUB456789123",
-		planName: "Plano Corporativo",
-		value: 149.9,
-		status: "trial",
-		client: "felipe@empresa.com.br",
-		startDate: "01 abr 2023",
-		recurrency: "1 month",
-	},
-	{
-		id: "SUB789123456",
-		planName: "Plano Premium",
-		value: 99.9,
-		status: "canceled",
-		client: "chaline@negocio.com",
-		startDate: "05 dez 2022",
-		recurrency: "1 year",
-	},
-];
+// Função para mapear BackendSubscription para SubscriptionDisplay
+const mapSubscriptionToDisplay = (
+	subscription: BackendSubscription
+): SubscriptionDisplay => {
+	// Extrair informações do customer
+	const customerInfo = subscription.customer
+		? typeof subscription.customer === "string"
+			? subscription.customer
+			: (subscription.customer as { email?: string; name?: string }).email ||
+			  (subscription.customer as { email?: string; name?: string }).name ||
+			  "Cliente"
+		: "N/A";
+
+	// O backend Subscription não tem product nem as datas que esperamos
+	// Vamos usar os campos disponíveis no tipo real: name, nextBillingDate, etc.
+	const productInfo = subscription.name || "Assinatura";
+
+	return {
+		id: subscription.id,
+		customer: customerInfo,
+		product: productInfo,
+		startDate: new Date(subscription.created_at).toLocaleDateString("pt-BR"),
+		expiresAt: new Date(subscription.nextBillingDate).toLocaleDateString(
+			"pt-BR"
+		),
+		status: subscription.status as SubscriptionStatus,
+		paymentMethod: "boleto" as PaymentMethod, // Valor padrão já que não temos no tipo
+		createdAt: new Date(subscription.created_at).toLocaleDateString("pt-BR"),
+		updatedAt: new Date(subscription.updated_at).toLocaleDateString("pt-BR"),
+	};
+};
 
 // Função para obter a cor de fundo baseada no status
 const getStatusBgColor = (status: SubscriptionStatus): string => {
 	switch (status) {
 		case "active":
 			return "bg-green-100 text-green-800";
-		case "inactive":
-			return "bg-gray-100 text-gray-800";
-		case "paused":
-			return "bg-yellow-100 text-yellow-800";
 		case "canceled":
 			return "bg-red-100 text-red-800";
-		case "trial":
-			return "bg-blue-100 text-blue-800";
+		case "overdue":
+			return "bg-yellow-100 text-yellow-800";
 		default:
 			return "bg-gray-100 text-gray-800";
 	}
-};
-
-// Função para traduzir o status
-const translateStatus = (status: SubscriptionStatus): string => {
-	switch (status) {
-		case "active":
-			return "Ativa";
-		case "inactive":
-			return "Inativa";
-		case "paused":
-			return "Pausada";
-		case "canceled":
-			return "Cancelada";
-		case "trial":
-			return "Período de Teste";
-		default:
-			return status;
-	}
-};
-
-// Função para traduzir a recorrência
-const translateRecurrency = (recurrency: RecurrencyType): string => {
-	switch (recurrency) {
-		case "1 month":
-			return "1 mês";
-		case "3 months":
-			return "3 meses";
-		case "6 months":
-			return "6 meses";
-		case "1 year":
-			return "1 ano";
-		default:
-			return recurrency;
-	}
-};
-
-// Função para formatar o valor para moeda brasileira
-const formatCurrency = (value: number): string => {
-	return `R$ ${value.toFixed(2).replace(".", ",")}`;
 };
 
 // Componente de filtro memorizado para evitar re-renderizações
-interface FilterInputProps<T> {
-	column: Column<T, unknown>;
+interface FilterInputProps {
+	column: Column<SubscriptionDisplay, unknown>;
 	placeholder: string;
 }
 
-function FilterInputComponent<T>({ column, placeholder }: FilterInputProps<T>) {
+const FilterInput = memo(({ column, placeholder }: FilterInputProps) => {
 	const [value, setValue] = useState<string>(
 		(column.getFilterValue() as string) ?? ""
 	);
@@ -179,13 +124,23 @@ function FilterInputComponent<T>({ column, placeholder }: FilterInputProps<T>) {
 			className="text-sm"
 		/>
 	);
-}
+});
 
-// Criando uma versão memorizada do componente
-const FilterInput = memo(FilterInputComponent) as typeof FilterInputComponent;
+FilterInput.displayName = "FilterInput";
 
 export function SubscriptionsPage() {
 	const navigate = useNavigate();
+
+	// Hook para buscar subscriptions
+	const {
+		subscriptions: backendSubscriptions,
+		loading,
+		error,
+		fetchSubscriptions,
+		deleteSubscription,
+		cancelSubscription,
+		activateSubscription,
+	} = useSubscriptions();
 
 	// Estados para a tabela
 	const [sorting, setSorting] = useState<SortingState>([]);
@@ -193,54 +148,64 @@ export function SubscriptionsPage() {
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
 	const [rowSelection, setRowSelection] = useState({});
 
+	// Mapear subscriptions para display (com verificação de segurança)
+	const subscriptions: SubscriptionDisplay[] = (backendSubscriptions || []).map(
+		mapSubscriptionToDisplay
+	);
+
+	// Logs para debug
+	useEffect(() => {
+		console.log("🔍 SubscriptionsPage - Estado atual:", {
+			loading,
+			error,
+			backendSubscriptions,
+			backendSubscriptionsType: typeof backendSubscriptions,
+			backendSubscriptionsIsArray: Array.isArray(backendSubscriptions),
+			backendSubscriptionsCount: backendSubscriptions?.length || 0,
+			subscriptionsCount: subscriptions?.length || 0,
+			subscriptions: subscriptions,
+		});
+
+		if (error) {
+			console.error(
+				"❌ SubscriptionsPage - Erro ao carregar assinaturas:",
+				error
+			);
+		}
+
+		if (
+			!loading &&
+			(!backendSubscriptions || backendSubscriptions.length === 0)
+		) {
+			console.warn("⚠️ SubscriptionsPage - Nenhuma assinatura encontrada");
+		}
+	}, [loading, error, backendSubscriptions, subscriptions]);
+
 	// Definição das colunas
-	const columns: ColumnDef<Subscription>[] = [
+	const columns: ColumnDef<SubscriptionDisplay>[] = [
 		{
-			accessorKey: "client",
+			accessorKey: "customer",
 			header: ({ column }) => (
 				<div className="flex">
 					<FilterInput column={column} placeholder="Cliente" />
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+						className="w-2"
 					>
 						<ArrowUpDown className="h-4 w-4" />
 					</Button>
 				</div>
 			),
-			cell: ({ row }) => <div>{row.getValue("client")}</div>,
-		},
-		{
-			accessorKey: "status",
-			header: ({ column }) => (
-				<div className="flex">
-					<FilterInput column={column} placeholder="Status" />
-					<Button
-						variant="ghost"
-						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					>
-						<ArrowUpDown className="h-4 w-4" />
-					</Button>
-				</div>
+			cell: ({ row }) => (
+				<div className="font-medium">{row.getValue("customer")}</div>
 			),
-			cell: ({ row }) => {
-				const status = row.getValue("status") as SubscriptionStatus;
-				return (
-					<span
-						className={`px-2 py-1 rounded-md font-medium ${getStatusBgColor(
-							status
-						)}`}
-					>
-						{translateStatus(status)}
-					</span>
-				);
-			},
 		},
 		{
-			accessorKey: "planName",
+			accessorKey: "product",
 			header: ({ column }) => (
 				<div className="flex">
-					<FilterInput column={column} placeholder="Plano" />
+					<FilterInput column={column} placeholder="Produto" />
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
@@ -250,14 +215,76 @@ export function SubscriptionsPage() {
 				</div>
 			),
 			cell: ({ row }) => (
-				<div className="font-medium">{row.getValue("planName")}</div>
+				<div className="font-medium">{row.getValue("product")}</div>
 			),
 		},
 		{
-			accessorKey: "recurrency",
+			accessorKey: "status",
 			header: ({ column }) => (
 				<div className="flex">
-					<FilterInput column={column} placeholder="Recorrência" />
+					<FilterInput column={column} placeholder="Status" />
+					<Button
+						variant="ghost"
+						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+						className="w-2"
+					>
+						<ArrowUpDown className="h-4 w-2" />
+					</Button>
+				</div>
+			),
+			cell: ({ row }) => {
+				const status = row.getValue("status") as SubscriptionStatus;
+				const statusLabels = {
+					active: "Ativa",
+					canceled: "Cancelada",
+					overdue: "Vencida",
+				};
+				return (
+					<span
+						className={`px-2 py-1 rounded-md font-medium ${getStatusBgColor(
+							status
+						)}`}
+					>
+						{statusLabels[status] || status}
+					</span>
+				);
+			},
+		},
+		{
+			accessorKey: "startDate",
+			header: ({ column }) => (
+				<div className="flex">
+					<FilterInput column={column} placeholder="Data de Início" />
+					<Button
+						variant="ghost"
+						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+					>
+						<ArrowUpDown className="h-4 w-4" />
+					</Button>
+				</div>
+			),
+			cell: ({ row }) => <div>{row.getValue("startDate")}</div>,
+		},
+		{
+			accessorKey: "expiresAt",
+			header: ({ column }) => (
+				<div className="flex">
+					<FilterInput column={column} placeholder="Data de Expiração" />
+					<Button
+						variant="ghost"
+						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+					>
+						<ArrowUpDown className="h-4 w-4" />
+					</Button>
+				</div>
+			),
+			cell: ({ row }) => <div>{row.getValue("expiresAt")}</div>,
+		},
+		{
+			accessorKey: "paymentMethod",
+			header: ({ column }) => (
+				<div className="flex">
+					<FilterInput column={column} placeholder="Forma de Pagamento" />
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
@@ -267,8 +294,20 @@ export function SubscriptionsPage() {
 				</div>
 			),
 			cell: ({ row }) => {
-				const recurrency = row.getValue("recurrency") as RecurrencyType;
-				return <div>{translateRecurrency(recurrency)}</div>;
+				const paymentMethod = row.getValue("paymentMethod") as PaymentMethod;
+				const formatPayment = (method: PaymentMethod) => {
+					switch (method) {
+						case "cartão":
+							return "Cartão";
+						case "boleto":
+							return "Boleto";
+						case "pix":
+							return "PIX";
+						default:
+							return method;
+					}
+				};
+				return <div>{formatPayment(paymentMethod)}</div>;
 			},
 		},
 		{
@@ -307,48 +346,76 @@ export function SubscriptionsPage() {
 			cell: ({ row }) => {
 				const subscription = row.original;
 				return (
-					<div className="text-right">
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<Button variant="ghost" className="h-8 w-8 p-0">
-									<span className="sr-only">Abrir menu</span>
-									<MoreHorizontal className="h-4 w-4" />
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end">
-								<DropdownMenuLabel>Ações</DropdownMenuLabel>
-								<DropdownMenuItem
-									onClick={() => navigator.clipboard.writeText(subscription.id)}
-								>
-									Copiar ID
-								</DropdownMenuItem>
-								<DropdownMenuSeparator />
-								<DropdownMenuItem
-									onClick={() => navigate(`/subscriptions/${subscription.id}`)}
-								>
-									Ver detalhes
-								</DropdownMenuItem>
-								<DropdownMenuItem
-									onClick={() => {
-										if (subscription.status === "active") {
-											alert(
-												"Funcionalidade de pausar assinatura a implementar"
-											);
-										} else if (subscription.status === "paused") {
-											alert(
-												"Funcionalidade de reativar assinatura a implementar"
-											);
-										}
-									}}
-								>
-									{subscription.status === "active"
-										? "Pausar assinatura"
-										: subscription.status === "paused"
-										? "Reativar assinatura"
-										: "Gerenciar status"}
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
+					<div className="text-right flex justify-end gap-2">
+						<Button
+							variant="ghost"
+							size="icon"
+							onClick={(e) => {
+								e.stopPropagation();
+								navigate(`/subscriptions/edit/${subscription.id}`);
+							}}
+						>
+							<Edit className="h-4 w-4" />
+						</Button>
+						{subscription.status === "active" && (
+							<Button
+								variant="ghost"
+								size="sm"
+								onClick={async (e) => {
+									e.stopPropagation();
+									try {
+										console.log("⏸️ Cancelando assinatura:", subscription.id);
+										await cancelSubscription(subscription.id);
+										console.log("✅ Assinatura cancelada");
+									} catch (err) {
+										console.error("❌ Erro ao cancelar assinatura:", err);
+									}
+								}}
+							>
+								Cancelar
+							</Button>
+						)}
+						{subscription.status === "canceled" && (
+							<Button
+								variant="ghost"
+								size="sm"
+								onClick={async (e) => {
+									e.stopPropagation();
+									try {
+										console.log("▶️ Ativando assinatura:", subscription.id);
+										await activateSubscription(subscription.id);
+										console.log("✅ Assinatura ativada");
+									} catch (err) {
+										console.error("❌ Erro ao ativar assinatura:", err);
+									}
+								}}
+							>
+								Ativar
+							</Button>
+						)}
+						<Button
+							variant="ghost"
+							size="icon"
+							onClick={async (e) => {
+								e.stopPropagation();
+								if (
+									window.confirm(
+										"Tem certeza que deseja excluir esta assinatura?"
+									)
+								) {
+									try {
+										console.log("🗑️ Excluindo assinatura:", subscription.id);
+										await deleteSubscription(subscription.id);
+										console.log("✅ Assinatura excluída com sucesso");
+									} catch (err) {
+										console.error("❌ Erro ao excluir assinatura:", err);
+										alert("Erro ao excluir assinatura. Verifique o console.");
+									}
+								}
+							}}
+						>
+							<Trash className="h-4 w-4" />
+						</Button>
 					</div>
 				);
 			},
@@ -356,7 +423,7 @@ export function SubscriptionsPage() {
 	];
 
 	const table = useReactTable({
-		data: mockSubscriptions,
+		data: subscriptions,
 		columns,
 		onSortingChange: setSorting,
 		onColumnFiltersChange: setColumnFilters,
@@ -375,24 +442,68 @@ export function SubscriptionsPage() {
 	});
 
 	// Função para criar uma nova assinatura
-	const handleNewSubscription = () => {
-		// Navegar para a página de criação (ainda não implementada)
+	const handleCreateSubscription = () => {
 		navigate("/subscriptions/new");
 	};
+
+	// Mostrar loading
+	if (loading) {
+		return (
+			<div className="flex-1 bg-white p-6">
+				<div className="max-w-[1200px] mx-auto">
+					<div className="flex items-center justify-center h-64">
+						<div className="text-center">
+							<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+							<p className="text-gray-600">Carregando assinaturas...</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
+	// Mostrar erro
+	if (error) {
+		return (
+			<div className="flex-1 bg-white p-6">
+				<div className="max-w-[1200px] mx-auto">
+					<div className="flex items-center justify-center h-64">
+						<div className="text-center">
+							<p className="text-red-600 mb-4">❌ Erro: {error}</p>
+							<Button
+								onClick={() => {
+									console.log("🔄 Recarregando assinaturas...");
+									fetchSubscriptions();
+								}}
+								variant="outline"
+							>
+								Tentar Novamente
+							</Button>
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<div className="flex-1 bg-white p-6">
 			<div className="max-w-[1200px] mx-auto">
 				<div className="flex items-center justify-between mb-8">
 					<div className="flex items-center gap-2">
-						<h1 className="text-2xl font-semibold">Assinaturas</h1>
-						<span className="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full">
-							Beta
-						</span>
+						<h1 className="text-2xl font-semibold text-gray-900">
+							Assinaturas
+						</h1>
+						{subscriptions.length > 0 && (
+							<span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">
+								{subscriptions.length} assinatura
+								{subscriptions.length !== 1 ? "s" : ""}
+							</span>
+						)}
 					</div>
 					<div className="flex items-center gap-2">
 						<Button
-							onClick={handleNewSubscription}
+							onClick={handleCreateSubscription}
 							className="bg-[--n-active] hover:bg-[--n-active]/90 text-white"
 						>
 							<Plus className="h-4 w-4 mr-2" />
@@ -401,55 +512,76 @@ export function SubscriptionsPage() {
 					</div>
 				</div>
 
-				<div className="rounded-md border-none">
-					<Table className="mt-4">
-						<TableHeader className="border-b-1 border-b-gray-100 pb-4">
-							{table.getHeaderGroups().map((headerGroup) => (
-								<TableRow key={headerGroup.id} className="border-b-0">
-									{headerGroup.headers.map((header) => (
-										<TableHead key={header.id} className="pb-4">
-											{header.isPlaceholder
-												? null
-												: flexRender(
-														header.column.columnDef.header,
-														header.getContext()
-												  )}
-										</TableHead>
-									))}
-								</TableRow>
-							))}
-						</TableHeader>
-						<TableBody className="pt-4">
-							{table.getRowModel().rows?.length ? (
-								table.getRowModel().rows.map((row, index) => (
-									<TableRow
-										key={row.id}
-										data-state={row.getIsSelected() && "selected"}
-										className={`hover:bg-gray-50 ${index === 0 ? "pt-4" : ""}`}
-									>
-										{row.getVisibleCells().map((cell) => (
-											<TableCell key={cell.id}>
-												{flexRender(
-													cell.column.columnDef.cell,
-													cell.getContext()
-												)}
-											</TableCell>
+				{subscriptions.length === 0 ? (
+					<div className="text-center py-12">
+						<p className="text-gray-600 mb-4">Nenhuma assinatura encontrada</p>
+						<p className="text-sm text-gray-500 mb-6">
+							Crie sua primeira assinatura para começar
+						</p>
+						<Button
+							onClick={handleCreateSubscription}
+							className="bg-[--n-active] hover:bg-[--n-active]/90 text-white"
+						>
+							<Plus className="h-4 w-4 mr-2" />
+							Criar Primeira Assinatura
+						</Button>
+					</div>
+				) : (
+					<div className="rounded-md border-none">
+						<Table className="mt-4">
+							<TableHeader className="border-b-1 border-b-gray-100 pb-4">
+								{table.getHeaderGroups().map((headerGroup) => (
+									<TableRow key={headerGroup.id} className="border-b-0">
+										{headerGroup.headers.map((header) => (
+											<TableHead key={header.id} className="pb-4">
+												{header.isPlaceholder
+													? null
+													: flexRender(
+															header.column.columnDef.header,
+															header.getContext()
+													  )}
+											</TableHead>
 										))}
 									</TableRow>
-								))
-							) : (
-								<TableRow>
-									<TableCell
-										colSpan={columns.length}
-										className="h-24 text-center"
-									>
-										Nenhuma assinatura encontrada.
-									</TableCell>
-								</TableRow>
-							)}
-						</TableBody>
-					</Table>
-				</div>
+								))}
+							</TableHeader>
+							<TableBody className="pt-4">
+								{table.getRowModel().rows?.length ? (
+									table.getRowModel().rows.map((row, index) => (
+										<TableRow
+											key={row.id}
+											data-state={row.getIsSelected() && "selected"}
+											className={`hover:bg-gray-50 ${
+												index === 0 ? "pt-4" : ""
+											} cursor-pointer`}
+											onClick={() =>
+												navigate(`/subscriptions/${row.original.id}`)
+											}
+										>
+											{row.getVisibleCells().map((cell) => (
+												<TableCell key={cell.id}>
+													{flexRender(
+														cell.column.columnDef.cell,
+														cell.getContext()
+													)}
+												</TableCell>
+											))}
+										</TableRow>
+									))
+								) : (
+									<TableRow>
+										<TableCell
+											colSpan={columns.length}
+											className="h-24 text-center"
+										>
+											Nenhum resultado encontrado nos filtros.
+										</TableCell>
+									</TableRow>
+								)}
+							</TableBody>
+						</Table>
+					</div>
+				)}
 				<div className="flex items-center justify-end space-x-2 py-4">
 					<div className="flex-1 text-sm text-muted-foreground">
 						{table.getFilteredSelectedRowModel().rows.length} de{" "}

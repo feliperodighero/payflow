@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "../services/queryClient";
 import { CustomerProvider } from "./CustomerContext";
 import { InvoiceProvider } from "./InvoiceContext";
+import { SubscriptionProvider } from "./SubscriptionContext";
 import { AuthProvider } from "./AuthContext";
 import { PlansProvider } from "./PlansContext";
 
@@ -16,7 +17,9 @@ export const AppProviders: React.FC<AppProvidersProps> = ({ children }) => {
 			<AuthProvider>
 				<PlansProvider>
 					<CustomerProvider>
-						<InvoiceProvider>{children}</InvoiceProvider>
+						<SubscriptionProvider>
+							<InvoiceProvider>{children}</InvoiceProvider>
+						</SubscriptionProvider>
 					</CustomerProvider>
 				</PlansProvider>
 			</AuthProvider>
