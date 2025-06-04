@@ -1,4 +1,5 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
+import useCustomers from "../../hooks/useCustomers";
 
 // Tipos para o formulário
 type InvoiceStatus = "paid" | "pending" | "canceled" | "overdue";
@@ -17,10 +18,24 @@ interface CreateInvoiceFormData {
 	externalInvoiceId?: string;
 }
 
+// Interface para o DTO que será enviado ao backend
+interface CreateInvoiceDTO {
+	customer: { id: string };
+	subscription?: { id: string };
+	amount: number;
+	currency: string;
+	dueDate: Date;
+	status: string;
+	paymentMethod: string;
+	description?: string;
+	gatewayReference?: string;
+	externalInvoiceId?: string;
+}
+
 interface CreateInvoiceSheetProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onSubmit: (data: CreateInvoiceFormData) => void;
+	onSubmit: (data: CreateInvoiceDTO) => void;
 	loading?: boolean;
 }
 
@@ -46,6 +61,16 @@ export function CreateInvoiceSheet({
 	const [formData, setFormData] =
 		useState<CreateInvoiceFormData>(initialFormData);
 	const [errors, setErrors] = useState<Partial<CreateInvoiceFormData>>({});
+
+	// Hook para buscar clientes
+	const { customers, fetchCustomers } = useCustomers();
+
+	// Buscar clientes quando o modal abrir
+	useEffect(() => {
+		if (open) {
+			fetchCustomers().catch(console.error);
+		}
+	}, [open, fetchCustomers]);
 
 	// Função para validar o formulário
 	const validateForm = useCallback((): boolean => {
@@ -88,7 +113,23 @@ export function CreateInvoiceSheet({
 		(e: React.FormEvent) => {
 			e.preventDefault();
 			if (validateForm()) {
-				onSubmit(formData);
+				// Transformar dados do formulário para o DTO do backend
+				const invoiceDTO: CreateInvoiceDTO = {
+					customer: { id: formData.customerId },
+					subscription: formData.subscriptionId
+						? { id: formData.subscriptionId }
+						: undefined,
+					amount: parseFloat(formData.amount),
+					currency: formData.currency,
+					dueDate: new Date(formData.dueDate),
+					status: formData.status,
+					paymentMethod: formData.paymentMethod,
+					description: formData.description || undefined,
+					gatewayReference: formData.gatewayReference || undefined,
+					externalInvoiceId: formData.externalInvoiceId || undefined,
+				};
+
+				onSubmit(invoiceDTO);
 			}
 		},
 		[formData, validateForm, onSubmit]
@@ -162,16 +203,21 @@ export function CreateInvoiceSheet({
 						<label className="text-sm font-medium text-gray-700">
 							Cliente *
 						</label>
-						<input
-							type="text"
-							placeholder="ID do cliente"
+						<select
 							value={formData.customerId}
 							onChange={(e) => handleInputChange("customerId", e.target.value)}
 							className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
 								errors.customerId ? "border-red-500" : "border-gray-300"
 							}`}
 							disabled={loading}
-						/>
+						>
+							<option value="">Selecione um cliente</option>
+							{customers.map((customer) => (
+								<option key={customer.id} value={customer.id}>
+									{customer.name} ({customer.email})
+								</option>
+							))}
+						</select>
 						{errors.customerId && (
 							<p className="text-sm text-red-500">{errors.customerId}</p>
 						)}

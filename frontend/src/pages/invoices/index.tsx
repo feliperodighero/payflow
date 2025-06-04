@@ -33,6 +33,7 @@ import {
 import { useInvoices } from "../../hooks/useInvoices";
 import { Invoice as BackendInvoice } from "../../types";
 import CreateInvoiceSheet from "./CreateInvoiceSheet";
+import { CreateInvoiceDTO } from "../../services/invoiceService";
 
 // Tipos adaptados baseados no backend Invoice
 type InvoiceStatus = "paid" | "pending" | "canceled" | "overdue";
@@ -175,6 +176,7 @@ export function InvoicesPage() {
 		fetchInvoices,
 		deleteInvoice,
 		markAsPaid,
+		createInvoiceFromDTO,
 	} = useInvoices();
 
 	// Estados para a tabela
@@ -207,28 +209,20 @@ export function InvoicesPage() {
 	}, []);
 
 	const handleCreateInvoice = useCallback(
-		async (formData: {
-			customerId: string;
-			subscriptionId?: string;
-			amount: string;
-			currency: string;
-			dueDate: string;
-			status: string;
-			paymentMethod: string;
-			description?: string;
-			gatewayReference?: string;
-			externalInvoiceId?: string;
-		}) => {
+		async (invoiceData: CreateInvoiceDTO) => {
 			try {
-				console.log("🆕 Criando nova fatura:", formData);
-				// TODO: Implementar criação de fatura
-				alert("Criação de fatura ainda não implementada. Dados no console.");
+				console.log("🆕 Criando nova fatura:", invoiceData);
+				await createInvoiceFromDTO(invoiceData);
+				console.log("✅ Fatura criada com sucesso!");
 				setIsCreateSheetOpen(false);
+				// Atualizar a lista de faturas
+				await fetchInvoices();
 			} catch (error) {
 				console.error("❌ Erro ao criar fatura:", error);
+				alert("Erro ao criar fatura. Verifique os dados e tente novamente.");
 			}
 		},
-		[]
+		[createInvoiceFromDTO, fetchInvoices]
 	);
 
 	// Definição das colunas

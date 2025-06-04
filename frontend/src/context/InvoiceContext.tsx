@@ -7,7 +7,7 @@ import React, {
 	ReactNode,
 } from "react";
 import { Invoice } from "../types";
-import { invoiceService } from "../services/invoiceService";
+import { invoiceService, CreateInvoiceDTO } from "../services/invoiceService";
 import useAuth from "../hooks/useAuth";
 
 interface InvoiceContextData {
@@ -20,6 +20,7 @@ interface InvoiceContextData {
 	createInvoice: (
 		invoice: Omit<Invoice, "id" | "createdAt">
 	) => Promise<Invoice>;
+	createInvoiceFromDTO: (invoiceData: CreateInvoiceDTO) => Promise<Invoice>;
 	updateInvoice: (id: string, invoice: Partial<Invoice>) => Promise<Invoice>;
 	deleteInvoice: (id: string) => Promise<void>;
 	markAsPaid: (id: string) => Promise<Invoice>;
@@ -109,6 +110,21 @@ export const InvoiceProvider: React.FC<{ children: ReactNode }> = ({
 		[]
 	);
 
+	const createInvoiceFromDTO = useCallback(
+		async (invoiceData: CreateInvoiceDTO) => {
+			try {
+				const newInvoice = await invoiceService.createInvoice(invoiceData);
+				setInvoices((prevInvoices) => [...prevInvoices, newInvoice]);
+				return newInvoice;
+			} catch (err) {
+				const errorMessage =
+					err instanceof Error ? err.message : "Erro ao criar fatura";
+				throw new Error(errorMessage);
+			}
+		},
+		[]
+	);
+
 	const updateInvoice = useCallback(
 		async (id: string, invoice: Partial<Invoice>) => {
 			try {
@@ -186,6 +202,7 @@ export const InvoiceProvider: React.FC<{ children: ReactNode }> = ({
 				getInvoice,
 				getClientInvoices,
 				createInvoice,
+				createInvoiceFromDTO,
 				updateInvoice,
 				deleteInvoice,
 				markAsPaid,
