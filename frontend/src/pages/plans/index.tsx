@@ -1,4 +1,4 @@
-import React, { useState, memo, useEffect } from "react";
+import React, { useState, memo, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
 import { Plus, ArrowUpDown, Columns2, Edit, Trash } from "lucide-react";
@@ -32,6 +32,7 @@ import {
 } from "../../components/ui/dropdown-menu";
 import { usePlans } from "../../hooks/usePlans";
 import { Product } from "../../types";
+import CreatePlanSheet from "./CreatePlanSheet";
 
 // Tipos adaptados baseados no backend Product
 type BillingCycle = "monthly" | "yearly" | "one-time";
@@ -43,7 +44,7 @@ interface Plan {
 	id: string;
 	name: string;
 	description: string;
-	price: number; // backend usa 'price' ao invés de 'value'
+	price: number;
 	billingCycle: BillingCycle;
 	currency: CurrencyType;
 	paymentMethod: PaymentMethod;
@@ -52,7 +53,7 @@ interface Plan {
 	updatedAt: string;
 }
 
-// Função para mapear Product para Plan
+// Função para mapear Product para Plan (memoizada)
 const mapProductToPlan = (product: Product): Plan => {
 	return {
 		id: product.id,
@@ -107,42 +108,48 @@ function FilterInputComponent<T>({ column, placeholder }: FilterInputProps<T>) {
 		(column.getFilterValue() as string) ?? ""
 	);
 
-	// Função para aplicar o filtro quando Enter for pressionado
-	const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-		if (e.key === "Enter") {
-			column.setFilterValue(value);
-		}
-	};
+	const handleKeyDown = useCallback(
+		(e: React.KeyboardEvent<HTMLInputElement>) => {
+			if (e.key === "Enter") {
+				column.setFilterValue(value);
+			}
+		},
+		[value, column]
+	);
+
+	const handleBlur = useCallback(() => {
+		column.setFilterValue(value);
+	}, [value, column]);
+
+	const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+		setValue(e.target.value);
+	}, []);
 
 	return (
 		<Input
 			placeholder={placeholder}
 			value={value}
-			onChange={(e) => setValue(e.target.value)}
+			onChange={handleChange}
 			onKeyDown={handleKeyDown}
-			onBlur={() => column.setFilterValue(value)}
+			onBlur={handleBlur}
 			className="text-sm"
 		/>
 	);
 }
 
-// Criando uma versão memorizada do componente
 const FilterInput = memo(FilterInputComponent) as typeof FilterInputComponent;
 
 export function PlansPage() {
 	const navigate = useNavigate();
 
 	// Hook para buscar produtos/planos
-	const plansContext = usePlans();
-	console.log("🚀 PlansPage - Hook usePlans retornou:", plansContext);
-
 	const {
 		plans: products,
 		loading,
 		error,
 		fetchPlans,
 		deletePlan,
-	} = plansContext;
+	} = usePlans();
 
 	// Estados para a tabela
 	const [sorting, setSorting] = useState<SortingState>([]);
@@ -150,241 +157,273 @@ export function PlansPage() {
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
 	const [rowSelection, setRowSelection] = useState({});
 
-	// Mapear produtos para planos e adicionar logs (com verificação de segurança)
-	const plans: Plan[] = (products || []).map(mapProductToPlan);
+	// Estado para o sheet de criação
+	const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false);
 
-	// Logs para debug
+	// Mapear produtos para planos usando useMemo para evitar recriação desnecessária
+	const plans: Plan[] = useMemo(() => {
+		if (!products || !Array.isArray(products)) {
+			return [];
+		}
+		return products.map(mapProductToPlan);
+	}, [products]);
+
+	// Log uma única vez quando os dados mudarem
 	useEffect(() => {
-		console.log("🔍 PlansPage - Estado atual:", {
-			loading,
-			error,
-			products,
-			productsType: typeof products,
-			productsIsArray: Array.isArray(products),
-			productsCount: products?.length || 0,
-			plansCount: plans?.length || 0,
-			plans: plans,
-		});
-
 		if (error) {
 			console.error("❌ PlansPage - Erro ao carregar produtos:", error);
 		}
+	}, [error]);
 
-		if (!loading && (!products || products.length === 0)) {
-			console.warn("⚠️ PlansPage - Nenhum produto encontrado");
-		}
-	}, [loading, error, products, plans]);
+	// Callbacks para ações
+	const handleNewPlan = useCallback(() => {
+		setIsCreateSheetOpen(true);
+	}, []);
 
-	// Definição das colunas
-	const columns: ColumnDef<Plan>[] = [
-		{
-			accessorKey: "name",
-			header: ({ column }) => (
-				<div className="flex">
-					<FilterInput column={column} placeholder="Nome" />
-					<Button
-						variant="ghost"
-						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					>
-						<ArrowUpDown className="h-4 w-4" />
-					</Button>
-				</div>
-			),
-			cell: ({ row }) => (
-				<div className="font-medium">{row.getValue("name")}</div>
-			),
+	const handleCreatePlan = useCallback(
+		async (formData: {
+			name: string;
+			description: string;
+			price: string;
+			billingCycle: string;
+			currency: string;
+			paymentMethod: string;
+			gateway: string;
+		}) => {
+			try {
+				console.log("🆕 Criando novo plano:", formData);
+				// TODO: Implementar criação de plano
+				alert("Criação de plano ainda não implementada. Dados no console.");
+				setIsCreateSheetOpen(false);
+			} catch (error) {
+				console.error("❌ Erro ao criar plano:", error);
+			}
 		},
-		{
-			accessorKey: "price",
-			header: ({ column }) => (
-				<div className="flex">
-					<FilterInput column={column} placeholder="Preço" />
-					<Button
-						variant="ghost"
-						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					>
-						<ArrowUpDown className="h-4 w-4" />
-					</Button>
-				</div>
-			),
-			cell: ({ row }) => {
-				const plan = row.original;
-				return (
-					<div className="font-medium">
-						{formatCurrency(plan.price, plan.currency)}
+		[]
+	);
+
+	const handleRowClick = useCallback(
+		(plan: Plan) => {
+			navigate(`/plans/${plan.id}`);
+		},
+		[navigate]
+	);
+
+	const handleRetry = useCallback(() => {
+		console.log("🔄 Recarregando produtos...");
+		fetchPlans();
+	}, [fetchPlans]);
+
+	// Definição das colunas usando useMemo
+	const columns: ColumnDef<Plan>[] = useMemo(
+		() => [
+			{
+				accessorKey: "name",
+				header: ({ column }) => (
+					<div className="flex">
+						<FilterInput column={column} placeholder="Nome" />
+						<Button
+							variant="ghost"
+							onClick={() =>
+								column.toggleSorting(column.getIsSorted() === "asc")
+							}
+						>
+							<ArrowUpDown className="h-4 w-4" />
+						</Button>
 					</div>
-				);
+				),
+				cell: ({ row }) => (
+					<div className="font-medium">{row.getValue("name")}</div>
+				),
 			},
-		},
-		{
-			accessorKey: "paymentMethod",
-			header: ({ column }) => (
-				<div className="flex">
-					<FilterInput column={column} placeholder="Forma de Pagamento" />
-					<Button
-						variant="ghost"
-						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					>
-						<ArrowUpDown className="h-4 w-4" />
-					</Button>
-				</div>
-			),
-			cell: ({ row }) => {
-				const paymentMethod = row.getValue("paymentMethod") as PaymentMethod;
-				const formatPayment = (method: PaymentMethod) => {
-					switch (method) {
-						case "cartao":
-							return "Cartão";
-						case "boleto":
-							return "Boleto";
-						case "pix":
-							return "PIX";
-						default:
-							return method;
-					}
-				};
-				return <div>{formatPayment(paymentMethod)}</div>;
+			{
+				accessorKey: "price",
+				header: ({ column }) => (
+					<div className="flex">
+						<FilterInput column={column} placeholder="Preço" />
+						<Button
+							variant="ghost"
+							onClick={() =>
+								column.toggleSorting(column.getIsSorted() === "asc")
+							}
+						>
+							<ArrowUpDown className="h-4 w-4" />
+						</Button>
+					</div>
+				),
+				cell: ({ row }) => {
+					const plan = row.original;
+					return (
+						<div className="font-medium">
+							{formatCurrency(plan.price, plan.currency)}
+						</div>
+					);
+				},
 			},
-		},
-		{
-			accessorKey: "currency",
-			header: ({ column }) => (
-				<div className="flex">
-					<FilterInput column={column} placeholder="Moeda" />
-					<Button
-						variant="ghost"
-						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					>
-						<ArrowUpDown className="h-4 w-4" />
-					</Button>
-				</div>
-			),
-			cell: ({ row }) => {
-				const currency = row.getValue("currency") as CurrencyType;
-				return <div>{currency}</div>;
+			{
+				accessorKey: "paymentMethod",
+				header: ({ column }) => (
+					<div className="flex">
+						<FilterInput column={column} placeholder="Forma de Pagamento" />
+						<Button
+							variant="ghost"
+							onClick={() =>
+								column.toggleSorting(column.getIsSorted() === "asc")
+							}
+						>
+							<ArrowUpDown className="h-4 w-4" />
+						</Button>
+					</div>
+				),
+				cell: ({ row }) => {
+					const paymentMethod = row.getValue("paymentMethod") as PaymentMethod;
+					const formatPayment = (method: PaymentMethod) => {
+						switch (method) {
+							case "cartao":
+								return "Cartão";
+							case "boleto":
+								return "Boleto";
+							case "pix":
+								return "PIX";
+							default:
+								return method;
+						}
+					};
+					return <div>{formatPayment(paymentMethod)}</div>;
+				},
 			},
-		},
-		{
-			accessorKey: "billingCycle",
-			header: ({ column }) => (
-				<div className="flex">
-					<FilterInput column={column} placeholder="Recorrência" />
-					<Button
-						variant="ghost"
-						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					>
-						<ArrowUpDown className="h-4 w-4" />
-					</Button>
-				</div>
-			),
-			cell: ({ row }) => (
-				<div>{translateBillingCycle(row.getValue("billingCycle"))}</div>
-			),
-		},
-		{
-			accessorKey: "id",
-			header: ({ column }) => (
-				<div className="flex">
-					<FilterInput column={column} placeholder="ID" />
-					<Button
-						variant="ghost"
-						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					>
-						<ArrowUpDown className="h-4 w-4" />
-					</Button>
-				</div>
-			),
-			cell: ({ row }) => <div>{row.getValue("id")}</div>,
-		},
-		{
-			accessorKey: "createdAt",
-			header: ({ column }) => (
-				<div className="flex">
-					<FilterInput column={column} placeholder="Data de criação" />
-					<Button
-						variant="ghost"
-						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					>
-						<ArrowUpDown className="h-4 w-4" />
-					</Button>
-				</div>
-			),
-			cell: ({ row }) => <div>{row.getValue("createdAt")}</div>,
-		},
-		{
-			id: "actions",
-			enableHiding: false,
-			header: () => (
-				<div className="text-right">
-					<DropdownMenu>
-						<DropdownMenuTrigger asChild>
-							<Button variant="ghost" className="h-8 w-8 p-0">
-								<Columns2 className="h-5 w-5 hover:cursor-pointer" />
+			{
+				accessorKey: "currency",
+				header: ({ column }) => (
+					<div className="flex">
+						<FilterInput column={column} placeholder="Moeda" />
+						<Button
+							variant="ghost"
+							onClick={() =>
+								column.toggleSorting(column.getIsSorted() === "asc")
+							}
+						>
+							<ArrowUpDown className="h-4 w-4" />
+						</Button>
+					</div>
+				),
+				cell: ({ row }) => {
+					const currency = row.getValue("currency") as CurrencyType;
+					return <div>{currency}</div>;
+				},
+			},
+			{
+				accessorKey: "billingCycle",
+				header: ({ column }) => (
+					<div className="flex">
+						<FilterInput column={column} placeholder="Recorrência" />
+						<Button
+							variant="ghost"
+							onClick={() =>
+								column.toggleSorting(column.getIsSorted() === "asc")
+							}
+						>
+							<ArrowUpDown className="h-4 w-4" />
+						</Button>
+					</div>
+				),
+				cell: ({ row }) => (
+					<div>{translateBillingCycle(row.getValue("billingCycle"))}</div>
+				),
+			},
+			{
+				accessorKey: "id",
+				header: ({ column }) => (
+					<div className="flex">
+						<FilterInput column={column} placeholder="ID" />
+						<Button
+							variant="ghost"
+							onClick={() =>
+								column.toggleSorting(column.getIsSorted() === "asc")
+							}
+						>
+							<ArrowUpDown className="h-4 w-4" />
+						</Button>
+					</div>
+				),
+				cell: ({ row }) => <div>{row.getValue("id")}</div>,
+			},
+			{
+				accessorKey: "createdAt",
+				header: ({ column }) => (
+					<div className="flex">
+						<FilterInput column={column} placeholder="Data de criação" />
+						<Button
+							variant="ghost"
+							onClick={() =>
+								column.toggleSorting(column.getIsSorted() === "asc")
+							}
+						>
+							<ArrowUpDown className="h-4 w-4" />
+						</Button>
+					</div>
+				),
+				cell: ({ row }) => <div>{row.getValue("createdAt")}</div>,
+			},
+			{
+				id: "actions",
+				enableHiding: false,
+				header: () => (
+					<div className="text-right">
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Button variant="ghost" className="h-8 w-8 p-0">
+									<Columns2 className="h-5 w-5 hover:cursor-pointer" />
+								</Button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="end">
+								{/* Conteúdo será preenchido pelo table */}
+							</DropdownMenuContent>
+						</DropdownMenu>
+					</div>
+				),
+				cell: ({ row }) => {
+					const plan = row.original;
+					return (
+						<div className="text-right flex justify-end gap-2">
+							<Button
+								variant="ghost"
+								size="icon"
+								onClick={(e) => {
+									e.stopPropagation();
+									navigate(`/plans/edit/${plan.id}`);
+								}}
+							>
+								<Edit className="h-4 w-4" />
 							</Button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end">
-							{table
-								.getAllColumns()
-								.filter((column) => column.getCanHide())
-								.map((column) => {
-									return (
-										<DropdownMenuCheckboxItem
-											key={column.id}
-											className="capitalize"
-											checked={column.getIsVisible()}
-											onCheckedChange={(value) =>
-												column.toggleVisibility(!!value)
-											}
-										>
-											{column.id}
-										</DropdownMenuCheckboxItem>
-									);
-								})}
-						</DropdownMenuContent>
-					</DropdownMenu>
-				</div>
-			),
-			cell: ({ row }) => {
-				const plan = row.original;
-				return (
-					<div className="text-right flex justify-end gap-2">
-						<Button
-							variant="ghost"
-							size="icon"
-							onClick={(e) => {
-								e.stopPropagation();
-								navigate(`/plans/edit/${plan.id}`);
-							}}
-						>
-							<Edit className="h-4 w-4" />
-						</Button>
-						<Button
-							variant="ghost"
-							size="icon"
-							onClick={async (e) => {
-								e.stopPropagation();
-								if (
-									window.confirm("Tem certeza que deseja excluir este plano?")
-								) {
-									try {
-										console.log("🗑️ Excluindo produto:", plan.id);
-										await deletePlan(plan.id);
-										console.log("✅ Produto excluído com sucesso");
-									} catch (err) {
-										console.error("❌ Erro ao excluir produto:", err);
-										alert("Erro ao excluir produto. Verifique o console.");
+							<Button
+								variant="ghost"
+								size="icon"
+								onClick={async (e) => {
+									e.stopPropagation();
+									if (
+										window.confirm("Tem certeza que deseja excluir este plano?")
+									) {
+										try {
+											console.log("🗑️ Excluindo produto:", plan.id);
+											await deletePlan(plan.id);
+											console.log("✅ Produto excluído com sucesso");
+										} catch (err) {
+											console.error("❌ Erro ao excluir produto:", err);
+											alert("Erro ao excluir produto. Verifique o console.");
+										}
 									}
-								}
-							}}
-							disabled={false}
-						>
-							<Trash className="h-4 w-4" />
-						</Button>
-					</div>
-				);
+								}}
+							>
+								<Trash className="h-4 w-4" />
+							</Button>
+						</div>
+					);
+				},
 			},
-		},
-	];
+		],
+		[navigate, deletePlan]
+	);
 
 	const table = useReactTable({
 		data: plans,
@@ -404,16 +443,6 @@ export function PlansPage() {
 			rowSelection,
 		},
 	});
-
-	// Função para criar um novo plano
-	const handleNewPlan = () => {
-		// Navegar para a página de criação (ainda não implementada)
-		navigate("/plans/new");
-	};
-
-	const handleRowClick = (plan: Plan) => {
-		navigate(`/plans/${plan.id}`);
-	};
 
 	// Mostrar loading
 	if (loading) {
@@ -439,13 +468,7 @@ export function PlansPage() {
 					<div className="flex items-center justify-center h-64">
 						<div className="text-center">
 							<p className="text-red-600 mb-4">❌ Erro: {error}</p>
-							<Button
-								onClick={() => {
-									console.log("🔄 Recarregando produtos...");
-									fetchPlans();
-								}}
-								variant="outline"
-							>
+							<Button onClick={handleRetry} variant="outline">
 								Tentar Novamente
 							</Button>
 						</div>
@@ -520,11 +543,10 @@ export function PlansPage() {
 										<TableRow
 											key={row.id}
 											data-state={row.getIsSelected() && "selected"}
-											className={`hover:bg-gray-50 ${
+											className={`hover:bg-gray-50 cursor-pointer ${
 												index === 0 ? "pt-4" : ""
 											}`}
 											onClick={() => handleRowClick(row.original)}
-											style={{ cursor: "pointer" }}
 										>
 											{row.getVisibleCells().map((cell) => (
 												<TableCell key={cell.id}>
@@ -548,8 +570,28 @@ export function PlansPage() {
 								)}
 							</TableBody>
 						</Table>
+
+						{/* Dropdown menu content para visibility toggle */}
+						<div style={{ display: "none" }}>
+							{table
+								.getAllColumns()
+								.filter((column) => column.getCanHide())
+								.map((column) => (
+									<DropdownMenuCheckboxItem
+										key={column.id}
+										className="capitalize"
+										checked={column.getIsVisible()}
+										onCheckedChange={(value) =>
+											column.toggleVisibility(!!value)
+										}
+									>
+										{column.id}
+									</DropdownMenuCheckboxItem>
+								))}
+						</div>
 					</div>
 				)}
+
 				<div className="flex items-center justify-end space-x-2 py-4">
 					<div className="flex-1 text-sm text-muted-foreground">
 						{table.getFilteredSelectedRowModel().rows.length} de{" "}
@@ -575,6 +617,14 @@ export function PlansPage() {
 					</div>
 				</div>
 			</div>
+
+			{/* Sheet para criação de novo plano */}
+			<CreatePlanSheet
+				open={isCreateSheetOpen}
+				onOpenChange={setIsCreateSheetOpen}
+				onSubmit={handleCreatePlan}
+				loading={false}
+			/>
 		</div>
 	);
 }

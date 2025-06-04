@@ -1,71 +1,69 @@
 import {
-    Entity,
-    PrimaryGeneratedColumn,
-    Column,
-    CreateDateColumn,
-    UpdateDateColumn,
-    ManyToOne,
-} from "typeorm";
-import { Organization } from "./organization.entity";
-import { Customer } from "./customer.entity";
-import { Subscription } from "./subscription.entity";
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+} from 'typeorm';
+import { Organization } from './organization.entity';
+import { Customer } from './customer.entity';
+import { Subscription } from './subscription.entity';
 
-@Entity("invoices")
+@Entity('invoices')
 export class Invoice {
-    @PrimaryGeneratedColumn("uuid")
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column("decimal", { precision: 10, scale: 2 })
-    amount: number;
+  @Column('decimal', { precision: 10, scale: 2 })
+  amount: number;
 
-    @Column()
-    currency: string;
+  @Column()
+  currency: string;
 
-    @Column()
-    dueDate: Date;
+  @Column()
+  dueDate: Date;
 
-    @Column()
-    status: string;
+  @Column()
+  status: string;
 
-    @Column({ default: 'system' })
-    createdBy: string;
+  @Column()
+  paymentMethod: string;
 
-    @Column({ nullable: true })
-    paidAt: Date;
+  @Column({ nullable: true })
+  gatewayReference?: string;
 
-    @Column({ nullable: true })
-    canceledAt: Date;
+  @Column({ nullable: true })
+  externalInvoiceId?: string;
 
-    @Column()
-    paymentMethod: string;
+  @Column({ nullable: true })
+  description?: string;
 
-    @Column({ nullable: true })
-    gatewayReference?: string;
+  @Column({ type: 'jsonb', nullable: true })
+  metadata?: Record<string, any>;
 
-    @Column({ nullable: true })
-    externalInvoiceId?: string;
+  @CreateDateColumn()
+  createdAt: Date;
 
-    @Column({ nullable: true })
-    description?: string;
+  @UpdateDateColumn()
+  updatedAt: Date;
 
-    @Column({ type: 'jsonb', nullable: true })
-    metadata?: Record<string, any>;
+  // Relacionamento com Organization (N Invoices → 1 Organization)
+  @ManyToOne(() => Organization, (organization) => organization.invoices, {
+    onDelete: 'CASCADE',
+  })
+  organization: Organization;
 
-    @CreateDateColumn()
-    createdAt: Date;
+  // Relacionamento com Customer (N Invoices → 1 Customer)
+  @ManyToOne(() => Customer, (customer) => customer.invoices, {
+    onDelete: 'CASCADE',
+  })
+  customer: Customer;
 
-    @UpdateDateColumn()
-    updatedAt: Date;
-
-    // Relacionamento com Organization (N Invoices → 1 Organization)
-    @ManyToOne(() => Organization, (organization) => organization.invoices, { onDelete: "CASCADE" })
-    organization: Organization;
-
-    // Relacionamento com Customer (N Invoices → 1 Customer)
-    @ManyToOne(() => Customer, (customer) => customer.invoices, { onDelete: "CASCADE" })
-    customer: Customer;
-
-    // Relacionamento com Subscription (opcional) (N Invoices → 1 Subscription)
-    @ManyToOne(() => Subscription, (subscription) => subscription.invoices, { onDelete: "SET NULL", nullable: true })
-    subscription?: Subscription;
+  // Relacionamento com Subscription (opcional) (N Invoices → 1 Subscription)
+  @ManyToOne(() => Subscription, (subscription) => subscription.invoices, {
+    onDelete: 'SET NULL',
+    nullable: true,
+  })
+  subscription?: Subscription;
 }

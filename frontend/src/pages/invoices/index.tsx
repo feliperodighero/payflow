@@ -1,4 +1,4 @@
-import React, { useState, memo, useEffect } from "react";
+import React, { useState, memo, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
 import { Plus, ArrowUpDown, Columns2, Edit, Trash } from "lucide-react";
@@ -32,6 +32,7 @@ import {
 } from "../../components/ui/dropdown-menu";
 import { useInvoices } from "../../hooks/useInvoices";
 import { Invoice as BackendInvoice } from "../../types";
+import CreateInvoiceSheet from "./CreateInvoiceSheet";
 
 // Tipos adaptados baseados no backend Invoice
 type InvoiceStatus = "paid" | "pending" | "canceled" | "overdue";
@@ -146,32 +147,65 @@ export function InvoicesPage() {
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
 	const [rowSelection, setRowSelection] = useState({});
 
-	// Mapear invoices para display (com verificação de segurança)
-	const invoices: InvoiceDisplay[] = (backendInvoices || []).map(
-		mapInvoiceToDisplay
-	);
+	// Estado para o sheet de criação
+	const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false);
 
-	// Logs para debug
+	// Mapear invoices para display usando useMemo para evitar recriação desnecessária
+	const invoices: InvoiceDisplay[] = useMemo(() => {
+		if (!backendInvoices || !Array.isArray(backendInvoices)) {
+			return [];
+		}
+		return backendInvoices.map(mapInvoiceToDisplay);
+	}, [backendInvoices]);
+
+	// Log uma única vez quando os dados mudarem
 	useEffect(() => {
-		console.log("🔍 InvoicesPage - Estado atual:", {
-			loading,
-			error,
-			backendInvoices,
-			backendInvoicesType: typeof backendInvoices,
-			backendInvoicesIsArray: Array.isArray(backendInvoices),
-			backendInvoicesCount: backendInvoices?.length || 0,
-			invoicesCount: invoices?.length || 0,
-			invoices: invoices,
-		});
-
 		if (error) {
 			console.error("❌ InvoicesPage - Erro ao carregar invoices:", error);
 		}
+	}, [error]);
 
-		if (!loading && (!backendInvoices || backendInvoices.length === 0)) {
-			console.warn("⚠️ InvoicesPage - Nenhuma invoice encontrada");
-		}
-	}, [loading, error, backendInvoices, invoices]);
+	// Callbacks para ações
+	const handleNewInvoice = useCallback(() => {
+		setIsCreateSheetOpen(true);
+	}, []);
+
+	const handleCreateInvoice = useCallback(
+		async (formData: {
+			customerId: string;
+			subscriptionId?: string;
+			amount: string;
+			currency: string;
+			dueDate: string;
+			status: string;
+			paymentMethod: string;
+			description?: string;
+			gatewayReference?: string;
+			externalInvoiceId?: string;
+		}) => {
+			try {
+				console.log("🆕 Criando nova fatura:", formData);
+				// TODO: Implementar criação de fatura
+				alert("Criação de fatura ainda não implementada. Dados no console.");
+				setIsCreateSheetOpen(false);
+			} catch (error) {
+				console.error("❌ Erro ao criar fatura:", error);
+			}
+		},
+		[]
+	);
+
+	const handleRowClick = useCallback(
+		(invoice: InvoiceDisplay) => {
+			navigate(`/invoices/${invoice.id}`);
+		},
+		[navigate]
+	);
+
+	const handleRetry = useCallback(() => {
+		console.log("🔄 Recarregando faturas...");
+		fetchInvoices();
+	}, [fetchInvoices]);
 
 	// Definição das colunas
 	const columns: ColumnDef<InvoiceDisplay>[] = [
@@ -396,9 +430,6 @@ export function InvoicesPage() {
 	});
 
 	// Função para criar uma nova fatura
-	const handleCreateInvoice = () => {
-		navigate("/invoices/new");
-	};
 
 	// Mostrar loading
 	if (loading) {
@@ -454,7 +485,7 @@ export function InvoicesPage() {
 					</div>
 					<div className="flex items-center gap-2">
 						<Button
-							onClick={handleCreateInvoice}
+							onClick={handleNewInvoice}
 							className="bg-[--n-active] hover:bg-[--n-active]/90 text-white"
 						>
 							<Plus className="h-4 w-4 mr-2" />
@@ -470,7 +501,7 @@ export function InvoicesPage() {
 							Crie sua primeira fatura para começar
 						</p>
 						<Button
-							onClick={handleCreateInvoice}
+							onClick={handleNewInvoice}
 							className="bg-[--n-active] hover:bg-[--n-active]/90 text-white"
 						>
 							<Plus className="h-4 w-4 mr-2" />
@@ -556,6 +587,14 @@ export function InvoicesPage() {
 					</div>
 				</div>
 			</div>
+
+			{/* Sheet para criação de nova fatura */}
+			<CreateInvoiceSheet
+				open={isCreateSheetOpen}
+				onOpenChange={setIsCreateSheetOpen}
+				onSubmit={handleCreateInvoice}
+				loading={false}
+			/>
 		</div>
 	);
 }

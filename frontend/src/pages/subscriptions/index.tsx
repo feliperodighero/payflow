@@ -1,4 +1,4 @@
-import React, { useState, memo, useEffect } from "react";
+import React, { useState, memo, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
 import { Plus, ArrowUpDown, Columns2, Edit, Trash } from "lucide-react";
@@ -32,6 +32,7 @@ import {
 } from "../../components/ui/dropdown-menu";
 import { useSubscriptions } from "../../hooks/useSubscriptions";
 import { Subscription as BackendSubscription } from "../../types";
+import CreateSubscriptionSheet from "./CreateSubscriptionSheet";
 
 // Tipos adaptados baseados no backend Subscription
 type SubscriptionStatus = "active" | "canceled" | "overdue";
@@ -148,38 +149,54 @@ export function SubscriptionsPage() {
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
 	const [rowSelection, setRowSelection] = useState({});
 
-	// Mapear subscriptions para display (com verificação de segurança)
-	const subscriptions: SubscriptionDisplay[] = (backendSubscriptions || []).map(
-		mapSubscriptionToDisplay
-	);
+	// Estado para o sheet de criação
+	const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false);
 
-	// Logs para debug
+	// Mapear subscriptions para display usando useMemo para evitar recriação desnecessária
+	const subscriptions: SubscriptionDisplay[] = useMemo(() => {
+		if (!backendSubscriptions || !Array.isArray(backendSubscriptions)) {
+			return [];
+		}
+		return backendSubscriptions.map(mapSubscriptionToDisplay);
+	}, [backendSubscriptions]);
+
+	// Log uma única vez quando os dados mudarem
 	useEffect(() => {
-		console.log("🔍 SubscriptionsPage - Estado atual:", {
-			loading,
-			error,
-			backendSubscriptions,
-			backendSubscriptionsType: typeof backendSubscriptions,
-			backendSubscriptionsIsArray: Array.isArray(backendSubscriptions),
-			backendSubscriptionsCount: backendSubscriptions?.length || 0,
-			subscriptionsCount: subscriptions?.length || 0,
-			subscriptions: subscriptions,
-		});
-
 		if (error) {
 			console.error(
 				"❌ SubscriptionsPage - Erro ao carregar assinaturas:",
 				error
 			);
 		}
+	}, [error]);
 
-		if (
-			!loading &&
-			(!backendSubscriptions || backendSubscriptions.length === 0)
-		) {
-			console.warn("⚠️ SubscriptionsPage - Nenhuma assinatura encontrada");
-		}
-	}, [loading, error, backendSubscriptions, subscriptions]);
+	// Callbacks para ações
+	const handleNewSubscription = useCallback(() => {
+		setIsCreateSheetOpen(true);
+	}, []);
+
+	const handleCreateSubscription = useCallback(
+		async (formData: {
+			customerId: string;
+			productId: string;
+			startDate: string;
+			expiresAt: string;
+			paymentMethod: string;
+			status: string;
+		}) => {
+			try {
+				console.log("🆕 Criando nova assinatura:", formData);
+				// TODO: Implementar criação de assinatura
+				alert(
+					"Criação de assinatura ainda não implementada. Dados no console."
+				);
+				setIsCreateSheetOpen(false);
+			} catch (error) {
+				console.error("❌ Erro ao criar assinatura:", error);
+			}
+		},
+		[]
+	);
 
 	// Definição das colunas
 	const columns: ColumnDef<SubscriptionDisplay>[] = [
@@ -442,9 +459,6 @@ export function SubscriptionsPage() {
 	});
 
 	// Função para criar uma nova assinatura
-	const handleCreateSubscription = () => {
-		navigate("/subscriptions/new");
-	};
 
 	// Mostrar loading
 	if (loading) {
@@ -503,7 +517,7 @@ export function SubscriptionsPage() {
 					</div>
 					<div className="flex items-center gap-2">
 						<Button
-							onClick={handleCreateSubscription}
+							onClick={handleNewSubscription}
 							className="bg-[--n-active] hover:bg-[--n-active]/90 text-white"
 						>
 							<Plus className="h-4 w-4 mr-2" />
@@ -519,7 +533,7 @@ export function SubscriptionsPage() {
 							Crie sua primeira assinatura para começar
 						</p>
 						<Button
-							onClick={handleCreateSubscription}
+							onClick={handleNewSubscription}
 							className="bg-[--n-active] hover:bg-[--n-active]/90 text-white"
 						>
 							<Plus className="h-4 w-4 mr-2" />
@@ -607,6 +621,14 @@ export function SubscriptionsPage() {
 					</div>
 				</div>
 			</div>
+
+			{/* Sheet para criação de nova assinatura */}
+			<CreateSubscriptionSheet
+				open={isCreateSheetOpen}
+				onOpenChange={setIsCreateSheetOpen}
+				onSubmit={handleCreateSubscription}
+				loading={false}
+			/>
 		</div>
 	);
 }
