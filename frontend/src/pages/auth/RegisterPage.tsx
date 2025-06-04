@@ -36,8 +36,8 @@ export function RegisterPage() {
 			return;
 		}
 
-		if (password.length < 6) {
-			setError("A senha deve ter pelo menos 6 caracteres");
+		if (password.length < 4) {
+			setError("A senha deve ter pelo menos 4 caracteres");
 			return;
 		}
 
@@ -146,13 +146,13 @@ export function RegisterPage() {
 			// Mostrar mensagem de sucesso
 			setSuccessMessage(
 				response.message ||
-					"Email de verificação reenviado com sucesso. Verifique sua caixa de entrada."
+				"Email de verificação reenviado com sucesso. Verifique sua caixa de entrada."
 			);
 		} catch (error: unknown) {
 			console.error("Erro ao reenviar verificação:", error);
 			setError(
 				(error as Error)?.message ||
-					"Não foi possível reenviar o email de verificação. Tente novamente mais tarde."
+				"Não foi possível reenviar o email de verificação. Tente novamente mais tarde."
 			);
 		} finally {
 			setResendingEmail(false);

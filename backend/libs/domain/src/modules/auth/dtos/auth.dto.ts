@@ -8,11 +8,11 @@ export class AuthDto {
     @IsOptional()
     @IsString()
     @IsStrongPassword({
-        minLength: 8,
-        minNumbers: 1,
-        minUppercase: 1,
-        minLowercase: 1,
-        minSymbols: 1,
+        minLength: 4,
+        minNumbers: 0,
+        minUppercase: 0,
+        minLowercase: 0,
+        minSymbols: 0,
     })
     password: string;
 
