@@ -1,8 +1,13 @@
-export const formatCurrency = (value: number) => {
+export const formatCurrency = (value: number | string) => {
+	const numValue = typeof value === "string" ? parseFloat(value) : value;
+	if (isNaN(numValue) || numValue === null || numValue === undefined) {
+		console.warn("⚠️ Valor inválido para formatação de moeda:", value);
+		return "⚠️ Deve ser apenas números";
+	}
 	return new Intl.NumberFormat("pt-BR", {
 		style: "currency",
 		currency: "BRL",
-	}).format(value);
+	}).format(numValue);
 };
 
 export const formatDate = (dateString: string) => {

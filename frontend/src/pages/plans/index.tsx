@@ -55,11 +55,36 @@ interface Plan {
 
 // Função para mapear Product para Plan (memoizada)
 const mapProductToPlan = (product: Product): Plan => {
+	// Debug: Log do valor price recebido da API
+	console.log("🔍 Debug - Product price:", {
+		raw: product.price,
+		type: typeof product.price,
+		value: product.price,
+		isNaN: isNaN(Number(product.price)),
+		converted: Number(product.price),
+	});
+
+	// Garantir que price seja um número válido
+	// Campos decimal do PostgreSQL podem vir como string
+	let price: number;
+	if (typeof product.price === "string") {
+		price = parseFloat(product.price);
+	} else if (typeof product.price === "number") {
+		price = product.price;
+	} else {
+		console.error(
+			"🚨 Price com tipo inesperado:",
+			typeof product.price,
+			product.price
+		);
+		price = 0;
+	}
+
 	return {
 		id: product.id,
 		name: product.name,
 		description: product.description || "",
-		price: product.price,
+		price: isNaN(price) ? 0 : price, // Valor padrão 0 se inválido
 		billingCycle: product.billingCycle as BillingCycle,
 		currency: product.currency as CurrencyType,
 		paymentMethod: product.paymentMethod as PaymentMethod,
@@ -70,16 +95,35 @@ const mapProductToPlan = (product: Product): Plan => {
 };
 
 // Função para formatar o valor para moeda
-const formatCurrency = (value: number, currency: CurrencyType): string => {
+const formatCurrency = (
+	value: number | string,
+	currency: CurrencyType
+): string => {
+	console.log("💰 Debug formatCurrency:", {
+		value,
+		type: typeof value,
+		currency,
+	});
+
+	const numValue = typeof value === "string" ? parseFloat(value) : value;
+	if (isNaN(numValue) || numValue === null || numValue === undefined) {
+		console.warn("⚠️ Valor inválido para formatação de moeda:", {
+			original: value,
+			converted: numValue,
+			type: typeof value,
+			currency,
+		});
+		return "⚠️ Valor inválido";
+	}
 	switch (currency) {
 		case "BRL":
-			return `R$ ${value.toFixed(2).replace(".", ",")}`;
+			return `R$ ${numValue.toFixed(2).replace(".", ",")}`;
 		case "USD":
-			return `$ ${value.toFixed(2)}`;
+			return `$ ${numValue.toFixed(2)}`;
 		case "EUR":
-			return `€ ${value.toFixed(2).replace(".", ",")}`;
+			return `€ ${numValue.toFixed(2).replace(".", ",")}`;
 		default:
-			return `${value}`;
+			return `${numValue}`;
 	}
 };
 
@@ -253,9 +297,16 @@ export function PlansPage() {
 				),
 				cell: ({ row }) => {
 					const plan = row.original;
+					const formattedValue = formatCurrency(plan.price, plan.currency);
+					const isError = formattedValue.includes("⚠️");
+
 					return (
-						<div className="font-medium">
-							{formatCurrency(plan.price, plan.currency)}
+						<div
+							className={`font-medium ${
+								isError ? "text-red-600 bg-red-50 px-2 py-1 rounded" : ""
+							}`}
+						>
+							{formattedValue}
 						</div>
 					);
 				},

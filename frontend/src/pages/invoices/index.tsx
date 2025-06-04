@@ -53,6 +53,15 @@ interface InvoiceDisplay {
 
 // Função para mapear BackendInvoice para InvoiceDisplay
 const mapInvoiceToDisplay = (invoice: BackendInvoice): InvoiceDisplay => {
+	// Debug: Log do valor amount recebido da API
+	console.log("🔍 Debug - Invoice amount:", {
+		raw: invoice.amount,
+		type: typeof invoice.amount,
+		value: invoice.amount,
+		isNaN: isNaN(Number(invoice.amount)),
+		converted: Number(invoice.amount),
+	});
+
 	// Extrair informações do customer
 	const customerInfo = invoice.customer
 		? typeof invoice.customer === "string"
@@ -62,9 +71,25 @@ const mapInvoiceToDisplay = (invoice: BackendInvoice): InvoiceDisplay => {
 			  "Cliente"
 		: "N/A";
 
+	// Garantir que amount seja um número válido
+	// Campos decimal do PostgreSQL podem vir como string
+	let amount: number;
+	if (typeof invoice.amount === "string") {
+		amount = parseFloat(invoice.amount);
+	} else if (typeof invoice.amount === "number") {
+		amount = invoice.amount;
+	} else {
+		console.error(
+			"🚨 Amount com tipo inesperado:",
+			typeof invoice.amount,
+			invoice.amount
+		);
+		amount = 0;
+	}
+
 	return {
 		id: invoice.id,
-		amount: invoice.amount,
+		amount: isNaN(amount) ? 0 : amount, // Valor padrão 0 se inválido
 		status: invoice.status as InvoiceStatus,
 		customer: customerInfo,
 		dueDate: new Date(invoice.dueDate).toLocaleDateString("pt-BR"),
@@ -92,8 +117,19 @@ const getStatusBgColor = (status: InvoiceStatus): string => {
 };
 
 // Função para formatar o valor para moeda brasileira
-const formatCurrency = (value: number): string => {
-	return `R$ ${value.toFixed(2).replace(".", ",")}`;
+const formatCurrency = (value: number | string): string => {
+	console.log("💰 Debug formatCurrency:", { value, type: typeof value });
+
+	const numValue = typeof value === "string" ? parseFloat(value) : value;
+	if (isNaN(numValue) || numValue === null || numValue === undefined) {
+		console.warn("⚠️ Valor inválido para formatação de moeda:", {
+			original: value,
+			converted: numValue,
+			type: typeof value,
+		});
+		return "⚠️ Valor inválido";
+	}
+	return `R$ ${numValue.toFixed(2).replace(".", ",")}`;
 };
 
 // Componente de filtro memorizado para evitar re-renderizações
@@ -195,18 +231,6 @@ export function InvoicesPage() {
 		[]
 	);
 
-	const handleRowClick = useCallback(
-		(invoice: InvoiceDisplay) => {
-			navigate(`/invoices/${invoice.id}`);
-		},
-		[navigate]
-	);
-
-	const handleRetry = useCallback(() => {
-		console.log("🔄 Recarregando faturas...");
-		fetchInvoices();
-	}, [fetchInvoices]);
-
 	// Definição das colunas
 	const columns: ColumnDef<InvoiceDisplay>[] = [
 		{
@@ -222,11 +246,21 @@ export function InvoicesPage() {
 					</Button>
 				</div>
 			),
-			cell: ({ row }) => (
-				<div className="font-medium">
-					{formatCurrency(row.getValue("amount"))}
-				</div>
-			),
+			cell: ({ row }) => {
+				const amount = row.getValue("amount") as number;
+				const formattedValue = formatCurrency(amount);
+				const isError = formattedValue.includes("⚠️");
+
+				return (
+					<div
+						className={`font-medium ${
+							isError ? "text-red-600 bg-red-50 px-2 py-1 rounded" : ""
+						}`}
+					>
+						{formattedValue}
+					</div>
+				);
+			},
 		},
 		{
 			accessorKey: "status",
