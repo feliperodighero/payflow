@@ -3,6 +3,17 @@ import { Product } from "../types/";
 
 type BillingCycle = "monthly" | "yearly" | "one-time";
 
+// DTO para criação de planos - apenas os campos necessários para o backend
+export interface CreatePlanDTO {
+	name: string;
+	description: string;
+	price: number;
+	currency: string;
+	paymentMethod: string;
+	billingCycle: string;
+	gateway: string;
+}
+
 export interface PlanFilterParams {
 	name?: string;
 	isActive?: boolean;
@@ -35,9 +46,7 @@ export const plansService = {
 		return response.data;
 	},
 
-	async create(
-		product: Omit<Product, "id" | "createdAt" | "updatedAt">
-	): Promise<Product> {
+	async create(product: CreatePlanDTO): Promise<Product> {
 		const response = await api.post("/products", product);
 		return response.data;
 	},

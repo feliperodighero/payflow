@@ -175,28 +175,7 @@ export function SubscriptionsPage() {
 		setIsCreateSheetOpen(true);
 	}, []);
 
-	const handleCreateSubscription = useCallback(
-		async (formData: {
-			customerId: string;
-			productId: string;
-			startDate: string;
-			expiresAt: string;
-			paymentMethod: string;
-			status: string;
-		}) => {
-			try {
-				console.log("🆕 Criando nova assinatura:", formData);
-				// TODO: Implementar criação de assinatura
-				alert(
-					"Criação de assinatura ainda não implementada. Dados no console."
-				);
-				setIsCreateSheetOpen(false);
-			} catch (error) {
-				console.error("❌ Erro ao criar assinatura:", error);
-			}
-		},
-		[]
-	);
+	// Função handleCreateSubscription removida - agora o CreateSubscriptionSheet gerencia a criação diretamente
 
 	// Definição das colunas
 	const columns: ColumnDef<SubscriptionDisplay>[] = [
@@ -626,8 +605,6 @@ export function SubscriptionsPage() {
 			<CreateSubscriptionSheet
 				open={isCreateSheetOpen}
 				onOpenChange={setIsCreateSheetOpen}
-				onSubmit={handleCreateSubscription}
-				loading={false}
 			/>
 		</div>
 	);

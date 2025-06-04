@@ -26,7 +26,6 @@ import {
 } from "@tanstack/react-table";
 import {
 	DropdownMenu,
-	DropdownMenuCheckboxItem,
 	DropdownMenuContent,
 	DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
@@ -224,27 +223,7 @@ export function PlansPage() {
 		setIsCreateSheetOpen(true);
 	}, []);
 
-	const handleCreatePlan = useCallback(
-		async (formData: {
-			name: string;
-			description: string;
-			price: string;
-			billingCycle: string;
-			currency: string;
-			paymentMethod: string;
-			gateway: string;
-		}) => {
-			try {
-				console.log("🆕 Criando novo plano:", formData);
-				// TODO: Implementar criação de plano
-				alert("Criação de plano ainda não implementada. Dados no console.");
-				setIsCreateSheetOpen(false);
-			} catch (error) {
-				console.error("❌ Erro ao criar plano:", error);
-			}
-		},
-		[]
-	);
+	// Função handleCreatePlan removida - agora o CreatePlanSheet gerencia a criação diretamente
 
 	const handleRowClick = useCallback(
 		(plan: Plan) => {
@@ -622,24 +601,7 @@ export function PlansPage() {
 							</TableBody>
 						</Table>
 
-						{/* Dropdown menu content para visibility toggle */}
-						<div style={{ display: "none" }}>
-							{table
-								.getAllColumns()
-								.filter((column) => column.getCanHide())
-								.map((column) => (
-									<DropdownMenuCheckboxItem
-										key={column.id}
-										className="capitalize"
-										checked={column.getIsVisible()}
-										onCheckedChange={(value) =>
-											column.toggleVisibility(!!value)
-										}
-									>
-										{column.id}
-									</DropdownMenuCheckboxItem>
-								))}
-						</div>
+						{/* Dropdown menu content removido - será implementado diretamente no header se necessário */}
 					</div>
 				)}
 
@@ -673,8 +635,6 @@ export function PlansPage() {
 			<CreatePlanSheet
 				open={isCreateSheetOpen}
 				onOpenChange={setIsCreateSheetOpen}
-				onSubmit={handleCreatePlan}
-				loading={false}
 			/>
 		</div>
 	);

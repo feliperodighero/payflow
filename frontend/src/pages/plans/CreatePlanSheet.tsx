@@ -1,6 +1,8 @@
 import React, { useState, useCallback } from "react";
+import { usePlansContext } from "../../context/PlansContext";
+import { CreatePlanDTO } from "../../services/planService";
 
-// Tipos para o formulário
+// Tipos para o formulário - ajustando para coincidir com backend
 type BillingCycle = "monthly" | "yearly" | "one-time";
 type CurrencyType = "BRL" | "USD" | "EUR";
 type PaymentMethod = "cartao" | "boleto" | "pix";
@@ -18,8 +20,6 @@ interface CreatePlanFormData {
 interface CreatePlanSheetProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onSubmit: (data: CreatePlanFormData) => void;
-	loading?: boolean;
 }
 
 const initialFormData: CreatePlanFormData = {
@@ -32,14 +32,12 @@ const initialFormData: CreatePlanFormData = {
 	gateway: "stripe",
 };
 
-export function CreatePlanSheet({
-	open,
-	onOpenChange,
-	onSubmit,
-	loading = false,
-}: CreatePlanSheetProps) {
+export function CreatePlanSheet({ open, onOpenChange }: CreatePlanSheetProps) {
 	const [formData, setFormData] = useState<CreatePlanFormData>(initialFormData);
 	const [errors, setErrors] = useState<Partial<CreatePlanFormData>>({});
+	const [isSubmitting, setIsSubmitting] = useState(false);
+
+	const { createPlan } = usePlansContext();
 
 	// Função para validar o formulário
 	const validateForm = useCallback((): boolean => {
@@ -75,13 +73,37 @@ export function CreatePlanSheet({
 
 	// Função para submeter o formulário
 	const handleSubmit = useCallback(
-		(e: React.FormEvent) => {
+		async (e: React.FormEvent) => {
 			e.preventDefault();
-			if (validateForm()) {
-				onSubmit(formData);
+
+			if (!validateForm()) {
+				return;
+			}
+
+			setIsSubmitting(true);
+
+			try {
+				// Preparar dados para o backend (sem organization e subscription, serão adicionados pelo backend)
+				const planData: CreatePlanDTO = {
+					name: formData.name,
+					description: formData.description,
+					price: Number(formData.price),
+					currency: formData.currency,
+					paymentMethod: formData.paymentMethod,
+					billingCycle: formData.billingCycle,
+					gateway: formData.gateway,
+				};
+
+				await createPlan(planData);
+				onOpenChange(false);
+			} catch (error) {
+				console.error("Erro ao criar plano:", error);
+				// Em caso de erro, poderíamos mostrar uma notificação aqui
+			} finally {
+				setIsSubmitting(false);
 			}
 		},
-		[formData, validateForm, onSubmit]
+		[formData, validateForm, createPlan, onOpenChange]
 	);
 
 	// Função para resetar o formulário
@@ -161,7 +183,7 @@ export function CreatePlanSheet({
 							className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
 								errors.name ? "border-red-500" : "border-gray-300"
 							}`}
-							disabled={loading}
+							disabled={isSubmitting}
 						/>
 						{errors.name && (
 							<p className="text-sm text-red-500">{errors.name}</p>
@@ -179,7 +201,7 @@ export function CreatePlanSheet({
 							onChange={(e) => handleInputChange("description", e.target.value)}
 							rows={3}
 							className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-							disabled={loading}
+							disabled={isSubmitting}
 						/>
 					</div>
 
@@ -199,7 +221,7 @@ export function CreatePlanSheet({
 								className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
 									errors.price ? "border-red-500" : "border-gray-300"
 								}`}
-								disabled={loading}
+								disabled={isSubmitting}
 							/>
 							{errors.price && (
 								<p className="text-sm text-red-500">{errors.price}</p>
@@ -214,7 +236,7 @@ export function CreatePlanSheet({
 									handleInputChange("currency", e.target.value as CurrencyType)
 								}
 								className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-								disabled={loading}
+								disabled={isSubmitting}
 							>
 								<option value="BRL">BRL - Real</option>
 								<option value="USD">USD - Dólar</option>
@@ -237,7 +259,7 @@ export function CreatePlanSheet({
 								)
 							}
 							className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-							disabled={loading}
+							disabled={isSubmitting}
 						>
 							<option value="monthly">Mensal</option>
 							<option value="yearly">Anual</option>
@@ -259,7 +281,7 @@ export function CreatePlanSheet({
 								)
 							}
 							className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-							disabled={loading}
+							disabled={isSubmitting}
 						>
 							<option value="cartao">Cartão de Crédito</option>
 							<option value="boleto">Boleto Bancário</option>
@@ -278,7 +300,7 @@ export function CreatePlanSheet({
 							className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
 								errors.gateway ? "border-red-500" : "border-gray-300"
 							}`}
-							disabled={loading}
+							disabled={isSubmitting}
 						>
 							<option value="stripe">Stripe</option>
 							<option value="mercadopago">Mercado Pago</option>
@@ -295,17 +317,17 @@ export function CreatePlanSheet({
 						<button
 							type="button"
 							onClick={() => handleOpenChange(false)}
-							disabled={loading}
+							disabled={isSubmitting}
 							className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50"
 						>
 							Cancelar
 						</button>
 						<button
 							type="submit"
-							disabled={loading}
+							disabled={isSubmitting}
 							className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
 						>
-							{loading ? "Criando..." : "Criar Plano"}
+							{isSubmitting ? "Criando..." : "Criar Plano"}
 						</button>
 					</div>
 				</form>

@@ -7,7 +7,10 @@ import React, {
 	ReactNode,
 } from "react";
 import { Subscription } from "../types";
-import { subscriptionService } from "../services/subscriptionService";
+import {
+	subscriptionService,
+	CreateSubscriptionDTO,
+} from "../services/subscriptionService";
 import useAuth from "../hooks/useAuth";
 
 interface SubscriptionContextData {
@@ -18,7 +21,7 @@ interface SubscriptionContextData {
 	getSubscription: (id: string) => Promise<Subscription>;
 	getClientSubscriptions: (clientId: string) => Promise<Subscription[]>;
 	createSubscription: (
-		subscription: Omit<Subscription, "id" | "createdAt">
+		subscription: CreateSubscriptionDTO
 	) => Promise<Subscription>;
 	updateSubscription: (
 		id: string,
@@ -96,7 +99,7 @@ export const SubscriptionProvider: React.FC<{ children: ReactNode }> = ({
 	}, []);
 
 	const createSubscription = useCallback(
-		async (subscription: Omit<Subscription, "id" | "createdAt">) => {
+		async (subscription: CreateSubscriptionDTO) => {
 			try {
 				const newSubscription = await subscriptionService.create(subscription);
 				setSubscriptions((prevSubscriptions) => [

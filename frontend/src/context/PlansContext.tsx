@@ -7,7 +7,7 @@ import React, {
 	ReactNode,
 } from "react";
 import { Product } from "../types";
-import { plansService } from "../services/planService";
+import { plansService, CreatePlanDTO } from "../services/planService";
 import useAuth from "../hooks/useAuth";
 
 interface PlansContextData {
@@ -16,9 +16,7 @@ interface PlansContextData {
 	error: string | null;
 	fetchPlans: () => Promise<Product[]>;
 	getPlan: (id: string) => Promise<Product>;
-	createPlan: (
-		plan: Omit<Product, "id" | "createdAt" | "updatedAt">
-	) => Promise<Product>;
+	createPlan: (plan: CreatePlanDTO) => Promise<Product>;
 	updatePlan: (id: string, plan: Partial<Product>) => Promise<Product>;
 	deletePlan: (id: string) => Promise<void>;
 }
@@ -64,20 +62,17 @@ export const PlansProvider: React.FC<{ children: ReactNode }> = ({
 		}
 	}, []);
 
-	const createPlan = useCallback(
-		async (plan: Omit<Product, "id" | "createdAt" | "updatedAt">) => {
-			try {
-				const newPlan = await plansService.create(plan);
-				setPlans((prevPlans) => [...prevPlans, newPlan]);
-				return newPlan;
-			} catch (err) {
-				const errorMessage =
-					err instanceof Error ? err.message : "Erro ao criar plano";
-				throw new Error(errorMessage);
-			}
-		},
-		[]
-	);
+	const createPlan = useCallback(async (plan: CreatePlanDTO) => {
+		try {
+			const newPlan = await plansService.create(plan);
+			setPlans((prevPlans) => [...prevPlans, newPlan]);
+			return newPlan;
+		} catch (err) {
+			const errorMessage =
+				err instanceof Error ? err.message : "Erro ao criar plano";
+			throw new Error(errorMessage);
+		}
+	}, []);
 
 	const updatePlan = useCallback(async (id: string, plan: Partial<Product>) => {
 		try {

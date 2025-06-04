@@ -1,6 +1,26 @@
 import api from "./api";
 import { Subscription } from "../types";
 
+// DTO para criação de assinaturas - campos necessários para o backend
+export interface CreateSubscriptionDTO {
+	customer: { id: string };
+	product: { id: string };
+	startDate: string; // Como string ISO para facilitar serialização JSON
+	expiresAt: string; // Como string ISO para facilitar serialização JSON
+	paymentMethod: string;
+	status: string;
+}
+
+// Interface para o formulário (mantém campos separados para facilitar UX)
+export interface CreateSubscriptionFormDTO {
+	customerId: string;
+	productId: string;
+	startDate: string;
+	expiresAt: string;
+	paymentMethod: string;
+	status: string;
+}
+
 export const subscriptionService = {
 	async getAll(): Promise<Subscription[]> {
 		const response = await api.get("/subscriptions");
@@ -17,9 +37,17 @@ export const subscriptionService = {
 		return response.data;
 	},
 
-	async create(
-		subscription: Omit<Subscription, "id" | "createdAt">
-	): Promise<Subscription> {
+	async create(subscription: CreateSubscriptionDTO): Promise<Subscription> {
+		console.log("🔍 Debug - Service enviando para API:", subscription);
+		console.log("🔍 Debug - Tipos dos campos:", {
+			customer: typeof subscription.customer,
+			product: typeof subscription.product,
+			startDate: typeof subscription.startDate,
+			expiresAt: typeof subscription.expiresAt,
+			paymentMethod: typeof subscription.paymentMethod,
+			status: typeof subscription.status,
+		});
+
 		const response = await api.post("/subscriptions", subscription);
 		return response.data;
 	},
@@ -37,24 +65,95 @@ export const subscriptionService = {
 	},
 
 	async cancel(id: string): Promise<Subscription> {
-		const response = await api.put(`/subscriptions/${id}/cancel`, {
-			status: "canceled",
-		});
-		return response.data;
+		try {
+			// Buscar dados atuais da assinatura primeiro
+			const response = await api.get(`/subscriptions/${id}`);
+			const currentSubscription = response.data;
+
+			console.log("🔍 Debug - Assinatura atual:", currentSubscription);
+
+			// Preparar dados no formato esperado pelo backend (DTO completo)
+			const updateData = {
+				customer: currentSubscription.customer || {
+					id: currentSubscription.customer?.id,
+				},
+				product: currentSubscription.product || {
+					id: currentSubscription.product?.id,
+				},
+				startDate: currentSubscription.startDate || new Date().toISOString(),
+				expiresAt: currentSubscription.expiresAt || new Date().toISOString(),
+				paymentMethod: currentSubscription.paymentMethod || "cartao",
+				status: "canceled",
+			};
+
+			console.log("🔍 Debug - Dados para cancelamento:", updateData);
+
+			const updateResponse = await api.put(`/subscriptions/${id}`, updateData);
+			return updateResponse.data;
+		} catch (error) {
+			console.error("❌ Erro ao cancelar assinatura:", error);
+			throw error;
+		}
 	},
 
 	async pause(id: string): Promise<Subscription> {
-		const response = await api.put(`/subscriptions/${id}/pause`, {
-			status: "paused",
-		});
-		return response.data;
+		try {
+			// Buscar dados atuais da assinatura primeiro
+			const response = await api.get(`/subscriptions/${id}`);
+			const currentSubscription = response.data;
+
+			// Preparar dados no formato esperado pelo backend (DTO completo)
+			const updateData = {
+				customer: currentSubscription.customer || {
+					id: currentSubscription.customer?.id,
+				},
+				product: currentSubscription.product || {
+					id: currentSubscription.product?.id,
+				},
+				startDate: currentSubscription.startDate || new Date().toISOString(),
+				expiresAt: currentSubscription.expiresAt || new Date().toISOString(),
+				paymentMethod: currentSubscription.paymentMethod || "cartao",
+				status: "paused",
+			};
+
+			console.log("🔍 Debug - Dados para pausar:", updateData);
+
+			const updateResponse = await api.put(`/subscriptions/${id}`, updateData);
+			return updateResponse.data;
+		} catch (error) {
+			console.error("❌ Erro ao pausar assinatura:", error);
+			throw error;
+		}
 	},
 
 	async activate(id: string): Promise<Subscription> {
-		const response = await api.put(`/subscriptions/${id}/activate`, {
-			status: "active",
-		});
-		return response.data;
+		try {
+			// Buscar dados atuais da assinatura primeira
+			const response = await api.get(`/subscriptions/${id}`);
+			const currentSubscription = response.data;
+
+			// Preparar dados no formato esperado pelo backend (DTO completo)
+			const updateData = {
+				customer: currentSubscription.customer || {
+					id: currentSubscription.customer?.id,
+				},
+				product: currentSubscription.product || {
+					id: currentSubscription.product?.id,
+				},
+				startDate: currentSubscription.startDate || new Date().toISOString(),
+				expiresAt: currentSubscription.expiresAt || new Date().toISOString(),
+				paymentMethod: currentSubscription.paymentMethod || "cartao",
+				status: "active",
+			};
+
+			console.log("🔍 Debug - Dados para ativar:", updateData);
+
+			const updateResponse = await api.put(`/subscriptions/${id}`, updateData);
+			return updateResponse.data;
+		} catch (error) {
+			console.error("❌ Erro ao ativar assinatura:", error);
+			throw error;
+		}
 	},
 };
 

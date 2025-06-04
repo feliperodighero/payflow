@@ -1,4 +1,8 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
+import { useSubscriptionContext } from "../../context/SubscriptionContext";
+import { useCustomerContext } from "../../context/CustomerContext";
+import { usePlansContext } from "../../context/PlansContext";
+import { CreateSubscriptionDTO } from "../../services/subscriptionService";
 
 // Tipos para o formulário
 type SubscriptionStatus = "active" | "canceled" | "overdue";
@@ -16,8 +20,6 @@ interface CreateSubscriptionFormData {
 interface CreateSubscriptionSheetProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onSubmit: (data: CreateSubscriptionFormData) => void;
-	loading?: boolean;
 }
 
 const initialFormData: CreateSubscriptionFormData = {
@@ -32,30 +34,41 @@ const initialFormData: CreateSubscriptionFormData = {
 export function CreateSubscriptionSheet({
 	open,
 	onOpenChange,
-	onSubmit,
-	loading = false,
 }: CreateSubscriptionSheetProps) {
 	const [formData, setFormData] =
 		useState<CreateSubscriptionFormData>(initialFormData);
 	const [errors, setErrors] = useState<Partial<CreateSubscriptionFormData>>({});
+	const [isSubmitting, setIsSubmitting] = useState(false);
+
+	const { createSubscription } = useSubscriptionContext();
+	const { customers, fetchCustomers } = useCustomerContext();
+	const { plans, fetchPlans } = usePlansContext();
+
+	// Buscar dados necessários
+	useEffect(() => {
+		if (open) {
+			fetchCustomers();
+			fetchPlans();
+		}
+	}, [open, fetchCustomers, fetchPlans]);
 
 	// Função para validar o formulário
 	const validateForm = useCallback((): boolean => {
 		const newErrors: Partial<CreateSubscriptionFormData> = {};
 
-		if (!formData.customerId.trim()) {
+		if (!formData.customerId) {
 			newErrors.customerId = "Cliente é obrigatório";
 		}
 
-		if (!formData.productId.trim()) {
-			newErrors.productId = "Produto é obrigatório";
+		if (!formData.productId) {
+			newErrors.productId = "Plano é obrigatório";
 		}
 
-		if (!formData.startDate.trim()) {
+		if (!formData.startDate) {
 			newErrors.startDate = "Data de início é obrigatória";
 		}
 
-		if (!formData.expiresAt.trim()) {
+		if (!formData.expiresAt) {
 			newErrors.expiresAt = "Data de expiração é obrigatória";
 		}
 
@@ -69,6 +82,13 @@ export function CreateSubscriptionSheet({
 					"Data de expiração deve ser posterior à data de início";
 			}
 		}
+
+		// Log para debug
+		console.log("🔍 Debug - Validação do formulário:", {
+			formData,
+			errors: newErrors,
+			isValid: Object.keys(newErrors).length === 0,
+		});
 
 		setErrors(newErrors);
 		return Object.keys(newErrors).length === 0;
@@ -86,13 +106,42 @@ export function CreateSubscriptionSheet({
 
 	// Função para submeter o formulário
 	const handleSubmit = useCallback(
-		(e: React.FormEvent) => {
+		async (e: React.FormEvent) => {
 			e.preventDefault();
-			if (validateForm()) {
-				onSubmit(formData);
+
+			if (!validateForm()) {
+				return;
+			}
+
+			setIsSubmitting(true);
+
+			try {
+				// Preparar dados para o backend - convertendo para o formato esperado
+				const subscriptionData: CreateSubscriptionDTO = {
+					customer: { id: formData.customerId },
+					product: { id: formData.productId },
+					startDate: formData.startDate + "T00:00:00.000Z", // ISO string
+					expiresAt: formData.expiresAt + "T23:59:59.999Z", // ISO string
+					paymentMethod: formData.paymentMethod,
+					status: formData.status,
+				};
+
+				console.log(
+					"🔍 Debug - Dados enviados para criação:",
+					subscriptionData
+				);
+				console.log("🔍 Debug - FormData original:", formData);
+
+				await createSubscription(subscriptionData);
+				onOpenChange(false);
+			} catch (error) {
+				console.error("Erro ao criar assinatura:", error);
+				// Em caso de erro, poderíamos mostrar uma notificação aqui
+			} finally {
+				setIsSubmitting(false);
 			}
 		},
-		[formData, validateForm, onSubmit]
+		[formData, validateForm, createSubscription, onOpenChange]
 	);
 
 	// Função para resetar o formulário
@@ -163,16 +212,21 @@ export function CreateSubscriptionSheet({
 						<label className="text-sm font-medium text-gray-700">
 							Cliente *
 						</label>
-						<input
-							type="text"
-							placeholder="ID do cliente"
+						<select
 							value={formData.customerId}
 							onChange={(e) => handleInputChange("customerId", e.target.value)}
 							className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
 								errors.customerId ? "border-red-500" : "border-gray-300"
 							}`}
-							disabled={loading}
-						/>
+							disabled={isSubmitting}
+						>
+							<option value="">Selecione um cliente</option>
+							{customers.map((customer) => (
+								<option key={customer.id} value={customer.id}>
+									{customer.name} - {customer.email}
+								</option>
+							))}
+						</select>
 						{errors.customerId && (
 							<p className="text-sm text-red-500">{errors.customerId}</p>
 						)}
@@ -180,19 +234,22 @@ export function CreateSubscriptionSheet({
 
 					{/* Produto */}
 					<div className="space-y-2">
-						<label className="text-sm font-medium text-gray-700">
-							Produto *
-						</label>
-						<input
-							type="text"
-							placeholder="ID do produto"
+						<label className="text-sm font-medium text-gray-700">Plano *</label>
+						<select
 							value={formData.productId}
 							onChange={(e) => handleInputChange("productId", e.target.value)}
 							className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
 								errors.productId ? "border-red-500" : "border-gray-300"
 							}`}
-							disabled={loading}
-						/>
+							disabled={isSubmitting}
+						>
+							<option value="">Selecione um plano</option>
+							{plans.map((plan) => (
+								<option key={plan.id} value={plan.id}>
+									{plan.name} - {plan.currency} {plan.price}
+								</option>
+							))}
+						</select>
 						{errors.productId && (
 							<p className="text-sm text-red-500">{errors.productId}</p>
 						)}
@@ -211,7 +268,7 @@ export function CreateSubscriptionSheet({
 								className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
 									errors.startDate ? "border-red-500" : "border-gray-300"
 								}`}
-								disabled={loading}
+								disabled={isSubmitting}
 							/>
 							{errors.startDate && (
 								<p className="text-sm text-red-500">{errors.startDate}</p>
@@ -229,7 +286,7 @@ export function CreateSubscriptionSheet({
 								className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
 									errors.expiresAt ? "border-red-500" : "border-gray-300"
 								}`}
-								disabled={loading}
+								disabled={isSubmitting}
 							/>
 							{errors.expiresAt && (
 								<p className="text-sm text-red-500">{errors.expiresAt}</p>
@@ -251,7 +308,7 @@ export function CreateSubscriptionSheet({
 								)
 							}
 							className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-							disabled={loading}
+							disabled={isSubmitting}
 						>
 							<option value="cartao">Cartão de Crédito</option>
 							<option value="boleto">Boleto Bancário</option>
@@ -271,7 +328,7 @@ export function CreateSubscriptionSheet({
 								)
 							}
 							className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-							disabled={loading}
+							disabled={isSubmitting}
 						>
 							<option value="active">Ativo</option>
 							<option value="canceled">Cancelado</option>
@@ -284,17 +341,17 @@ export function CreateSubscriptionSheet({
 						<button
 							type="button"
 							onClick={() => handleOpenChange(false)}
-							disabled={loading}
+							disabled={isSubmitting}
 							className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50"
 						>
 							Cancelar
 						</button>
 						<button
 							type="submit"
-							disabled={loading}
+							disabled={isSubmitting}
 							className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
 						>
-							{loading ? "Criando..." : "Criar Assinatura"}
+							{isSubmitting ? "Criando..." : "Criar Assinatura"}
 						</button>
 					</div>
 				</form>
