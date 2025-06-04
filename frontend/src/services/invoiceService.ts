@@ -16,6 +16,20 @@ export interface InvoiceFilterParams {
 	order?: "ASC" | "DESC";
 }
 
+// Interface para criação de faturas (específica para o DTO do backend)
+export interface CreateInvoiceDTO {
+	customer: { id: string };
+	subscription?: { id: string };
+	amount: number;
+	currency: string;
+	dueDate: Date;
+	status: string;
+	paymentMethod: string;
+	description?: string;
+	gatewayReference?: string;
+	externalInvoiceId?: string;
+}
+
 export const invoiceService = {
 	async getAll(filters?: InvoiceFilterParams): Promise<Invoice[]> {
 		const params = new URLSearchParams();
@@ -42,6 +56,12 @@ export const invoiceService = {
 
 	async getByClientId(clientId: string): Promise<Invoice[]> {
 		const response = await api.get(`/clients/${clientId}/invoices`);
+		return response.data;
+	},
+
+	// Método específico para criação com DTO
+	async createInvoice(invoiceData: CreateInvoiceDTO): Promise<Invoice> {
+		const response = await api.post("/invoices", invoiceData);
 		return response.data;
 	},
 
@@ -77,17 +97,58 @@ export const invoiceService = {
 	},
 
 	async markAsPaid(id: string): Promise<Invoice> {
-		const response = await api.put(`/invoices/${id}/pay`, {
-			paidAt: new Date().toISOString(),
+		// Primeiro busca a fatura atual para obter todos os dados necessários
+		const currentInvoice = await this.getById(id);
+		console.log("🔍 Current invoice:", currentInvoice);
+
+		// Prepara os dados para update seguindo o formato do DTO
+		const updateData = {
+			customer: { id: currentInvoice.customer.id },
+			subscription: currentInvoice.subscription
+				? { id: currentInvoice.subscription.id }
+				: undefined,
+			amount: Number(currentInvoice.amount),
+			currency: "BRL", // Default currency
+			dueDate: new Date(currentInvoice.dueDate).toISOString(),
 			status: "paid",
-		});
-		return response.data;
+			paymentMethod: currentInvoice.paymentMethod,
+			...(currentInvoice.gatewayReference && {
+				gatewayReference: currentInvoice.gatewayReference,
+			}),
+		};
+
+		console.log("📤 Sending update data:", updateData);
+
+		try {
+			const response = await api.put(`/invoices/${id}`, updateData);
+			return response.data;
+		} catch (error) {
+			console.error("❌ Error in markAsPaid:", error);
+			throw error;
+		}
 	},
 
 	async cancel(id: string): Promise<Invoice> {
-		const response = await api.put(`/invoices/${id}/cancel`, {
+		// Primeiro busca a fatura atual para obter todos os dados necessários
+		const currentInvoice = await this.getById(id);
+
+		// Prepara os dados para update seguindo o formato do DTO
+		const updateData = {
+			customer: { id: currentInvoice.customer.id },
+			subscription: currentInvoice.subscription
+				? { id: currentInvoice.subscription.id }
+				: undefined,
+			amount: Number(currentInvoice.amount),
+			currency: "BRL", // Default currency
+			dueDate: new Date(currentInvoice.dueDate).toISOString(),
 			status: "canceled",
-		});
+			paymentMethod: currentInvoice.paymentMethod,
+			...(currentInvoice.gatewayReference && {
+				gatewayReference: currentInvoice.gatewayReference,
+			}),
+		};
+
+		const response = await api.put(`/invoices/${id}`, updateData);
 		return response.data;
 	},
 };
