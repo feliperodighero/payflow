@@ -1,14 +1,6 @@
-import React, { useState, memo, useEffect } from "react";
+import React, { useState, memo, useEffect, useMemo, useCallback } from "react";
 import { Input } from "../../components/ui/input";
-import {
-	Plus,
-	ArrowUpDown,
-	MoreHorizontal,
-	Columns2,
-	Edit,
-	Trash,
-	Save,
-} from "lucide-react";
+import { Plus, ArrowUpDown, Columns2, Eye, Trash } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import {
 	Table,
@@ -35,79 +27,102 @@ import {
 	DropdownMenu,
 	DropdownMenuCheckboxItem,
 	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
-import {
-	Sheet,
-	SheetContent,
-	SheetHeader,
-	SheetTitle,
-	SheetFooter,
-	SheetClose,
-} from "../../components/ui/sheet";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "../../components/ui/tabs";
-import { Card, CardContent } from "../../components/ui/card";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-	Form,
-	FormControl,
-	FormField,
-	FormItem,
-	FormLabel,
-	FormMessage,
-} from "../../components/ui/form";
 import { useCustomers } from "../../hooks/useCustomers";
+import { Customer as BackendCustomer } from "../../types";
+import CreateCustomerSheet from "./CreateCustomerSheet";
+import CustomerDetailSheet from "./CustomerDetailSheet";
+import {
+	CreateCustomerDTO,
+	UpdateCustomerDTO,
+} from "../../services/customerService";
 
-// Esquema de validação do formulário
-const formSchema = z.object({
-	name: z
-		.string()
-		.min(2, { message: "O nome deve ter pelo menos 2 caracteres" }),
-	email: z.string().email({ message: "Email inválido" }),
-	phone: z
-		.string()
-		.min(8, { message: "Telefone inválido" })
-		.optional()
-		.or(z.literal("")),
-	document: z.string().min(1, { message: "Documento é obrigatório" }),
-	docType: z.string().min(1, { message: "Tipo de documento é obrigatório" }),
-	country: z.string().min(1, { message: "País é obrigatório" }),
-});
-
-type FormValues = z.infer<typeof formSchema>;
-
-// Tipos para os clientes
-interface Customer {
+// Tipos adaptados baseados no backend Customer
+interface CustomerDisplay {
 	id: string;
 	name: string;
 	email: string;
-	phone: string;
-	document: string;
-	docType: string;
+	phone?: string;
+	taxId: string;
+	taxIdType: string;
 	country: string;
 	createdAt: string;
+	updatedAt: string;
 }
 
-// Tipo para a criação/atualização de clientes
-type CustomerData = Omit<Customer, "id" | "createdAt">;
+// Mapear customer do backend para display
+const mapCustomerToDisplay = (customer: BackendCustomer): CustomerDisplay => {
+	// Função auxiliar para converter data
+	const formatDateSafely = (date: Date | string | undefined): string => {
+		if (!date) return new Date().toISOString();
+		try {
+			return new Date(date).toISOString();
+		} catch {
+			return new Date().toISOString();
+		}
+	};
+
+	return {
+		id: customer.id || "",
+		name: customer.name || "",
+		email: customer.email || "",
+		phone: customer.phone || "",
+		taxId: customer.taxId || "",
+		taxIdType: customer.taxIdType || "",
+		country: customer.country || "",
+		createdAt: formatDateSafely(customer.created_at),
+		updatedAt: formatDateSafely(customer.updated_at),
+	};
+};
+
+// Função para formatar a data
+const formatDate = (dateString: string): string => {
+	try {
+		return new Date(dateString).toLocaleDateString("pt-BR");
+	} catch {
+		return "Data inválida";
+	}
+};
+
+// Função para formatar o tipo de documento
+const formatDocType = (docType: string): string => {
+	const types: Record<string, string> = {
+		cpf: "CPF",
+		cnpj: "CNPJ",
+		passport: "Passaporte",
+	};
+	return types[docType.toLowerCase()] || docType.toUpperCase();
+};
+
+// Função para formatar o país
+const formatCountry = (countryCode: string): string => {
+	const countries: Record<string, string> = {
+		BR: "Brasil",
+		US: "Estados Unidos",
+		AR: "Argentina",
+		UY: "Uruguai",
+		PY: "Paraguai",
+		CL: "Chile",
+		PE: "Peru",
+		CO: "Colômbia",
+		VE: "Venezuela",
+		EC: "Equador",
+		BO: "Bolívia",
+		MX: "México",
+		PT: "Portugal",
+		ES: "Espanha",
+	};
+	return countries[countryCode] || countryCode;
+};
 
 // Componente de filtro memorizado para evitar re-renderizações
-interface FilterInputProps<T> {
-	column: Column<T, unknown>;
+interface FilterInputProps {
+	column: Column<CustomerDisplay, unknown>;
 	placeholder: string;
 }
 
-function FilterInputComponent<T>({ column, placeholder }: FilterInputProps<T>) {
+const FilterInput = memo(({ column, placeholder }: FilterInputProps) => {
 	const [value, setValue] = useState<string>(
 		(column.getFilterValue() as string) ?? ""
 	);
@@ -129,20 +144,21 @@ function FilterInputComponent<T>({ column, placeholder }: FilterInputProps<T>) {
 			className="text-sm"
 		/>
 	);
-}
+});
 
-// Criando uma versão memorizada do componente
-const FilterInput = memo(FilterInputComponent) as typeof FilterInputComponent;
+FilterInput.displayName = "FilterInput";
 
 export function CustomersPage() {
+	// Hook para buscar customers
 	const {
-		customers,
+		customers: backendCustomers,
 		loading,
 		error,
-		getCustomer,
-		createCustomer,
-		updateCustomer,
+		fetchCustomers,
 		deleteCustomer,
+		createCustomerFromDTO,
+		updateCustomerFromDTO,
+		getCustomer,
 	} = useCustomers();
 
 	// Estados para a tabela
@@ -151,146 +167,115 @@ export function CustomersPage() {
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
 	const [rowSelection, setRowSelection] = useState({});
 
-	// Estados para o modal de detalhes/edição
-	const [isDetailOpen, setIsDetailOpen] = useState(false);
-	const [isNewOpen, setIsNewOpen] = useState(false);
-	const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
-		null
-	);
-	const [isEditing, setIsEditing] = useState(false);
-	const [activeTab, setActiveTab] = useState("details");
-	const [customerLoading, setCustomerLoading] = useState(false);
+	// Estado para o sheet de criação
+	const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false);
 
-	// Formulário para criar/editar cliente
-	const form = useForm<FormValues>({
-		resolver: zodResolver(formSchema),
-		defaultValues: {
-			name: "",
-			email: "",
-			phone: "",
-			document: "",
-			docType: "CPF",
-			country: "Brasil",
+	// Estado para o sheet de detalhes
+	const [isDetailSheetOpen, setIsDetailSheetOpen] = useState(false);
+	const [selectedCustomer, setSelectedCustomer] =
+		useState<BackendCustomer | null>(null);
+
+	// Mapear customers para display usando useMemo para evitar recriação desnecessária
+	const customers: CustomerDisplay[] = useMemo(() => {
+		if (!backendCustomers || !Array.isArray(backendCustomers)) {
+			return [];
+		}
+		try {
+			return backendCustomers.map(mapCustomerToDisplay);
+		} catch (error) {
+			console.error("❌ Erro ao mapear customers:", error);
+			return [];
+		}
+	}, [backendCustomers]);
+
+	// Log uma única vez quando os dados mudarem
+	useEffect(() => {
+		if (error) {
+			console.error("❌ CustomersPage - Erro ao carregar clientes:", error);
+		}
+	}, [error]);
+
+	// Callbacks para ações
+	const handleNewCustomer = useCallback(() => {
+		setIsCreateSheetOpen(true);
+	}, []);
+
+	const handleCreateCustomer = useCallback(
+		async (customerData: CreateCustomerDTO) => {
+			try {
+				console.log("🆕 Criando novo cliente:", customerData);
+				await createCustomerFromDTO(customerData);
+				console.log("✅ Cliente criado com sucesso!");
+				setIsCreateSheetOpen(false);
+				// Atualizar a lista de clientes
+				await fetchCustomers();
+			} catch (error) {
+				console.error("❌ Erro ao criar cliente:", error);
+				alert("Erro ao criar cliente. Verifique os dados e tente novamente.");
+			}
 		},
-	});
+		[createCustomerFromDTO, fetchCustomers]
+	);
 
-	// Buscar cliente específico
-	const fetchCustomer = async (id: string) => {
-		try {
-			setCustomerLoading(true);
-			const data = await getCustomer(id);
-			setSelectedCustomer(data);
-			if (isEditing) {
-				form.reset({
-					name: data.name,
-					email: data.email,
-					phone: data.phone || "",
-					document: data.document || "",
-					docType: data.docType || "",
-					country: data.country || "",
-				});
+	const handleViewCustomer = useCallback(
+		async (customerId: string) => {
+			try {
+				console.log("👁️ Visualizando cliente:", customerId);
+				const customer = await getCustomer(customerId);
+				setSelectedCustomer(customer);
+				setIsDetailSheetOpen(true);
+			} catch (error) {
+				console.error("❌ Erro ao buscar cliente:", error);
+				alert("Erro ao carregar dados do cliente.");
 			}
-		} catch (error) {
-			console.error("Erro ao carregar cliente:", error);
-		} finally {
-			setCustomerLoading(false);
-		}
-	};
+		},
+		[getCustomer]
+	);
 
-	// Resetar formulário quando abrir o modal de novo cliente
-	useEffect(() => {
-		if (isNewOpen) {
-			form.reset({
-				name: "",
-				email: "",
-				phone: "",
-				document: "",
-				docType: "CPF",
-				country: "Brasil",
-			});
-		}
-	}, [isNewOpen, form]);
-
-	// Carregar dados do cliente quando mudar de cliente selecionado
-	useEffect(() => {
-		if (selectedCustomer?.id && isDetailOpen) {
-			fetchCustomer(selectedCustomer.id);
-		}
-	}, [selectedCustomer?.id, isDetailOpen]);
-
-	// Funções para manipular cliente
-	const handleCreateCustomer = async (data: FormValues) => {
-		try {
-			// Garantir que phone nunca seja undefined para compatibilidade com o tipo Customer
-			const customerData = {
-				...data,
-				phone: data.phone || "",
-			};
-
-			await createCustomer(customerData as CustomerData);
-			setIsNewOpen(false);
-			// Recarregar lista de clientes acontece automaticamente pelo hook useCustomers
-		} catch (error) {
-			console.error("Erro ao criar cliente:", error);
-		}
-	};
-
-	const handleUpdateCustomer = async (data: FormValues) => {
-		try {
-			if (selectedCustomer?.id) {
-				// Garantir que phone nunca seja undefined para compatibilidade com o tipo Customer
-				const customerData = {
-					...data,
-					phone: data.phone || "",
-				};
-
-				await updateCustomer(selectedCustomer.id, customerData as CustomerData);
-				setIsEditing(false);
-				fetchCustomer(selectedCustomer.id);
+	const handleUpdateCustomer = useCallback(
+		async (customerId: string, customerData: UpdateCustomerDTO) => {
+			try {
+				console.log("✏️ Atualizando cliente:", customerId, customerData);
+				await updateCustomerFromDTO(customerId, customerData);
+				console.log("✅ Cliente atualizado com sucesso!");
+				// Atualizar a lista de clientes
+				await fetchCustomers();
+				// Atualizar o cliente selecionado
+				const updatedCustomer = await getCustomer(customerId);
+				setSelectedCustomer(updatedCustomer);
+			} catch (error) {
+				console.error("❌ Erro ao atualizar cliente:", error);
+				alert(
+					"Erro ao atualizar cliente. Verifique os dados e tente novamente."
+				);
 			}
-		} catch (error) {
-			console.error("Erro ao atualizar cliente:", error);
-		}
-	};
+		},
+		[updateCustomerFromDTO, fetchCustomers, getCustomer]
+	);
 
-	const handleDeleteCustomer = async () => {
-		try {
-			if (
-				selectedCustomer?.id &&
-				window.confirm("Tem certeza que deseja excluir este cliente?")
-			) {
-				await deleteCustomer(selectedCustomer.id);
-				setIsDetailOpen(false);
-				// Recarregar lista de clientes acontece automaticamente pelo hook useCustomers
+	const handleDeleteCustomer = useCallback(
+		async (customerId: string) => {
+			try {
+				console.log("🗑️ Excluindo cliente:", customerId);
+				await deleteCustomer(customerId);
+				console.log("✅ Cliente excluído com sucesso");
+				// Fechar o sheet se o cliente excluído estiver aberto
+				if (selectedCustomer?.id === customerId) {
+					setIsDetailSheetOpen(false);
+					setSelectedCustomer(null);
+				}
+				// Atualizar a lista de clientes
+				await fetchCustomers();
+			} catch (error) {
+				console.error("❌ Erro ao excluir cliente:", error);
+				alert("Erro ao excluir cliente. Verifique o console.");
 			}
-		} catch (error) {
-			console.error("Erro ao excluir cliente:", error);
-		}
-	};
-
-	const handleOpenDetails = (customer: Customer) => {
-		setSelectedCustomer(customer);
-		setIsEditing(false);
-		setActiveTab("details");
-		setIsDetailOpen(true);
-	};
-
-	const handleEditCustomer = () => {
-		if (selectedCustomer) {
-			form.reset({
-				name: selectedCustomer.name,
-				email: selectedCustomer.email,
-				phone: selectedCustomer.phone || "",
-				document: selectedCustomer.document || "",
-				docType: selectedCustomer.docType || "",
-				country: selectedCustomer.country || "",
-			});
-			setIsEditing(true);
-		}
-	};
+		},
+		[deleteCustomer, fetchCustomers, selectedCustomer]
+	);
 
 	// Definição das colunas
-	const columns: ColumnDef<Customer>[] = [
+	const columns: ColumnDef<CustomerDisplay>[] = [
 		{
 			accessorKey: "name",
 			header: ({ column }) => (
@@ -305,7 +290,7 @@ export function CustomersPage() {
 				</div>
 			),
 			cell: ({ row }) => (
-				<div className="font-medium">{row.getValue("name") || "---"}</div>
+				<div className="font-medium">{row.getValue("name")}</div>
 			),
 		},
 		{
@@ -321,13 +306,15 @@ export function CustomersPage() {
 					</Button>
 				</div>
 			),
-			cell: ({ row }) => <div>{row.getValue("email")}</div>,
+			cell: ({ row }) => (
+				<div className="lowercase">{row.getValue("email")}</div>
+			),
 		},
 		{
-			accessorKey: "document",
+			accessorKey: "phone",
 			header: ({ column }) => (
 				<div className="flex">
-					<FilterInput column={column} placeholder="CPF/CNPJ" />
+					<FilterInput column={column} placeholder="Telefone" />
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
@@ -336,13 +323,57 @@ export function CustomersPage() {
 					</Button>
 				</div>
 			),
-			cell: ({ row }) => <div>{row.getValue("document") || "---"}</div>,
+			cell: ({ row }) => {
+				const phone = row.getValue("phone") as string;
+				return <div>{phone || "-"}</div>;
+			},
+		},
+		{
+			accessorKey: "taxId",
+			header: ({ column }) => (
+				<div className="flex">
+					<FilterInput column={column} placeholder="Documento" />
+					<Button
+						variant="ghost"
+						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+					>
+						<ArrowUpDown className="h-4 w-4" />
+					</Button>
+				</div>
+			),
+			cell: ({ row }) => {
+				const taxId = row.getValue("taxId") as string;
+				const taxIdType = row.original.taxIdType;
+				return (
+					<div className="font-mono">
+						{taxId} ({formatDocType(taxIdType)})
+					</div>
+				);
+			},
+		},
+		{
+			accessorKey: "country",
+			header: ({ column }) => (
+				<div className="flex">
+					<FilterInput column={column} placeholder="País" />
+					<Button
+						variant="ghost"
+						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+					>
+						<ArrowUpDown className="h-4 w-4" />
+					</Button>
+				</div>
+			),
+			cell: ({ row }) => {
+				const countryCode = row.getValue("country") as string;
+				return <div>{formatCountry(countryCode)}</div>;
+			},
 		},
 		{
 			accessorKey: "createdAt",
 			header: ({ column }) => (
 				<div className="flex">
-					<FilterInput column={column} placeholder="Data" />
+					<span className="text-sm">Data de Criação</span>
 					<Button
 						variant="ghost"
 						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
@@ -353,9 +384,7 @@ export function CustomersPage() {
 			),
 			cell: ({ row }) => {
 				const date = row.getValue("createdAt") as string;
-				return (
-					<div>{date ? new Date(date).toLocaleDateString("pt-BR") : "---"}</div>
-				);
+				return <div className="text-sm">{formatDate(date)}</div>;
 			},
 		},
 		{
@@ -393,28 +422,35 @@ export function CustomersPage() {
 			),
 			cell: ({ row }) => {
 				const customer = row.original;
+
 				return (
-					<div className="text-right" onClick={(e) => e.stopPropagation()}>
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<Button variant="ghost" className="h-8 w-8 p-0">
-									<span className="sr-only">Abrir menu</span>
-									<MoreHorizontal className="h-4 w-4" />
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end">
-								<DropdownMenuLabel>Ações</DropdownMenuLabel>
-								<DropdownMenuItem onClick={() => handleOpenDetails(customer)}>
-									Ver detalhes
-								</DropdownMenuItem>
-								<DropdownMenuSeparator />
-								<DropdownMenuItem
-									onClick={() => navigator.clipboard.writeText(customer.id)}
-								>
-									Copiar ID
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
+					<div className="flex items-center justify-end gap-2">
+						<Button
+							variant="ghost"
+							size="icon"
+							onClick={(e) => {
+								e.stopPropagation();
+								handleViewCustomer(customer.id);
+							}}
+							title="Visualizar cliente"
+						>
+							<Eye className="h-4 w-4" />
+						</Button>
+						<Button
+							variant="ghost"
+							size="icon"
+							onClick={async (e) => {
+								e.stopPropagation();
+								if (
+									window.confirm("Tem certeza que deseja excluir este cliente?")
+								) {
+									await handleDeleteCustomer(customer.id);
+								}
+							}}
+							title="Excluir cliente"
+						>
+							<Trash className="h-4 w-4" />
+						</Button>
 					</div>
 				);
 			},
@@ -422,7 +458,7 @@ export function CustomersPage() {
 	];
 
 	const table = useReactTable({
-		data: customers || [],
+		data: customers,
 		columns,
 		onSortingChange: setSorting,
 		onColumnFiltersChange: setColumnFilters,
@@ -440,13 +476,43 @@ export function CustomersPage() {
 		},
 	});
 
+	// Mostrar loading
 	if (loading) {
-		return <div className="p-4">Carregando...</div>;
+		return (
+			<div className="flex-1 bg-white p-6">
+				<div className="max-w-[1200px] mx-auto">
+					<div className="flex items-center justify-center h-64">
+						<div className="text-center">
+							<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+							<p className="text-gray-600">Carregando clientes...</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		);
 	}
 
+	// Mostrar erro
 	if (error) {
 		return (
-			<div className="p-4 text-red-500">Erro ao carregar clientes: {error}</div>
+			<div className="flex-1 bg-white p-6">
+				<div className="max-w-[1200px] mx-auto">
+					<div className="flex items-center justify-center h-64">
+						<div className="text-center">
+							<p className="text-red-600 mb-4">❌ Erro: {error}</p>
+							<Button
+								onClick={() => {
+									console.log("🔄 Recarregando clientes...");
+									fetchCustomers();
+								}}
+								variant="outline"
+							>
+								Tentar Novamente
+							</Button>
+						</div>
+					</div>
+				</div>
+			</div>
 		);
 	}
 
@@ -455,64 +521,91 @@ export function CustomersPage() {
 			<div className="max-w-[1200px] mx-auto">
 				<div className="flex items-center justify-between mb-8">
 					<div className="flex items-center gap-2">
-						<h1 className="text-2xl font-semibold">Meus Clientes</h1>
-						<span className="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full">
-							Beta
-						</span>
+						<h1 className="text-2xl font-semibold text-gray-900">Clientes</h1>
+						{customers.length > 0 && (
+							<span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">
+								{customers.length} cliente{customers.length !== 1 ? "s" : ""}
+							</span>
+						)}
+					</div>
+					<div className="flex items-center gap-2">
+						<Button
+							onClick={handleNewCustomer}
+							className="bg-[--n-active] hover:bg-[--n-active]/90 text-white"
+						>
+							<Plus className="h-4 w-4 mr-2" />
+							Novo Cliente
+						</Button>
 					</div>
 				</div>
 
-				<div className="rounded-md border-none">
-					<Table className="mt-4">
-						<TableHeader className="border-b-1 border-b-gray-100 pb-4">
-							{table.getHeaderGroups().map((headerGroup) => (
-								<TableRow key={headerGroup.id} className="border-b-0">
-									{headerGroup.headers.map((header) => (
-										<TableHead key={header.id} className="pb-4">
-											{header.isPlaceholder
-												? null
-												: flexRender(
-														header.column.columnDef.header,
-														header.getContext()
-												  )}
-										</TableHead>
-									))}
-								</TableRow>
-							))}
-						</TableHeader>
-						<TableBody className="pt-4">
-							{table.getRowModel().rows?.length ? (
-								table.getRowModel().rows.map((row, index) => (
-									<TableRow
-										key={row.id}
-										data-state={row.getIsSelected() && "selected"}
-										className={`hover:bg-gray-50 ${index === 0 ? "pt-4" : ""}`}
-										onClick={() => handleOpenDetails(row.original)}
-										style={{ cursor: "pointer" }}
-									>
-										{row.getVisibleCells().map((cell) => (
-											<TableCell key={cell.id}>
-												{flexRender(
-													cell.column.columnDef.cell,
-													cell.getContext()
-												)}
-											</TableCell>
+				{customers.length === 0 ? (
+					<div className="text-center py-12">
+						<p className="text-gray-600 mb-4">Nenhum cliente encontrado</p>
+						<p className="text-sm text-gray-500 mb-6">
+							Crie seu primeiro cliente para começar
+						</p>
+						<Button
+							onClick={handleNewCustomer}
+							className="bg-[--n-active] hover:bg-[--n-active]/90 text-white"
+						>
+							<Plus className="h-4 w-4 mr-2" />
+							Criar Primeiro Cliente
+						</Button>
+					</div>
+				) : (
+					<div className="rounded-md border-none">
+						<Table className="mt-4">
+							<TableHeader className="border-b-1 border-b-gray-100 pb-4">
+								{table.getHeaderGroups().map((headerGroup) => (
+									<TableRow key={headerGroup.id} className="border-b-0">
+										{headerGroup.headers.map((header) => (
+											<TableHead key={header.id} className="pb-4">
+												{header.isPlaceholder
+													? null
+													: flexRender(
+															header.column.columnDef.header,
+															header.getContext()
+													  )}
+											</TableHead>
 										))}
 									</TableRow>
-								))
-							) : (
-								<TableRow>
-									<TableCell
-										colSpan={columns.length}
-										className="h-24 text-center"
-									>
-										Nenhum cliente encontrado.
-									</TableCell>
-								</TableRow>
-							)}
-						</TableBody>
-					</Table>
-				</div>
+								))}
+							</TableHeader>
+							<TableBody className="pt-4">
+								{table.getRowModel().rows?.length ? (
+									table.getRowModel().rows.map((row, index) => (
+										<TableRow
+											key={row.id}
+											data-state={row.getIsSelected() && "selected"}
+											className={`hover:bg-gray-50 ${
+												index === 0 ? "pt-4" : ""
+											}`}
+										>
+											{row.getVisibleCells().map((cell) => (
+												<TableCell key={cell.id}>
+													{flexRender(
+														cell.column.columnDef.cell,
+														cell.getContext()
+													)}
+												</TableCell>
+											))}
+										</TableRow>
+									))
+								) : (
+									<TableRow>
+										<TableCell
+											colSpan={columns.length}
+											className="h-24 text-center"
+										>
+											Nenhum resultado encontrado nos filtros.
+										</TableCell>
+									</TableRow>
+								)}
+							</TableBody>
+						</Table>
+					</div>
+				)}
 				<div className="flex items-center justify-end space-x-2 py-4">
 					<div className="flex-1 text-sm text-muted-foreground">
 						{table.getFilteredSelectedRowModel().rows.length} de{" "}
@@ -539,407 +632,23 @@ export function CustomersPage() {
 				</div>
 			</div>
 
-			{/* Modal de Detalhes do Cliente */}
-			<Sheet open={isDetailOpen} onOpenChange={setIsDetailOpen}>
-				<SheetContent
-					side="right"
-					className="sm:max-w-xl overflow-y-auto border-l p-6 shadow-lg animate-slideIn"
-				>
-					<SheetHeader>
-						<SheetTitle>
-							{isEditing ? "Editar Cliente" : "Detalhes do Cliente"}
-						</SheetTitle>
-					</SheetHeader>
+			{/* Sheet para criação de novo cliente */}
+			<CreateCustomerSheet
+				open={isCreateSheetOpen}
+				onOpenChange={setIsCreateSheetOpen}
+				onSubmit={handleCreateCustomer}
+				loading={false}
+			/>
 
-					{customerLoading ? (
-						<div className="py-10 text-center">Carregando informações...</div>
-					) : selectedCustomer ? (
-						<>
-							{!isEditing ? (
-								<>
-									<div className="flex items-center justify-between mt-6 mb-4">
-										<div>
-											<h2 className="text-xl font-bold">
-												{selectedCustomer.name}
-											</h2>
-											<p className="text-sm text-muted-foreground">
-												{selectedCustomer.email} · Criado em{" "}
-												{new Date(
-													selectedCustomer.createdAt
-												).toLocaleDateString("pt-BR")}
-											</p>
-										</div>
-										<div className="flex gap-2">
-											<Button
-												variant="outline"
-												size="sm"
-												onClick={handleEditCustomer}
-											>
-												<Edit className="h-3.5 w-3.5 mr-1" />
-												Editar
-											</Button>
-											<Button
-												variant="destructive"
-												size="sm"
-												onClick={handleDeleteCustomer}
-											>
-												<Trash className="h-3.5 w-3.5 mr-1" />
-												Excluir
-											</Button>
-										</div>
-									</div>
-
-									<Tabs value={activeTab} onValueChange={setActiveTab}>
-										<TabsList className="grid w-full grid-cols-4">
-											<TabsTrigger value="details">Dados</TabsTrigger>
-											<TabsTrigger value="products">Produtos</TabsTrigger>
-											<TabsTrigger value="subscriptions">
-												Assinaturas
-											</TabsTrigger>
-											<TabsTrigger value="invoices">Faturas</TabsTrigger>
-										</TabsList>
-
-										<TabsContent value="details" className="mt-4">
-											<Card>
-												<CardContent className="pt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-													<div>
-														<h3 className="text-sm font-medium text-muted-foreground">
-															Nome
-														</h3>
-														<p className="text-base">{selectedCustomer.name}</p>
-													</div>
-													<div>
-														<h3 className="text-sm font-medium text-muted-foreground">
-															Email
-														</h3>
-														<p className="text-base">
-															{selectedCustomer.email}
-														</p>
-													</div>
-													<div>
-														<h3 className="text-sm font-medium text-muted-foreground">
-															Telefone
-														</h3>
-														<p className="text-base">
-															{selectedCustomer.phone || "---"}
-														</p>
-													</div>
-													<div>
-														<h3 className="text-sm font-medium text-muted-foreground">
-															Documento
-														</h3>
-														<p className="text-base">
-															{selectedCustomer.document || "---"}
-														</p>
-													</div>
-													<div>
-														<h3 className="text-sm font-medium text-muted-foreground">
-															Tipo de Documento
-														</h3>
-														<p className="text-base">
-															{selectedCustomer.docType || "---"}
-														</p>
-													</div>
-													<div>
-														<h3 className="text-sm font-medium text-muted-foreground">
-															País
-														</h3>
-														<p className="text-base">
-															{selectedCustomer.country || "---"}
-														</p>
-													</div>
-													<div>
-														<h3 className="text-sm font-medium text-muted-foreground">
-															ID
-														</h3>
-														<p className="text-sm font-mono">
-															{selectedCustomer.id}
-														</p>
-													</div>
-													<div>
-														<h3 className="text-sm font-medium text-muted-foreground">
-															Data de Criação
-														</h3>
-														<p className="text-base">
-															{new Date(
-																selectedCustomer.createdAt
-															).toLocaleDateString("pt-BR")}
-														</p>
-													</div>
-												</CardContent>
-											</Card>
-										</TabsContent>
-
-										<TabsContent value="products" className="mt-4">
-											<Card>
-												<CardContent className="pt-6">
-													<p className="text-muted-foreground">
-														Nenhum produto relacionado a este cliente.
-													</p>
-												</CardContent>
-											</Card>
-										</TabsContent>
-
-										<TabsContent value="subscriptions" className="mt-4">
-											<Card>
-												<CardContent className="pt-6">
-													<p className="text-muted-foreground">
-														Nenhuma assinatura ativa para este cliente.
-													</p>
-												</CardContent>
-											</Card>
-										</TabsContent>
-
-										<TabsContent value="invoices" className="mt-4">
-											<Card>
-												<CardContent className="pt-6">
-													<p className="text-muted-foreground">
-														Nenhuma fatura gerada para este cliente.
-													</p>
-												</CardContent>
-											</Card>
-										</TabsContent>
-									</Tabs>
-								</>
-							) : (
-								<div className="mt-6">
-									<Form {...form}>
-										<form
-											onSubmit={form.handleSubmit(handleUpdateCustomer)}
-											className="space-y-6"
-										>
-											<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-												<FormField
-													control={form.control}
-													name="name"
-													render={({ field }) => (
-														<FormItem>
-															<FormLabel>Nome</FormLabel>
-															<FormControl>
-																<Input placeholder="Nome completo" {...field} />
-															</FormControl>
-															<FormMessage />
-														</FormItem>
-													)}
-												/>
-
-												<FormField
-													control={form.control}
-													name="email"
-													render={({ field }) => (
-														<FormItem>
-															<FormLabel>Email</FormLabel>
-															<FormControl>
-																<Input
-																	placeholder="email@exemplo.com"
-																	{...field}
-																/>
-															</FormControl>
-															<FormMessage />
-														</FormItem>
-													)}
-												/>
-
-												<FormField
-													control={form.control}
-													name="phone"
-													render={({ field }) => (
-														<FormItem>
-															<FormLabel>Telefone</FormLabel>
-															<FormControl>
-																<Input
-																	placeholder="(00) 00000-0000"
-																	{...field}
-																/>
-															</FormControl>
-															<FormMessage />
-														</FormItem>
-													)}
-												/>
-
-												<FormField
-													control={form.control}
-													name="document"
-													render={({ field }) => (
-														<FormItem>
-															<FormLabel>Documento (CPF/CNPJ)</FormLabel>
-															<FormControl>
-																<Input
-																	placeholder="000.000.000-00"
-																	{...field}
-																/>
-															</FormControl>
-															<FormMessage />
-														</FormItem>
-													)}
-												/>
-
-												<FormField
-													control={form.control}
-													name="docType"
-													render={({ field }) => (
-														<FormItem>
-															<FormLabel>Tipo de Documento</FormLabel>
-															<FormControl>
-																<Input placeholder="CPF/CNPJ" {...field} />
-															</FormControl>
-															<FormMessage />
-														</FormItem>
-													)}
-												/>
-
-												<FormField
-													control={form.control}
-													name="country"
-													render={({ field }) => (
-														<FormItem>
-															<FormLabel>País</FormLabel>
-															<FormControl>
-																<Input placeholder="País" {...field} />
-															</FormControl>
-															<FormMessage />
-														</FormItem>
-													)}
-												/>
-											</div>
-
-											<SheetFooter>
-												<Button
-													type="button"
-													variant="outline"
-													onClick={() => setIsEditing(false)}
-												>
-													Cancelar
-												</Button>
-												<Button type="submit">Salvar Alterações</Button>
-											</SheetFooter>
-										</form>
-									</Form>
-								</div>
-							)}
-						</>
-					) : null}
-				</SheetContent>
-			</Sheet>
-
-			{/* Modal de Novo Cliente */}
-			<Sheet open={isNewOpen} onOpenChange={setIsNewOpen}>
-				<SheetContent
-					side="right"
-					className="sm:max-w-xl overflow-y-auto border-l p-6 shadow-lg animate-slideIn"
-				>
-					<SheetHeader>
-						<SheetTitle>Novo Cliente</SheetTitle>
-					</SheetHeader>
-
-					<div className="mt-6">
-						<Form {...form}>
-							<form
-								onSubmit={form.handleSubmit(handleCreateCustomer)}
-								className="space-y-6"
-							>
-								<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-									<FormField
-										control={form.control}
-										name="name"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Nome</FormLabel>
-												<FormControl>
-													<Input placeholder="Nome completo" {...field} />
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-
-									<FormField
-										control={form.control}
-										name="email"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Email</FormLabel>
-												<FormControl>
-													<Input placeholder="email@exemplo.com" {...field} />
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-
-									<FormField
-										control={form.control}
-										name="phone"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Telefone</FormLabel>
-												<FormControl>
-													<Input placeholder="(00) 00000-0000" {...field} />
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-
-									<FormField
-										control={form.control}
-										name="document"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Documento (CPF/CNPJ)</FormLabel>
-												<FormControl>
-													<Input placeholder="000.000.000-00" {...field} />
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-
-									<FormField
-										control={form.control}
-										name="docType"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Tipo de Documento</FormLabel>
-												<FormControl>
-													<Input placeholder="CPF/CNPJ" {...field} />
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-
-									<FormField
-										control={form.control}
-										name="country"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>País</FormLabel>
-												<FormControl>
-													<Input placeholder="País" {...field} />
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-								</div>
-
-								<SheetFooter>
-									<SheetClose asChild>
-										<Button type="button" variant="outline">
-											Cancelar
-										</Button>
-									</SheetClose>
-									<Button type="submit">
-										<Save className="h-4 w-4 mr-2" />
-										Salvar Cliente
-									</Button>
-								</SheetFooter>
-							</form>
-						</Form>
-					</div>
-				</SheetContent>
-			</Sheet>
+			{/* Sheet para detalhes do cliente */}
+			<CustomerDetailSheet
+				open={isDetailSheetOpen}
+				onOpenChange={setIsDetailSheetOpen}
+				customer={selectedCustomer}
+				onUpdate={handleUpdateCustomer}
+				onDelete={handleDeleteCustomer}
+				loading={false}
+			/>
 		</div>
 	);
 }

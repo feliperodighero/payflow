@@ -3,6 +3,26 @@ import { Customer } from "../types";
 import authService from "./authService";
 import { AxiosError } from "axios";
 
+// DTO para criação de cliente a partir do modal
+export interface CreateCustomerDTO {
+	name: string;
+	email: string;
+	phone?: string;
+	taxId: string;
+	taxIdType: string;
+	country: string;
+}
+
+// DTO para atualização de cliente
+export interface UpdateCustomerDTO {
+	name?: string;
+	email?: string;
+	phone?: string;
+	taxId?: string;
+	taxIdType?: string;
+	country?: string;
+}
+
 interface UserWithOrganization {
 	id: string;
 	email: string;
@@ -137,6 +157,29 @@ export const customerService = {
 		}
 	},
 
+	async createFromDTO(customerData: CreateCustomerDTO): Promise<Customer> {
+		try {
+			// Verificar e renovar acesso à organização
+			const hasOrgAccess = await authService.checkOrganizationAccess();
+			if (!hasOrgAccess) {
+				console.error(
+					"[customerService] Sem acesso à organização para criar cliente"
+				);
+				throw new Error(
+					"Você não tem acesso à organização. Por favor, faça login novamente."
+				);
+			}
+
+			console.log("[customerService] Criando cliente via DTO:", customerData);
+
+			const response = await api.post("/customers", customerData);
+			return response.data;
+		} catch (error) {
+			console.error("[customerService] Erro ao criar cliente via DTO:", error);
+			throw error;
+		}
+	},
+
 	async update(id: string, customer: Partial<Customer>): Promise<Customer> {
 		try {
 			// Verificar e renovar acesso à organização
@@ -155,6 +198,38 @@ export const customerService = {
 		} catch (error) {
 			console.error(
 				`[customerService] Erro ao atualizar cliente ${id}:`,
+				error
+			);
+			throw error;
+		}
+	},
+
+	async updateFromDTO(
+		id: string,
+		customerData: UpdateCustomerDTO
+	): Promise<Customer> {
+		try {
+			// Verificar e renovar acesso à organização
+			const hasOrgAccess = await authService.checkOrganizationAccess();
+			if (!hasOrgAccess) {
+				console.error(
+					`[customerService] Sem acesso à organização para atualizar cliente ${id}`
+				);
+				throw new Error(
+					"Você não tem acesso à organização. Por favor, faça login novamente."
+				);
+			}
+
+			console.log(
+				`[customerService] Atualizando cliente ${id} via DTO:`,
+				customerData
+			);
+
+			const response = await api.put(`/customers/${id}`, customerData);
+			return response.data;
+		} catch (error) {
+			console.error(
+				`[customerService] Erro ao atualizar cliente ${id} via DTO:`,
 				error
 			);
 			throw error;

@@ -2,7 +2,6 @@ import { Route, Navigate } from "react-router-dom";
 
 // Customer Pages
 import { CustomersPage } from "@/pages/customers";
-import { NewCustomerPage } from "@/pages/customers/new";
 import { CustomerDetailPage } from "@/pages/customers/[id]";
 
 // Invoice Pages
@@ -23,11 +22,6 @@ export const PrivateRoutes = [
 
 	// Rotas de customers
 	<Route key="customers" path="/customers" element={<CustomersPage />} />,
-	<Route
-		key="customers-new"
-		path="/customers/new"
-		element={<NewCustomerPage />}
-	/>,
 	<Route
 		key="customers-detail"
 		path="/customers/:id"

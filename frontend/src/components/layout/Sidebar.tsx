@@ -11,7 +11,6 @@ import {
 	Package,
 	Building,
 	UserRound,
-	CreditCard as CardIcon,
 } from "lucide-react";
 import UserMenu from "./UserMenu";
 
@@ -162,16 +161,7 @@ export function Sidebar({ items }: SidebarProps) {
 					<div className="h-screen w-[200px] flex flex-col bg-[#F5F6FA] border-gray-200">
 						<div className="p-4">
 							{/* Botão New baseado no contexto */}
-							{activeItem.name === "Clientes" ||
-							activeItem.name === "Customers" ? (
-								<Link
-									to="/customers/new"
-									className="flex items-center justify-center w-full px-4 py-2 bg-[--n-active] text-white rounded-lg transition-colors"
-								>
-									<Plus size={20} className="mr-2" />
-									<span>Novo Cliente</span>
-								</Link>
-							) : activeItem.name === "Pagamentos" ? (
+							{activeItem.name === "Pagamentos" ? (
 								<Link
 									to="/invoices/new"
 									className="flex items-center justify-center w-full px-4 py-2 bg-[--n-active] text-white rounded-lg transition-colors"

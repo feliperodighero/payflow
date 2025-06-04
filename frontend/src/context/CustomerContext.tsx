@@ -8,7 +8,11 @@ import React, {
 import { Customer } from "../types";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "../services/queryClient";
-import { customerService } from "../services/customerService";
+import {
+	customerService,
+	CreateCustomerDTO,
+	UpdateCustomerDTO,
+} from "../services/customerService";
 import useAuth from "../hooks/useAuth";
 
 interface CustomerContextData {
@@ -20,9 +24,14 @@ interface CustomerContextData {
 	createCustomer: (
 		customer: Omit<Customer, "id" | "createdAt" | "updatedAt" | "organization">
 	) => Promise<Customer>;
+	createCustomerFromDTO: (customerData: CreateCustomerDTO) => Promise<Customer>;
 	updateCustomer: (
 		id: string,
 		customer: Partial<Customer>
+	) => Promise<Customer>;
+	updateCustomerFromDTO: (
+		id: string,
+		customerData: UpdateCustomerDTO
 	) => Promise<Customer>;
 	deleteCustomer: (id: string) => Promise<void>;
 	hasOrganizationAccess: boolean;
@@ -105,8 +114,12 @@ export function CustomerProvider({ children }: CustomerProviderProps) {
 				fetchCustomers,
 				getCustomer,
 				createCustomer: async (customer) => customerService.create(customer),
+				createCustomerFromDTO: async (customerData) =>
+					customerService.createFromDTO(customerData),
 				updateCustomer: async (id, customer) =>
 					customerService.update(id, customer),
+				updateCustomerFromDTO: async (id, customerData) =>
+					customerService.updateFromDTO(id, customerData),
 				deleteCustomer: async (id) => customerService.delete(id),
 				hasOrganizationAccess,
 			}}
