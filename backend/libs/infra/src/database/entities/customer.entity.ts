@@ -5,13 +5,17 @@ import {
     CreateDateColumn,
     UpdateDateColumn,
     ManyToOne,
-    OneToMany
+    OneToMany,
+    Unique,
+    JoinColumn
 } from "typeorm";
 import { Organization } from "./organization.entity";
 import { Subscription } from "./subscription.entity";
 import { Invoice } from "./invoice.entity";
 
 @Entity("customers")
+@Unique(['email', 'organizationId'])
+@Unique(['taxId', 'organizationId'])
 export class Customer {
     @PrimaryGeneratedColumn("uuid")
     id: string;
@@ -19,7 +23,7 @@ export class Customer {
     @Column()
     name: string;
 
-    @Column({ unique: true })
+    @Column()
     email: string;
 
     @Column({ nullable: true })
@@ -31,7 +35,7 @@ export class Customer {
     @Column()
     taxIdType: string; // 'cnpj', 'cpf', 'passport'
 
-    @Column({ unique: true })
+    @Column()
     taxId: string;
 
     @CreateDateColumn()
@@ -40,7 +44,11 @@ export class Customer {
     @UpdateDateColumn()
     updatedAt: Date;
 
+    @Column()
+    organizationId: string;
+
     @ManyToOne(() => Organization, (organization) => organization.customers, { onDelete: "CASCADE" })
+    @JoinColumn({ name: 'organizationId' })
     organization: Organization;
 
     @OneToMany(() => Subscription, (subscription) => subscription.customer)

@@ -17,7 +17,7 @@ export class Subscription {
     @PrimaryGeneratedColumn("uuid")
     id: string;
 
-    @Column()
+    @Column({ nullable: true })
     startDate: Date;
 
     @Column()

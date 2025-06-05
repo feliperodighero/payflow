@@ -36,6 +36,6 @@ export const databaseConfig: DataSourceOptions = {
         WebhookLog
     ],
     migrations: [join(__dirname, '../../../../dist/libs/infra/database/migrations/**/*.js')],
-    synchronize: false,
+    synchronize: true,
     logging: process.env.NODE_ENV !== 'production',
 };

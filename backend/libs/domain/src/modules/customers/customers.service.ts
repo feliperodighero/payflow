@@ -14,11 +14,14 @@ export class CustomersService {
     // Criar um customer
     async create(data: CreateCustomerDto, organizationId: string): Promise<Customer> {
         const existingCustomer = await this.customerRepository.findOne({
-            where: { email: data.email, organization: { id: organizationId } }
+            where: [
+                { email: data.email, organization: { id: organizationId } },
+                { taxId: data.taxId, organization: { id: organizationId } }
+            ],
         });
 
         if (existingCustomer) {
-            throw new BadRequestException('Customer email already registered');
+            throw new BadRequestException('Customer already registered');
         }
 
         const newCustomer = { ...data, organization: { id: organizationId } };

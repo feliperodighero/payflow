@@ -17,7 +17,7 @@ export class Notification {
     @ManyToOne(() => Subscription, (subscription) => subscription.id, { nullable: true })
     subscription: Subscription | null;
 
-    @Column()
+    @Column({ nullable: true })
     message: string;
 
     @Column()
