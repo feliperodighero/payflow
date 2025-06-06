@@ -5,12 +5,9 @@ import {
 	LayoutDashboard,
 	CreditCard,
 	Settings,
-	Plus,
 	Receipt,
 	Repeat,
 	Package,
-	Building,
-	UserRound,
 } from "lucide-react";
 import UserMenu from "./UserMenu";
 
@@ -25,7 +22,7 @@ const sidebarStyles = `
 		height: 10px;
 		background-color: transparent;
 		border-bottom-right-radius: 10px;
-		box-shadow: 5px 5px 0 5px #F5F6FA;
+		box-shadow: 5px 5px 0 5px #FFF;
 		z-index: 1;
 	}
 
@@ -38,28 +35,15 @@ const sidebarStyles = `
 		height: 10px;
 		background-color: transparent;
 		border-top-right-radius: 10px;
-		box-shadow: 5px -5px 0 5px #F5F6FA;
+		box-shadow: 5px -5px 0 5px #FFF;
 		z-index: 1;
 	}
 `;
-
-// Mapeamento de rotas secundárias para seus pais
-const routeParentMap: Record<string, string> = {
-	"/subscriptions": "/invoices",
-	"/plans": "/invoices",
-	"/profile": "/organization",
-	"/billing": "/organization",
-};
 
 interface SidebarItem {
 	name: string;
 	path: string;
 	icon?: React.ReactNode;
-	subRoutes?: {
-		name: string;
-		path: string;
-		primary?: boolean;
-	}[];
 }
 
 interface SidebarProps {
@@ -81,34 +65,24 @@ export function Sidebar({ items }: SidebarProps) {
 				return <CreditCard size={24} />;
 			case "configurações":
 				return <Settings size={24} />;
+			case "faturas":
+				return <Receipt size={24} />;
+			case "assinaturas":
+				return <Repeat size={24} />;
+			case "planos":
+				return <Package size={24} />;
 			default:
 				return null;
 		}
 	};
 
-	// Encontra o item ativo baseado na rota atual, considerando o mapeamento de rotas secundárias
-	const getActiveParentPath = (path: string) => {
-		// Verifica se a rota atual está no mapeamento de rotas secundárias
-		for (const [childPath, parentPath] of Object.entries(routeParentMap)) {
-			if (path.startsWith(childPath)) {
-				return parentPath;
-			}
-		}
-		return path;
-	};
-
-	const activeParentPath = getActiveParentPath(location.pathname);
-	const activeItem = items.find((item) =>
-		activeParentPath.startsWith(item.path)
-	);
-
 	return (
 		<>
 			{/* Estilo injetado para pseudo-elementos */}
 			<style>{sidebarStyles}</style>
-			<div className="flex h-screen ">
+			<div className="flex h-screen">
 				{/* Barra lateral principal */}
-				<div className="h-screen w-[72px] flex justify-center flex-col bg-white border-gray-200">
+				<div className="h-screen w-[72px] flex justify-center flex-col bg-[#EBECF3] border-gray-200">
 					<div className="p-3">
 						<div className="w-12 h-12 flex items-center justify-center transition-all cursor-pointer mb-2">
 							<img
@@ -121,8 +95,7 @@ export function Sidebar({ items }: SidebarProps) {
 
 					<nav className="flex-1 relative">
 						{items.map((item) => {
-							// Verifica se este item é o ativo, considerando o mapeamento de rotas secundárias
-							const isActive = activeParentPath.startsWith(item.path);
+							const isActive = location.pathname.startsWith(item.path);
 							const icon = getIcon(item.name);
 
 							return (
@@ -134,13 +107,13 @@ export function Sidebar({ items }: SidebarProps) {
 										hover:rounded-lg transition-all 
 										${
 											isActive
-												? "bg-[#F5F6FA] text-[--n-active] font-semibold active-sidebar-item"
-												: "text-[--texto-nivel-2]    hover:text-[--texto]"
+												? "bg-white  text-[--n-active] font-semibold active-sidebar-item shadow-[-8px_0_20px_-10px_rgba(0,0,0,0.15)] "
+												: "text-[--texto-nivel-2] hover:text-[--texto]"
 										}
 									`}
 								>
 									{icon && <span>{icon}</span>}
-									<div className="absolute left-[72px]  scale-0 hover:w-9 hover:h-9 group-hover:scale-100 origin-left transition-transform bg-gray-900 text-white text-sm py-2 px-3 rounded-md whitespace-nowrap z-50">
+									<div className="absolute left-[72px] scale-0 hover:w-9 hover:h-9 group-hover:scale-100 origin-left transition-transform bg-white text-white text-sm py-2 px-3 rounded-md whitespace-nowrap z-50">
 										{item.name}
 									</div>
 									{isActive && (
@@ -155,108 +128,6 @@ export function Sidebar({ items }: SidebarProps) {
 						<UserMenu />
 					</div>
 				</div>
-
-				{/* Segunda barra lateral (contextual) */}
-				{activeItem && (
-					<div className="h-screen w-[200px] flex flex-col bg-[#F5F6FA] border-gray-200">
-						<div className="p-4">
-							{/* Botão New baseado no contexto */}
-							{activeItem.name === "Pagamentos" ? (
-								<Link
-									to="/invoices/new"
-									className="flex items-center justify-center w-full px-4 py-2 bg-[--n-active] text-white rounded-lg transition-colors"
-								>
-									<Plus size={20} className="mr-2" />
-									<span>Nova Fatura</span>
-								</Link>
-							) : null}
-						</div>
-
-						<nav className="flex-1 px-3">
-							{/* Links específicos para Pagamentos */}
-							{activeItem.name === "Pagamentos" && (
-								<>
-									<Link
-										to="/invoices"
-										className={`
-											flex items-center px-4 py-2 mb-1 rounded-md transition-colors
-											${
-												location.pathname.startsWith("/invoices")
-													? "bg-white text-[--n-active] font-medium"
-													: "text-[--texto-nivel-2] hover:bg-white hover:text-[--texto]"
-											}
-										`}
-									>
-										<Receipt size={18} className="mr-2" />
-										Faturas
-									</Link>
-									<Link
-										to="/subscriptions"
-										className={`
-											flex items-center px-4 py-2 mb-1 rounded-md transition-colors
-											${
-												location.pathname.startsWith("/subscriptions")
-													? "bg-white text-[--n-active] font-medium"
-													: "text-[--texto-nivel-2] hover:bg-white hover:text-[--texto]"
-											}
-										`}
-									>
-										<Repeat size={18} className="mr-2" />
-										Assinaturas
-									</Link>
-									<Link
-										to="/plans"
-										className={`
-											flex items-center px-4 py-2 mb-1 rounded-md transition-colors
-											${
-												location.pathname.startsWith("/plans")
-													? "bg-white text-[--n-active] font-medium"
-													: "text-[--texto-nivel-2] hover:bg-white hover:text-[--texto]"
-											}
-										`}
-									>
-										<Package size={18} className="mr-2" />
-										Planos
-									</Link>
-								</>
-							)}
-
-							{/* Links específicos para Configurações */}
-							{activeItem.name === "Configurações" && (
-								<>
-									<Link
-										to="/organization"
-										className={`
-											flex items-center px-4 py-2 mb-1 rounded-md transition-colors
-											${
-												location.pathname.startsWith("/organization")
-													? "bg-white text-[--n-active] font-medium"
-													: "text-[--texto-nivel-2] hover:bg-white hover:text-[--texto]"
-											}
-										`}
-									>
-										<Building size={18} className="mr-2" />
-										Organização
-									</Link>
-									<Link
-										to="/profile"
-										className={`
-											flex items-center px-4 py-2 mb-1 rounded-md transition-colors
-											${
-												location.pathname.startsWith("/profile")
-													? "bg-white text-[--n-active] font-medium"
-													: "text-[--texto-nivel-2] hover:bg-white hover:text-[--texto]"
-											}
-										`}
-									>
-										<UserRound size={18} className="mr-2" />
-										Perfil
-									</Link>
-								</>
-							)}
-						</nav>
-					</div>
-				)}
 			</div>
 		</>
 	);
