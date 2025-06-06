@@ -16,8 +16,16 @@ const AuthenticatedLayout = () => {
 			path: "/customers",
 		},
 		{
-			name: "Pagamentos",
+			name: "Faturas",
 			path: "/invoices",
+		},
+		{
+			name: "Assinaturas",
+			path: "/subscriptions",
+		},
+		{
+			name: "Planos",
+			path: "/plans",
 		},
 		{
 			name: "Configurações",
@@ -28,7 +36,7 @@ const AuthenticatedLayout = () => {
 	return (
 		<div className="flex h-screen">
 			<Sidebar items={sidebarItems} />
-			<main className="flex overflow-auto w-full bg-white shadow-[-8px_0_20px_-10px_rgba(0,0,0,0.15)]">
+			<main className="flex overflow-auto w-full bg-white ">
 				<div className="flex-1 p-6">
 					<Routes>{PrivateRoutes}</Routes>
 				</div>
