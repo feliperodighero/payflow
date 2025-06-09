@@ -28,7 +28,7 @@ Os eventos e listeners seguem uma padronização com arquivos nomeados como [res
 \subsection{Frontend e Experiência do Usuário}
 A interface do usuário foi implementada como uma aplicação do tipo SPA (Single Page Application), conectando-se à API via chamadas RESTful com troca de dados em formato JSON. As principais telas desenvolvidas incluem login, gerenciamento de conta, cadastro de clientes e produtos, gestão de planos de assinatura e emissão de faturas.
 
-Embora não tenha sido o foco central do projeto, a experiência do usuário foi desenhada para oferecer fluidez nas interações e facilidade de navegação entre os módulos. O frontend está implantado via Vercel, permitindo atualizações contínuas durante o desenvolvimento.
+Embora não tenha sido o foco central do projeto, a experiência do usuário foi desenhada para oferecer fluidez nas interações e facilidade de navegação entre os módulos.
 
 \subsection{Integração com Gateways e API Pública}
 Até o momento, o sistema não possui integração efetiva com gateways de pagamento, embora sua arquitetura já esteja preparada para receber essas conexões. Existe um módulo de normalização de webhooks responsável por transformar os dados recebidos em recursos internos compatíveis com os padrões da aplicação, possibilitando a emissão de eventos padronizados no sistema.

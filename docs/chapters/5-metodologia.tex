@@ -5,12 +5,12 @@
 \subsection{Tecnologias e Ferramentas}
 A aplicação PayFlow é composta por três camadas principais: frontend, backend e persistência de dados. A interface do usuário foi desenvolvida utilizando React.js, com foco em padronização e usabilidade. O backend foi implementado com NestJS, um framework progressivo baseado em Node.js, que favorece a modularidade e a escalabilidade da aplicação. O banco de dados utilizado é o PostgreSQL, responsável pelo armazenamento relacional das entidades de domínio.
 
-Adicionalmente, emprega-se o RabbitMQ como sistema de mensageria para suportar uma arquitetura orientada a eventos, garantindo a comunicação assíncrona entre serviços e a desacoplagem de componentes. O serviço Resend é utilizado para o envio de e-mails transacionais de forma programática e confiável. A Supabase é empregada como plataforma Backend-as-a-Service, fornecendo, além do banco de dados PostgreSQL, serviços complementares como armazenamento de arquivos (buckets), autenticação e funções serverless. 
+Adicionalmente, emprega-se o RabbitMQ como sistema de mensageria para suportar uma arquitetura orientada a eventos, garantindo a comunicação assíncrona entre serviços e a desacoplagem de componentes. O serviço Resend é utilizado para o envio de e-mails transacionais de forma programática e confiável. A Supabase é empregada como plataforma Backend-as-a-Service, fornecendo, além do banco de dados PostgreSQL, serviços complementares como armazenamento de arquivos (buckets), autenticação e funções serverless.
 
 Durante as etapas de prototipação, ferramentas como Figma e Adobe XD foram utilizadas para o desenho das interfaces e validação de fluxos de navegação.
 
 \subsection{Estratégia de Desenvolvimento}
-O desenvolvimento foi realizado de forma modular e incremental, com foco na separação de responsabilidades entre os componentes do sistema. O versionamento do código-fonte foi gerenciado através do Git, utilizando o GitHub como repositório remoto. A organização e priorização das tarefas de desenvolvimento ocorreram por meio da ferramenta Jira, com estruturação do backlog e acompanhamento de progresso por sprints quinzenais.
+O desenvolvimento foi realizado de forma modular e incremental, com foco na separação de responsabilidades entre os componentes do sistema. O versionamento do código-fonte foi gerenciado através do Git, utilizando o GitHub como repositório remoto. A organização e priorização das tarefas de desenvolvimento ocorreram por meio da ferramenta Jira, com estruturação do backlog e acompanhamento de progresso.
 
 A comunicação entre o frontend e o backend ocorre via API RESTful, utilizando o formato JSON para intercâmbio de dados. Essa abordagem garante interoperabilidade entre sistemas e facilita a integração com serviços externos.
 
