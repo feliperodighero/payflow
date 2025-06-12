@@ -1,20 +1,33 @@
 % !TEX root = main.tex
 
 \section{Materiais e Métodos}
-
+Para a construção do sistema proposto, foram adotadas tecnologias e estratégias alinhadas com os objetivos de modularidade, escalabilidade e segurança. Esta seção descreve os recursos utilizados, os padrões seguidos durante o desenvolvimento e a organização das camadas da aplicação.
 \subsection{Tecnologias e Ferramentas}
-A aplicação PayFlow é composta por três camadas principais: frontend, backend e persistência de dados. A interface do usuário foi desenvolvida utilizando React.js, com foco em padronização e usabilidade. O backend foi implementado com NestJS, um framework progressivo baseado em Node.js, que favorece a modularidade e a escalabilidade da aplicação. O banco de dados utilizado é o PostgreSQL, responsável pelo armazenamento relacional das entidades de domínio.
+O sistema foi desenvolvido com uma stack moderna e coerente com os requisitos de escalabilidade e automação. Destacam-se:
 
-Adicionalmente, emprega-se o RabbitMQ como sistema de mensageria para suportar uma arquitetura orientada a eventos, garantindo a comunicação assíncrona entre serviços e a desacoplagem de componentes. O serviço Resend é utilizado para o envio de e-mails transacionais de forma programática e confiável. A Supabase é empregada como plataforma Backend-as-a-Service, fornecendo, além do banco de dados PostgreSQL, serviços complementares como armazenamento de arquivos (buckets), autenticação e funções serverless.
-
-Durante as etapas de prototipação, ferramentas como Figma e Adobe XD foram utilizadas para o desenho das interfaces e validação de fluxos de navegação.
+\begin{itemize}
+    \item \textbf{TypeScript}: Linguagem que adiciona tipagem estática ao JavaScript, melhorando a manutenção e a legibilidade do código.
+    \item \textbf{NestJS}: Framework Node.js para construção de aplicações escaláveis e modulares, adotando uma arquitetura e orientada a eventos e serviços.
+    \item \textbf{PostgreSQL}: Banco de dados relacional, escolhido pela robustez e suporte a transações complexas.
+    \item \textbf{Redis}: Utilizado como cache para otimização de consultas frequentes e armazenamento temporário de dados.
+    \item \textbf{RabbitMQ}: Broker de mensagens que facilita a comunicação assíncrona entre os serviços do sistema, promovendo desacoplamento e escalabilidade.
+    \item \textbf{Supabase}: Plataforma Backend-as-a-Service (BaaS) que fornece autenticação, banco de dados e armazenamento.
+    \item \textbf{Resend}: Serviço de envio de e-mails, integrado para notificações e comunicações com usuários.
+    \item \textbf{React.js}: Biblioteca JavaScript para construção de interfaces de usuário dinâmicas e responsivas, utilizada no frontend do sistema.
+    \item \textbf{Docker}: Ferramenta para containerização, garantindo consistência no ambiente de desenvolvimento e produção.
+\end{itemize}
 
 \subsection{Estratégia de Desenvolvimento}
-O desenvolvimento foi realizado de forma modular e incremental, com foco na separação de responsabilidades entre os componentes do sistema. O versionamento do código-fonte foi gerenciado através do Git, utilizando o GitHub como repositório remoto. A organização e priorização das tarefas de desenvolvimento ocorreram por meio da ferramenta Jira, com estruturação do backlog e acompanhamento de progresso.
-
-A comunicação entre o frontend e o backend ocorre via API RESTful, utilizando o formato JSON para intercâmbio de dados. Essa abordagem garante interoperabilidade entre sistemas e facilita a integração com serviços externos.
+Adotou-se uma abordagem incremental e modular, com versionamento via GitHub e organização de tarefas no Jira. A comunicação entre camadas seguiu o padrão RESTful com uso de JSON, e a priorização de tarefas visou garantir separação de responsabilidades desde o início.
 
 \subsection{Padrões e Boas Práticas}
-Foram aplicados diversos padrões de projeto com o objetivo de garantir a manutenibilidade, escalabilidade e clareza do código. Entre os principais, destacam-se o Repository Pattern para abstração da persistência de dados, o uso de Service Layers para encapsular regras de negócio, e a prática de Dependency Injection nativa do NestJS para promover o baixo acoplamento entre os módulos. Além disso, Dynamic Providers foram utilizados para configuração flexível de dependências em tempo de execução.
+Aplicaram-se práticas como:
 
-A arquitetura do sistema adota fortemente os princípios de Domain-Driven Design (DDD), com uma modelagem centrada nas regras e comportamentos do domínio da cobrança. A comunicação entre serviços é baseada em eventos, promovendo um estilo arquitetural Event-Driven, que favorece a extensibilidade e a reatividade da aplicação frente a novas funcionalidades e integrações.
+\begin{itemize}
+    \item \textbf{Domain-Driven Design (DDD)}: Para modelagem do domínio e definição clara de entidades, agregados e repositórios.
+    \item \textbf{Event-Driven Architecture (EDA)}: Para desacoplamento entre serviços e melhor escalabilidade.
+    \item \textbf{Repository Pattern}: Para abstração do acesso a dados, facilitando testes e manutenção.
+    \item \textbf{Service Layer}: Para encapsulamento da lógica de negócios, promovendo reutilização e clareza.
+    \item \textbf{Dependency Injection (DI)}: Para gerenciamento de dependências e inversão de controle, fortalecendo a modularidade do código.
+    \item \textbf{Dynamic Providers}: Para flexibilidade de configuração em tempo de execução.
+\end{itemize}

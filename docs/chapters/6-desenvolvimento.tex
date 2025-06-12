@@ -1,29 +1,31 @@
 \section{Desenvolvimento}
+A seguir, são apresentados os aspectos técnicos da implementação do sistema, abrangendo sua arquitetura, estrutura interna, funcionalidades desenvolvidas e decisões tomadas ao longo do processo de construção.
 
 \subsection{Arquitetura do Sistema}
-A arquitetura do sistema adota uma abordagem de monólito modular estruturado, utilizando o framework NestJS como base. A organização segue o pipeline padrão do Nest — Middleware → Guards → Controllers → Services — e incorpora princípios de Domain-Driven Design (DDD) e Event-Driven Architecture (EDA). O sistema é dividido em dois aplicativos principais, ambos construídos com NestJS: uma API RESTful e um consumidor dedicado às mensagens da fila gerenciada por RabbitMQ.
+O sistema adota uma arquitetura modular monolítica com divisão clara entre responsabilidades. São utilizados dois aplicativos NestJS: uma API principal e um consumidor dedicado, ambos contidos em containers Docker. A aplicação é composta por seis serviços encapsulados conforme a figura a seguir:
 
-A comunicação assíncrona entre os módulos é realizada por meio de eventos nomeados com convenções baseadas em wildcards (por exemplo, invoice.created, invoice.updated). Esses eventos são publicados internamente e também derivados de integrações externas, como webhooks. O RabbitMQ é responsável por garantir a entrega e processamento dos eventos, desacoplando os produtores dos consumidores. O Redis é utilizado como camada de cache, principalmente para armazenamento temporário de tokens.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/diagrama-arquiteura.png}
+    \caption{Arquitetura do Sistema Payflow}
+    \label{fig:diagrama-arquitetura}
+\end{figure}
 
-A aplicação utiliza também o Supabase como solução de armazenamento de arquivos. Imagens e ativos usados na geração de e-mails transacionais são armazenados em buckets privados, acessíveis via URLs autenticadas.
-
-Cada módulo do sistema encapsula sua lógica de domínio, promovendo coesão e isolamento. A estrutura de diretórios respeita as camadas típicas de DDD: domain, application e infrastructure, organizadas em forma de biblioteca interna (libs/) compartilhada entre os aplicativos.
-
-% O diagrama da arquitetura geral está ilustrado na Figura~\ref{fig:arquitetura-geral}.
-
-% \begin{figure}[H]
-%     \centering
-%     \includegraphics[width=0.85\textwidth]{figs/arquitetura-geral.png}
-%     \caption{Arquitetura geral do sistema PayFlow.}
-%     \label{fig:arquitetura-geral}
-%     \end{figure}
+Cada serviço é containerizado, permitindo fácil orquestração, deploy e replicabilidade em ambientes de produção. A comunicação entre os serviços segue o padrão assíncrono por meio do RabbitMQ, com mensagens estruturadas por wildcard (ex.: invoice.created, user.registered). O Redis atua como cache para tokens e outras operações temporárias. O Supabase complementa o sistema com autenticação segura e buckets privados.
 
 \subsection{Estrutura do Backend}
-A estrutura do backend é organizada por domínios, cada um encapsulado em seu respectivo módulo, tais como InvoicesModule, SubscriptionsModule, ProductsModule, entre outros. Esses módulos mantêm sua lógica de negócio separada em arquivos de serviços, repositórios e entidades.
+A organização interna do backend segue os princípios do DDD, distribuídos em módulos como "Auth", "Customers", "Invoices", "Notifications", "Organizations", "Products", "Subscriptions" e "Users". Cada módulo contém:
 
-A aplicação principal (api) lida com autenticação, exposição dos endpoints REST e lógica de orquestração. O consumidor (consumer) é executado como uma aplicação NestJS independente, com responsabilidade exclusiva de processar mensagens provenientes do RabbitMQ. Essas mensagens contêm apenas identificadores das notificações previamente armazenadas pela API; o consumidor, então, consulta o banco de dados, interpreta o conteúdo e executa ações como envio de e-mails ou agendamentos.
+\begin{itemize}
+    \item Registro do módulo com dependências e provedores (*.module.ts);
+    \item Controladores para definição de rotas (*.controller.ts);
+    \item Serviços encapsulados (*.service.ts);
+    \item Listeners de eventos (*.listener.ts);
+    \item Repositórios (*.repository.ts);
+    \item Entidades (*.entity.ts);
+\end{itemize}
 
-Os eventos e listeners seguem uma padronização com arquivos nomeados como [resource].listener.ts, agrupados nos módulos correspondentes. A estrutura de arquivos segue a hierarquia disponível no Apêndice~\ref{apendice:estrutura-backend}.
+A camada de orquestração é executada na API, enquanto a fila de eventos é processada pelo consumer, garantindo isolamento e escalabilidade. O padrão de comunicação via eventos permite reatividade a mudanças sem acoplamento direto entre módulos.
 
 \subsection{Frontend e Experiência do Usuário}
 A interface do usuário foi implementada como uma aplicação do tipo SPA (Single Page Application), conectando-se à API via chamadas RESTful com troca de dados em formato JSON. As principais telas desenvolvidas incluem login, gerenciamento de conta, cadastro de clientes e produtos, gestão de planos de assinatura e emissão de faturas.
@@ -31,26 +33,21 @@ A interface do usuário foi implementada como uma aplicação do tipo SPA (Singl
 Embora não tenha sido o foco central do projeto, a experiência do usuário foi desenhada para oferecer fluidez nas interações e facilidade de navegação entre os módulos.
 
 \subsection{Integração com Gateways e API Pública}
-Até o momento, o sistema não possui integração efetiva com gateways de pagamento, embora sua arquitetura já esteja preparada para receber essas conexões. Existe um módulo de normalização de webhooks responsável por transformar os dados recebidos em recursos internos compatíveis com os padrões da aplicação, possibilitando a emissão de eventos padronizados no sistema.
+Até o momento, o sistema não possui integração efetiva com gateways de pagamento, embora sua arquitetura já esteja preparada para receber essas conexões. Se faz necessária a implementação de um módulo de normalização de webhooks responsável por transformar os dados recebidos em recursos internos compatíveis com os padrões da aplicação, possibilitando a emissão de eventos padronizados no sistema.
 
-A API pública ainda não está disponível para uso externo, mas a aplicação é protegida por autenticação baseada em tokens, com planos futuros de expor funcionalidades via endpoints autenticados.
-
-A documentação da API está sendo produzida com a ferramenta ApiDog. Embora ainda não publicada, é possível disponibilizar uma collection ou exportação da documentação como anexo complementar ao artigo.
+A documentação da API foi produzida com a ferramenta APIDog. Embora ainda não publicada, é possível disponibilizar a collection de requisições em formato JSON para testes e desenvolvimento de clientes externos.
 
 \subsection{Banco de Dados e Persistência}
-A camada de persistência é implementada com PostgreSQL, gerenciada via TypeORM com uso de migrações versionadas. Não há utilização de views, procedures ou triggers, mantendo a lógica de domínio centralizada na aplicação.
+A persistência de dados é gerenciada via TypeORM com migrações controladas. As entidades são normalizadas e refletem os elementos principais do domínio. Não há utilização de views, procedures ou triggers, mantendo a lógica de domínio centralizada na aplicação.
 
-As principais entidades persistidas no banco de dados incluem:
+Abaixo uma captura da modelagem ER do banco de dados:
 
-\begin{itemize}
-    \item Users — autenticação e perfil de acesso.
-    \item Organizations — unidades empresariais distintas.
-    \item Products — itens ou serviços comercializados.
-    \item Customers — destinatários das cobranças.
-    \item Subscriptions — contratos ativos com recorrência.
-    \item Invoices — cobranças emitidas.
-    \item Notifications — mensagens e alertas enviados ao usuário.
-\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/modelo-er.png}
+    \caption{Modelo ER do Banco de Dados}
+    \label{fig:modelo-er}
+\end{figure}
 
-Os arquivos relacionados (como imagens decorativas para e-mails) são armazenados em buckets privados no Supabase. As faturas em PDF, quando integradas com gateways, serão hosteadas pelas próprias plataformas de pagamento.
+
 

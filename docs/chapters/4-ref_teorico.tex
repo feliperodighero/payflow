@@ -41,5 +41,12 @@ Conforme destacado por \cite{michaltrojanowski:2024}, a integridade e autenticid
 
 Outro ponto crucial é a separação de permissões por perfis de usuário, controlando quais recursos cada tipo de usuário pode acessar, evitando acessos indevidos a informações críticas. O Payflow implementa essas práticas como parte do seu núcleo, reforçando o compromisso com segurança e conformidade com padrões modernos para software financeiro.
 
+Adicionalmente, a aplicação conta com um provedor de autenticação dinâmico, configurado com base em variáveis de ambiente. Essa abordagem permite alternar entre dois mecanismos distintos de autenticação e gestão de sessão:
+
+\begin{itemize}
+    \item \textbf{Redis + JWT Local}: Onde os tokens são gerenciados internamente com autenticação baseada em JWT e armazenamento em cache.
+    \item \textbf{Supabase}: Onde o gerenciamento da sessão, autenticação e envio de e-mails é delegado ao provedor externo.
+\end{itemize}
+
 \subsection{Bancos de Dados Relacionais}
 O PostgreSQL foi escolhido como sistema gerenciador de banco de dados por sua confiabilidade, escalabilidade e suporte a transações complexas. A modelagem das tabelas segue princípios de normalização, fundamentais para reduzir redundâncias e manter a integridade dos dados em bancos relacionais.
