@@ -19,6 +19,15 @@ interface AuthContextData {
 	signup: (data: SignupData) => Promise<ApiResponse>;
 	logout: () => Promise<void>;
 
+	// Ações OAuth
+	loginWithGoogle: () => void;
+	loginWithApple: () => void;
+	handleOAuthCallback: () => Promise<{
+		success: boolean;
+		token?: string;
+		error?: string;
+	}>;
+
 	// Ações de recuperação de senha
 	forgotPassword: (email: string) => Promise<ApiResponse>;
 	resetPassword: (token: string, newPassword: string) => Promise<ApiResponse>;
@@ -202,6 +211,44 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 		}
 	};
 
+	// Funções OAuth
+	const loginWithGoogle = (): void => {
+		authService.initiateGoogleOAuth();
+	};
+
+	const loginWithApple = (): void => {
+		authService.initiateAppleOAuth();
+	};
+
+	const handleOAuthCallback = async (): Promise<{
+		success: boolean;
+		token?: string;
+		error?: string;
+	}> => {
+		setLoading(true);
+		console.log("[Auth] Processando callback OAuth");
+
+		try {
+			const result = await authService.handleOAuthCallback();
+
+			if (result.success) {
+				// Atualiza o estado do usuário após OAuth bem-sucedido
+				const storedUser = authService.getUser();
+				if (storedUser) {
+					setUser(storedUser);
+					console.log("[Auth] Usuário autenticado via OAuth:", storedUser);
+				}
+			}
+
+			return result;
+		} catch (error) {
+			console.error("[Auth] Erro ao processar callback OAuth:", error);
+			return { success: false, error: "Erro ao processar autenticação OAuth" };
+		} finally {
+			setLoading(false);
+		}
+	};
+
 	// Função de esqueci minha senha
 	const forgotPassword = async (email: string): Promise<ApiResponse> => {
 		return authService.forgotPassword(email);
@@ -223,6 +270,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 		login,
 		signup,
 		logout,
+		loginWithGoogle,
+		loginWithApple,
+		handleOAuthCallback,
 		forgotPassword,
 		resetPassword,
 	};

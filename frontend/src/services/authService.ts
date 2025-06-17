@@ -135,6 +135,76 @@ class AuthService {
 	}
 
 	/**
+	 * Inicia o fluxo de autenticação com Google OAuth
+	 */
+	initiateGoogleOAuth(): void {
+		// Redireciona para o endpoint de OAuth do backend
+		const backendUrl = process.env.REACT_APP_API_URL || "http://localhost:3001";
+		window.location.href = `${backendUrl}/auth/google`;
+	}
+
+	/**
+	 * Inicia o fluxo de autenticação com Apple OAuth
+	 * Nota: Esta implementação é um placeholder - Apple OAuth requer configuração específica
+	 */
+	initiateAppleOAuth(): void {
+		// TODO: Implementar Apple OAuth quando necessário
+		console.warn("Apple OAuth não implementado ainda");
+		// const backendUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001';
+		// window.location.href = `${backendUrl}/auth/apple`;
+	}
+
+	/**
+	 * Processa o callback do OAuth (Google/Apple)
+	 * Esta função deve ser chamada quando o usuário retorna do provedor OAuth
+	 */
+	async handleOAuthCallback(): Promise<{
+		success: boolean;
+		token?: string;
+		error?: string;
+	}> {
+		try {
+			// Verifica se há um token nos cookies (definido pelo backend após OAuth bem-sucedido)
+			const cookies = document.cookie.split(";");
+			let accessToken = null;
+
+			for (const cookie of cookies) {
+				const [name, value] = cookie.trim().split("=");
+				if (name === "access_token") {
+					accessToken = decodeURIComponent(value);
+					break;
+				}
+			}
+
+			if (accessToken) {
+				// Salva o token
+				setToken(accessToken);
+
+				// Remove o cookie (já que agora está no localStorage)
+				document.cookie =
+					"access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+
+				// Verifica a sessão para obter dados do usuário
+				const isValid = await this.checkSession();
+
+				if (isValid) {
+					return { success: true, token: accessToken };
+				} else {
+					return {
+						success: false,
+						error: "Falha ao validar sessão após OAuth",
+					};
+				}
+			} else {
+				return { success: false, error: "Token não encontrado após OAuth" };
+			}
+		} catch (error) {
+			console.error("[authService] Erro ao processar callback OAuth:", error);
+			return { success: false, error: "Erro ao processar autenticação OAuth" };
+		}
+	}
+
+	/**
 	 * Faz logout do usuário
 	 */
 	async logout(): Promise<void> {

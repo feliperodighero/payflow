@@ -10,7 +10,7 @@ import {
   Query,
   HttpException,
   Res,
-  Req
+  Req,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthDto } from './dtos/auth.dto';
@@ -29,7 +29,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly googleOauthService: GoogleOauthService,
-  ) { }
+  ) {}
 
   @Public()
   @Post('signup')
@@ -59,7 +59,7 @@ export class AuthController {
 
   @UseGuards(GoogleOauthGuard)
   @Get('google')
-  async auth() { }
+  async auth() {}
 
   @UseGuards(GoogleOauthGuard)
   @Get('google/callback')
@@ -68,17 +68,26 @@ export class AuthController {
       throw new UnauthorizedException('No user from Google');
     }
 
-    const access_token = await this.googleOauthService.signIn(req.user);
+    try {
+      const access_token = await this.googleOauthService.signIn(req.user);
 
-    res.cookie('access_token', access_token, {
-      maxAge: 2592000000,
-      sameSite: true,
-      secure: false,
-    });
+      res.cookie('access_token', access_token, {
+        maxAge: 2592000000,
+        sameSite: true,
+        secure: false,
+      });
 
-    console.log(access_token);
+      console.log('OAuth callback successful, token:', access_token);
 
-    return access_token;
+      // Redireciona para a página de callback do frontend
+      const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+      res.redirect(`${frontendUrl}/auth/callback`);
+    } catch (error) {
+      console.error('Error in OAuth callback:', error);
+      // Em caso de erro, redireciona para login com mensagem de erro
+      const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+      res.redirect(`${frontendUrl}/login?error=oauth_error`);
+    }
   }
 
   @UseGuards(JwtAuthGuard)
@@ -128,7 +137,10 @@ export class AuthController {
       throw new UnauthorizedException('Token not found in headers');
     }
 
-    const response = await this.authService.changePassword(access_token, password);
+    const response = await this.authService.changePassword(
+      access_token,
+      password,
+    );
     return response;
   }
 

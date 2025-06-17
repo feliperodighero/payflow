@@ -7,6 +7,7 @@ import ForgotPasswordPage from "@/pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/auth/ResetPasswordPage";
 import EmailVerificationPage from "@/pages/auth/EmailVerificationPage";
 import AcceptInvitationPage from "@/pages/auth/AcceptInvitationPage";
+import OAuthCallbackPage from "@/pages/auth/OAuthCallbackPage";
 import OrganizationCreatePage from "@/pages/organization/create";
 import OrganizationChoosePage from "@/pages/organization/choose";
 
@@ -32,6 +33,11 @@ export const PublicRoutes = [
 		key="accept-invitation"
 		path="/auth/accept-invitation"
 		element={<AcceptInvitationPage />}
+	/>,
+	<Route
+		key="oauth-callback"
+		path="/auth/callback"
+		element={<OAuthCallbackPage />}
 	/>,
 	<Route
 		key="org-create"

@@ -13,7 +13,15 @@ export function LoginPage() {
 	const [resendingEmail, setResendingEmail] = useState(false);
 	const [loginSuccess, setLoginSuccess] = useState(false);
 	const [success, setSuccess] = useState<string | null>(null);
-	const { login, loading, user, isAuthenticated, debugAuthState } = useAuth();
+	const {
+		login,
+		loading,
+		user,
+		isAuthenticated,
+		debugAuthState,
+		loginWithGoogle,
+		loginWithApple,
+	} = useAuth();
 	const navigate = useNavigate();
 	const location = useLocation();
 
@@ -30,6 +38,18 @@ export function LoginPage() {
 			navigate(location.pathname, { replace: true, state: {} });
 		}
 	}, [location, navigate]);
+
+	// Efeito para verificar se há erro de OAuth na URL
+	useEffect(() => {
+		const urlParams = new URLSearchParams(location.search);
+		const oauthError = urlParams.get("error");
+
+		if (oauthError === "oauth_error") {
+			toast.error("Erro na autenticação OAuth. Tente novamente.");
+			// Remove o parâmetro de erro da URL
+			navigate(location.pathname, { replace: true });
+		}
+	}, [location.search, location.pathname, navigate]);
 
 	// Efeito para monitorar mudanças no estado de autenticação
 	useEffect(() => {
@@ -178,6 +198,16 @@ export function LoginPage() {
 		}
 	};
 
+	const handleGoogleLogin = () => {
+		console.log("[LoginPage] Iniciando login com Google");
+		loginWithGoogle();
+	};
+
+	const handleAppleLogin = () => {
+		console.log("[LoginPage] Iniciando login com Apple");
+		loginWithApple();
+	};
+
 	const handleResendVerification = async () => {
 		if (!email) return;
 
@@ -224,6 +254,7 @@ export function LoginPage() {
 								<div className="flex flex-col gap-4">
 									<button
 										type="button"
+										onClick={handleAppleLogin}
 										className="w-full flex items-center justify-center gap-2 py-2 px-4 border border-gray-300 rounded bg-white hover:bg-gray-50"
 									>
 										<svg
@@ -240,6 +271,7 @@ export function LoginPage() {
 									</button>
 									<button
 										type="button"
+										onClick={handleGoogleLogin}
 										className="w-full flex items-center justify-center gap-2 py-2 px-4 border border-gray-300 rounded bg-white hover:bg-gray-50"
 									>
 										<svg

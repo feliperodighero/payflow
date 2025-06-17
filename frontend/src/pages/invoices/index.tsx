@@ -1,7 +1,7 @@
 import React, { useState, memo, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
-import { Plus, ArrowUpDown, Columns2, Edit, Trash } from "lucide-react";
+import { Plus, ArrowUpDown, Columns2, Edit, Trash, Check } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import {
 	Table,
@@ -408,7 +408,7 @@ export function InvoicesPage() {
 									}
 								}}
 							>
-								Marcar como Paga
+								<Check className="h-4 w-4" />
 							</Button>
 						)}
 						<Button
@@ -564,7 +564,6 @@ export function InvoicesPage() {
 											className={`hover:bg-gray-50 ${
 												index === 0 ? "pt-4" : ""
 											} cursor-pointer`}
-											onClick={() => navigate(`/invoices/${row.original.id}`)}
 										>
 											{row.getVisibleCells().map((cell) => (
 												<TableCell key={cell.id}>
