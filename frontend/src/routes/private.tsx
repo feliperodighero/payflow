@@ -10,12 +10,10 @@ import InvoiceListPage from "@/pages/invoices/list";
 import NewInvoicePage from "@/pages/invoices/new";
 import InvoiceReportsPage from "@/pages/invoices/reports";
 import { InvoiceDetailPage } from "@/pages/invoices/InvoiceDetailPage";
-import { EditInvoicePage } from "@/pages/invoices/EditInvoicePage";
 
 // Other Pages
 import SubscriptionsPage from "@/pages/subscriptions";
 import SubscriptionDetailPage from "@/pages/subscriptions/SubscriptionDetailPage";
-import EditSubscriptionPage from "@/pages/subscriptions/EditSubscriptionPage";
 import PlansPage from "@/pages/plans";
 import { OrganizationsPage } from "@/pages/organization";
 import NotFoundPage from "@/pages/NotFound";
@@ -39,11 +37,7 @@ export const PrivateRoutes = [
 		path="/invoices/:id"
 		element={<InvoiceDetailPage />}
 	/>,
-	<Route
-		key="invoice-edit"
-		path="/invoices/edit/:id"
-		element={<EditInvoicePage />}
-	/>,
+
 	<Route
 		key="invoices-all"
 		path="/invoices/list"
@@ -70,11 +64,6 @@ export const PrivateRoutes = [
 		key="subscription-detail"
 		path="/subscriptions/:id"
 		element={<SubscriptionDetailPage />}
-	/>,
-	<Route
-		key="subscription-edit"
-		path="/subscriptions/edit/:id"
-		element={<EditSubscriptionPage />}
 	/>,
 	<Route key="plans" path="/plans" element={<PlansPage />} />,
 

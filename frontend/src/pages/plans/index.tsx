@@ -1,5 +1,4 @@
 import React, { useState, memo, useEffect, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
 import { Plus, ArrowUpDown, Columns2, Edit, Trash } from "lucide-react";
 import { Button } from "../../components/ui/button";
@@ -32,6 +31,7 @@ import {
 import { usePlans } from "../../hooks/usePlans";
 import { Product } from "../../types";
 import CreatePlanSheet from "./CreatePlanSheet";
+import { PlanDetailSheet } from "./PlanDetailSheet";
 
 // Tipos adaptados baseados no backend Product
 type BillingCycle = "monthly" | "yearly" | "one-time";
@@ -183,8 +183,6 @@ function FilterInputComponent<T>({ column, placeholder }: FilterInputProps<T>) {
 const FilterInput = memo(FilterInputComponent) as typeof FilterInputComponent;
 
 export function PlansPage() {
-	const navigate = useNavigate();
-
 	// Hook para buscar produtos/planos
 	const {
 		plans: products,
@@ -192,6 +190,7 @@ export function PlansPage() {
 		error,
 		fetchPlans,
 		deletePlan,
+		updatePlan,
 	} = usePlans();
 
 	// Estados para a tabela
@@ -202,6 +201,10 @@ export function PlansPage() {
 
 	// Estado para o sheet de criação
 	const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false);
+
+	// Estado para o sheet de detalhes
+	const [isDetailSheetOpen, setIsDetailSheetOpen] = useState(false);
+	const [selectedPlan, setSelectedPlan] = useState<Product | null>(null);
 
 	// Mapear produtos para planos usando useMemo para evitar recriação desnecessária
 	const plans: Plan[] = useMemo(() => {
@@ -223,13 +226,69 @@ export function PlansPage() {
 		setIsCreateSheetOpen(true);
 	}, []);
 
-	// Função handleCreatePlan removida - agora o CreatePlanSheet gerencia a criação diretamente
+	// Função para abrir detalhes do plano
+	const handlePlanDetails = useCallback((product: Product) => {
+		setSelectedPlan(product);
+		setIsDetailSheetOpen(true);
+	}, []);
+
+	// Função para fechar sheet de detalhes
+	const handleClosePlanDetails = useCallback(() => {
+		setIsDetailSheetOpen(false);
+		setSelectedPlan(null);
+	}, []);
+
+	// Função para editar plano
+	const handleEditPlan = useCallback(
+		(planId: string) => {
+			const product = products?.find((p) => p.id === planId);
+			if (product) {
+				handlePlanDetails(product);
+			}
+		},
+		[products, handlePlanDetails]
+	);
+
+	// Função para atualizar plano
+	const handleUpdatePlan = useCallback(
+		async (id: string, data: Partial<Product>) => {
+			try {
+				await updatePlan(id, data);
+				console.log("✅ Plano atualizado com sucesso");
+			} catch (err) {
+				console.error("❌ Erro ao atualizar plano:", err);
+				alert("Erro ao atualizar plano. Verifique o console.");
+			}
+		},
+		[updatePlan]
+	);
+
+	// Função para deletar plano
+	const handleDeletePlan = useCallback(
+		async (id: string) => {
+			try {
+				await deletePlan(id);
+				console.log("✅ Plano excluído com sucesso");
+				// Fechar sheet se o plano excluído estiver sendo visualizado
+				if (selectedPlan?.id === id) {
+					handleClosePlanDetails();
+				}
+			} catch (err) {
+				console.error("❌ Erro ao excluir plano:", err);
+				alert("Erro ao excluir plano. Verifique o console.");
+			}
+		},
+		[deletePlan, selectedPlan, handleClosePlanDetails]
+	);
 
 	const handleRowClick = useCallback(
 		(plan: Plan) => {
-			navigate(`/plans/${plan.id}`);
+			const product = products?.find((p) => p.id === plan.id);
+			if (product) {
+				handlePlanDetails(product);
+			}
 		},
-		[navigate]
+		[products, handlePlanDetails]
 	);
 
 	const handleRetry = useCallback(() => {
@@ -421,7 +480,7 @@ export function PlansPage() {
 								size="icon"
 								onClick={(e) => {
 									e.stopPropagation();
-									navigate(`/plans/edit/${plan.id}`);
+									handleEditPlan(plan.id);
 								}}
 							>
 								<Edit className="h-4 w-4" />
@@ -434,14 +493,7 @@ export function PlansPage() {
 									if (
 										window.confirm("Tem certeza que deseja excluir este plano?")
 									) {
-										try {
-											console.log("🗑️ Excluindo produto:", plan.id);
-											await deletePlan(plan.id);
-											console.log("✅ Produto excluído com sucesso");
-										} catch (err) {
-											console.error("❌ Erro ao excluir produto:", err);
-											alert("Erro ao excluir produto. Verifique o console.");
-										}
+										await handleDeletePlan(plan.id);
 									}
 								}}
 							>
@@ -452,7 +504,7 @@ export function PlansPage() {
 				},
 			},
 		],
-		[navigate, deletePlan]
+		[handleEditPlan, handleDeletePlan]
 	);
 
 	const table = useReactTable({
@@ -635,6 +687,16 @@ export function PlansPage() {
 			<CreatePlanSheet
 				open={isCreateSheetOpen}
 				onOpenChange={setIsCreateSheetOpen}
+			/>
+
+			{/* Sheet para detalhes/edição do plano */}
+			<PlanDetailSheet
+				open={isDetailSheetOpen}
+				onOpenChange={handleClosePlanDetails}
+				plan={selectedPlan}
+				onUpdate={handleUpdatePlan}
+				onDelete={handleDeletePlan}
+				loading={loading}
 			/>
 		</div>
 	);

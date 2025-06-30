@@ -1,5 +1,4 @@
 import React, { useState, memo, useEffect, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
 import { Plus, ArrowUpDown, Columns2, Edit, Trash } from "lucide-react";
 import { Button } from "../../components/ui/button";
@@ -31,8 +30,10 @@ import {
 	DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
 import { useSubscriptions } from "../../hooks/useSubscriptions";
+import useCustomers from "../../hooks/useCustomers";
 import { Subscription as BackendSubscription } from "../../types";
 import CreateSubscriptionSheet from "./CreateSubscriptionSheet";
+import { SubscriptionDetailSheet } from "./SubscriptionDetailSheet";
 
 // Tipos adaptados baseados no backend Subscription
 type SubscriptionStatus = "active" | "canceled" | "overdue";
@@ -130,8 +131,6 @@ const FilterInput = memo(({ column, placeholder }: FilterInputProps) => {
 FilterInput.displayName = "FilterInput";
 
 export function SubscriptionsPage() {
-	const navigate = useNavigate();
-
 	// Hook para buscar subscriptions
 	const {
 		subscriptions: backendSubscriptions,
@@ -141,7 +140,11 @@ export function SubscriptionsPage() {
 		deleteSubscription,
 		cancelSubscription,
 		activateSubscription,
+		updateSubscription,
 	} = useSubscriptions();
+
+	// Hook para buscar customers
+	const { customers, fetchCustomers } = useCustomers();
 
 	// Estados para a tabela
 	const [sorting, setSorting] = useState<SortingState>([]);
@@ -151,6 +154,11 @@ export function SubscriptionsPage() {
 
 	// Estado para o sheet de criação
 	const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false);
+
+	// Estado para o sheet de detalhes
+	const [isDetailSheetOpen, setIsDetailSheetOpen] = useState(false);
+	const [selectedSubscription, setSelectedSubscription] =
+		useState<BackendSubscription | null>(null);
 
 	// Mapear subscriptions para display usando useMemo para evitar recriação desnecessária
 	const subscriptions: SubscriptionDisplay[] = useMemo(() => {
@@ -170,10 +178,87 @@ export function SubscriptionsPage() {
 		}
 	}, [error]);
 
+	// Buscar customers quando componente monta
+	useEffect(() => {
+		fetchCustomers();
+	}, [fetchCustomers]);
+
 	// Callbacks para ações
 	const handleNewSubscription = useCallback(() => {
 		setIsCreateSheetOpen(true);
 	}, []);
+
+	// Função para abrir detalhes da subscription
+	const handleSubscriptionDetails = useCallback(
+		(subscription: BackendSubscription) => {
+			setSelectedSubscription(subscription);
+			setIsDetailSheetOpen(true);
+		},
+		[]
+	);
+
+	// Função para fechar sheet de detalhes
+	const handleCloseSubscriptionDetails = useCallback(() => {
+		setIsDetailSheetOpen(false);
+		setSelectedSubscription(null);
+	}, []);
+
+	// Função para editar subscription
+	const handleEditSubscription = useCallback(
+		(subscriptionId: string) => {
+			const subscription = backendSubscriptions?.find(
+				(sub) => sub.id === subscriptionId
+			);
+			if (subscription) {
+				handleSubscriptionDetails(subscription);
+			}
+		},
+		[backendSubscriptions, handleSubscriptionDetails]
+	);
+
+	// Função para atualizar subscription
+	const handleUpdateSubscription = useCallback(
+		async (id: string, data: Partial<BackendSubscription>) => {
+			try {
+				await updateSubscription(id, data);
+				console.log("✅ Assinatura atualizada com sucesso");
+			} catch (err) {
+				console.error("❌ Erro ao atualizar assinatura:", err);
+				alert("Erro ao atualizar assinatura. Verifique o console.");
+			}
+		},
+		[updateSubscription]
+	);
+
+	// Função para deletar subscription
+	const handleDeleteSubscription = useCallback(
+		async (id: string) => {
+			try {
+				await deleteSubscription(id);
+				console.log("✅ Assinatura excluída com sucesso");
+				// Fechar sheet se a assinatura excluída estiver sendo visualizada
+				if (selectedSubscription?.id === id) {
+					handleCloseSubscriptionDetails();
+				}
+			} catch (err) {
+				console.error("❌ Erro ao excluir assinatura:", err);
+				alert("Erro ao excluir assinatura. Verifique o console.");
+			}
+		},
+		[deleteSubscription, selectedSubscription, handleCloseSubscriptionDetails]
+	);
+
+	const handleRowClick = useCallback(
+		(subscription: SubscriptionDisplay) => {
+			const backendSubscription = backendSubscriptions?.find(
+				(sub) => sub.id === subscription.id
+			);
+			if (backendSubscription) {
+				handleSubscriptionDetails(backendSubscription);
+			}
+		},
+		[backendSubscriptions, handleSubscriptionDetails]
+	);
 
 	// Função handleCreateSubscription removida - agora o CreateSubscriptionSheet gerencia a criação diretamente
 
@@ -348,7 +433,7 @@ export function SubscriptionsPage() {
 							size="icon"
 							onClick={(e) => {
 								e.stopPropagation();
-								navigate(`/subscriptions/edit/${subscription.id}`);
+								handleEditSubscription(subscription.id);
 							}}
 						>
 							<Edit className="h-4 w-4" />
@@ -547,9 +632,7 @@ export function SubscriptionsPage() {
 											className={`hover:bg-gray-50 ${
 												index === 0 ? "pt-4" : ""
 											} cursor-pointer`}
-											onClick={() =>
-												navigate(`/subscriptions/${row.original.id}`)
-											}
+											onClick={() => handleRowClick(row.original)}
 										>
 											{row.getVisibleCells().map((cell) => (
 												<TableCell key={cell.id}>
@@ -605,6 +688,17 @@ export function SubscriptionsPage() {
 			<CreateSubscriptionSheet
 				open={isCreateSheetOpen}
 				onOpenChange={setIsCreateSheetOpen}
+			/>
+
+			{/* Sheet para detalhes/edição de assinatura */}
+			<SubscriptionDetailSheet
+				open={isDetailSheetOpen}
+				onOpenChange={handleCloseSubscriptionDetails}
+				subscription={selectedSubscription}
+				customers={customers}
+				onUpdate={handleUpdateSubscription}
+				onDelete={handleDeleteSubscription}
+				loading={loading}
 			/>
 		</div>
 	);

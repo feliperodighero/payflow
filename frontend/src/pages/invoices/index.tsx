@@ -1,5 +1,4 @@
 import React, { useState, memo, useEffect, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
 import { Plus, ArrowUpDown, Columns2, Edit, Trash, Check } from "lucide-react";
 import { Button } from "../../components/ui/button";
@@ -31,8 +30,10 @@ import {
 	DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
 import { useInvoices } from "../../hooks/useInvoices";
+import useCustomers from "../../hooks/useCustomers";
 import { Invoice as BackendInvoice } from "../../types";
 import CreateInvoiceSheet from "./CreateInvoiceSheet";
+import { InvoiceDetailSheet } from "./InvoiceDetailSheet";
 import { CreateInvoiceDTO } from "../../services/invoiceService";
 
 // Tipos adaptados baseados no backend Invoice
@@ -166,8 +167,6 @@ const FilterInput = memo(({ column, placeholder }: FilterInputProps) => {
 FilterInput.displayName = "FilterInput";
 
 export function InvoicesPage() {
-	const navigate = useNavigate();
-
 	// Hook para buscar invoices
 	const {
 		invoices: backendInvoices,
@@ -177,7 +176,11 @@ export function InvoicesPage() {
 		deleteInvoice,
 		markAsPaid,
 		createInvoiceFromDTO,
+		updateInvoice,
 	} = useInvoices();
+
+	// Hook para buscar customers
+	const { customers, fetchCustomers } = useCustomers();
 
 	// Estados para a tabela
 	const [sorting, setSorting] = useState<SortingState>([]);
@@ -187,6 +190,12 @@ export function InvoicesPage() {
 
 	// Estado para o sheet de criação
 	const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false);
+
+	// Estado para o sheet de detalhes
+	const [isDetailSheetOpen, setIsDetailSheetOpen] = useState(false);
+	const [selectedInvoice, setSelectedInvoice] = useState<BackendInvoice | null>(
+		null
+	);
 
 	// Mapear invoices para display usando useMemo para evitar recriação desnecessária
 	const invoices: InvoiceDisplay[] = useMemo(() => {
@@ -223,6 +232,78 @@ export function InvoicesPage() {
 			}
 		},
 		[createInvoiceFromDTO, fetchInvoices]
+	);
+
+	// Buscar customers quando componente monta
+	useEffect(() => {
+		fetchCustomers();
+	}, [fetchCustomers]);
+
+	// Função para abrir detalhes da invoice
+	const handleInvoiceDetails = useCallback((invoice: BackendInvoice) => {
+		setSelectedInvoice(invoice);
+		setIsDetailSheetOpen(true);
+	}, []);
+
+	// Função para fechar sheet de detalhes
+	const handleCloseInvoiceDetails = useCallback(() => {
+		setIsDetailSheetOpen(false);
+		setSelectedInvoice(null);
+	}, []);
+
+	// Função para editar invoice
+	const handleEditInvoice = useCallback(
+		(invoiceId: string) => {
+			const invoice = backendInvoices?.find((inv) => inv.id === invoiceId);
+			if (invoice) {
+				handleInvoiceDetails(invoice);
+			}
+		},
+		[backendInvoices, handleInvoiceDetails]
+	);
+
+	// Função para atualizar invoice
+	const handleUpdateInvoice = useCallback(
+		async (id: string, data: Partial<BackendInvoice>) => {
+			try {
+				await updateInvoice(id, data);
+				console.log("✅ Fatura atualizada com sucesso");
+			} catch (err) {
+				console.error("❌ Erro ao atualizar fatura:", err);
+				alert("Erro ao atualizar fatura. Verifique o console.");
+			}
+		},
+		[updateInvoice]
+	);
+
+	// Função para deletar invoice
+	const handleDeleteInvoice = useCallback(
+		async (id: string) => {
+			try {
+				await deleteInvoice(id);
+				console.log("✅ Fatura excluída com sucesso");
+				// Fechar sheet se a fatura excluída estiver sendo visualizada
+				if (selectedInvoice?.id === id) {
+					handleCloseInvoiceDetails();
+				}
+			} catch (err) {
+				console.error("❌ Erro ao excluir fatura:", err);
+				alert("Erro ao excluir fatura. Verifique o console.");
+			}
+		},
+		[deleteInvoice, selectedInvoice, handleCloseInvoiceDetails]
+	);
+
+	const handleRowClick = useCallback(
+		(invoice: InvoiceDisplay) => {
+			const backendInvoice = backendInvoices?.find(
+				(inv) => inv.id === invoice.id
+			);
+			if (backendInvoice) {
+				handleInvoiceDetails(backendInvoice);
+			}
+		},
+		[backendInvoices, handleInvoiceDetails]
 	);
 
 	// Definição das colunas
@@ -388,7 +469,7 @@ export function InvoicesPage() {
 							size="icon"
 							onClick={(e) => {
 								e.stopPropagation();
-								navigate(`/invoices/edit/${invoice.id}`);
+								handleEditInvoice(invoice.id);
 							}}
 						>
 							<Edit className="h-4 w-4" />
@@ -564,6 +645,7 @@ export function InvoicesPage() {
 											className={`hover:bg-gray-50 ${
 												index === 0 ? "pt-4" : ""
 											} cursor-pointer`}
+											onClick={() => handleRowClick(row.original)}
 										>
 											{row.getVisibleCells().map((cell) => (
 												<TableCell key={cell.id}>
@@ -621,6 +703,17 @@ export function InvoicesPage() {
 				onOpenChange={setIsCreateSheetOpen}
 				onSubmit={handleCreateInvoice}
 				loading={false}
+			/>
+
+			{/* Sheet para detalhes/edição de fatura */}
+			<InvoiceDetailSheet
+				open={isDetailSheetOpen}
+				onOpenChange={handleCloseInvoiceDetails}
+				invoice={selectedInvoice}
+				customers={customers}
+				onUpdate={handleUpdateInvoice}
+				onDelete={handleDeleteInvoice}
+				loading={loading}
 			/>
 		</div>
 	);
